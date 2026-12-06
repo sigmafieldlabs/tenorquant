@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProductState",
+  "description": "Immutable, serializable mid-life state of a structured or path-dependent product (`PR01`).\n\nCaptures accumulated payouts toward TARN/TARF targets, accumulated forward units, knock-in /\nknock-out barrier transitions, early exercise status, and named scalar state registers (such as\nprevious snowball coupons or range-accrual day counters).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "alive": {
+      "description": "Whether the product remains active (`false` once knocked out, terminated, or matured).",
+      "type": "boolean"
+    },
+    "exercised": {
+      "description": "Whether an early exercise right has been exercised.",
+      "type": "boolean"
+    },
+    "exercise_date": {
+      "description": "Date on which early exercise or auto-redemption occurred, if any.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "knocked_in": {
+      "description": "Whether a knock-in barrier has already been triggered.",
+      "type": "boolean"
+    },
+    "paid_to_date": {
+      "description": "Cumulative positive coupons or gains paid to date (e.g. toward a TARN or TARF cap).",
+      "type": "number",
+      "format": "double"
+    },
+    "accumulated_units": {
+      "description": "Cumulative notional or base-currency units accumulated to date.",
+      "type": "number",
+      "format": "double"
+    },
+    "registers": {
+      "description": "Deterministic map of named path-dependent scalar state variables.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "format": "double"
+      },
+      "default": {}
+    }
+  },
+  "required": [
+    "schema_version",
+    "alive",
+    "exercised",
+    "knocked_in",
+    "paid_to_date",
+    "accumulated_units"
+  ],
+  "$defs": {
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    }
+  }
+}

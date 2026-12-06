@@ -1,0 +1,128 @@
+{
+  "source": "QuantLib-Python 1.44 explicit IborLeg/SimpleCashFlow NPV",
+  "convention": "USD notional resets use EUR collateral/USD discount forward FX at the fixing date; quote-notional differences cash-settle on payment dates; EUR PV converts at current spot",
+  "valuation_date": "2026-01-01",
+  "maturity": "2028-01-01",
+  "spot_eurusd": 1.2,
+  "initial_eur_notional": 1000000.0,
+  "initial_usd_notional": 1200082.1945956731,
+  "initial_fx_rate": 1.2000821945956732,
+  "usd_projection_continuous_rate": 0.05,
+  "eur_projection_continuous_rate": 0.02,
+  "eur_collateral_continuous_rate": 0.025,
+  "curve_day_count": "Act/365F",
+  "coupon_day_count": "Act/360",
+  "usd_spread": 0.001,
+  "eur_spread": 0.0,
+  "reset_fixing_days": 0,
+  "reset_fixing_calendar": "US settlement",
+  "initial_exchange_date": "2026-01-02",
+  "final_exchange_date": "2028-01-03",
+  "reset_payment_dates": [
+    "2026-07-01",
+    "2027-01-04",
+    "2027-07-01"
+  ],
+  "reset_fixing_dates": [
+    "2026-07-01",
+    "2027-01-04",
+    "2027-07-01"
+  ],
+  "reset_rates": [
+    1.214969309822244,
+    1.2306309880324655,
+    1.2457264043338763
+  ],
+  "reset_notionals": [
+    1200082.1945956731,
+    1214969.309822244,
+    1230630.9880324656,
+    1245726.4043338762
+  ],
+  "rebalancing_amounts": [
+    -14887.115226570982,
+    -15661.678210221464,
+    -15095.416301410645
+  ],
+  "usd_leg_npv": 2332.2739861083605,
+  "eur_leg_npv": -9815.454396915073,
+  "npv_usd": -14110.819262406449,
+  "usd_leg_flows": [
+    {
+      "date": "2026-01-02",
+      "amount": -1200082.1945956731
+    },
+    {
+      "date": "2026-07-01",
+      "amount": 30558.947400783345
+    },
+    {
+      "date": "2027-01-04",
+      "amount": 32156.353841028864
+    },
+    {
+      "date": "2027-07-01",
+      "amount": 30984.477725891353
+    },
+    {
+      "date": "2028-01-03",
+      "amount": 32791.87215057457
+    },
+    {
+      "date": "2026-07-01",
+      "amount": -14887.115226570982
+    },
+    {
+      "date": "2027-01-04",
+      "amount": -15661.678210221464
+    },
+    {
+      "date": "2027-07-01",
+      "amount": -15095.416301410645
+    },
+    {
+      "date": "2028-01-03",
+      "amount": 1245726.4043338762
+    }
+  ],
+  "eur_leg_flows": [
+    {
+      "date": "2026-01-02",
+      "amount": -1000000.0
+    },
+    {
+      "date": "2026-07-01",
+      "amount": 9911.813524069003
+    },
+    {
+      "date": "2027-01-04",
+      "amount": 10299.251257769982
+    },
+    {
+      "date": "2027-07-01",
+      "amount": 9801.14432100998
+    },
+    {
+      "date": "2028-01-03",
+      "amount": 10243.89391134095
+    },
+    {
+      "date": "2028-01-03",
+      "amount": 1000000.0
+    }
+  ],
+  "usd_schedule": [
+    "2026-01-02",
+    "2026-07-01",
+    "2027-01-04",
+    "2027-07-01",
+    "2028-01-03"
+  ],
+  "eur_schedule": [
+    "2026-01-02",
+    "2026-07-01",
+    "2027-01-04",
+    "2027-07-01",
+    "2028-01-03"
+  ]
+}

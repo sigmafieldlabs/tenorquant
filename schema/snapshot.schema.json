@@ -1,0 +1,438 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SnapshotDocument",
+  "description": "The versioned JSON representation of a market snapshot.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Format version, currently 1.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "as_of": {
+      "description": "Snapshot date and close.",
+      "$ref": "#/$defs/AsOf"
+    },
+    "quotes": {
+      "description": "Quotes in canonical key order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/QuoteEntry"
+      }
+    },
+    "fixings": {
+      "description": "Fixings in index/date order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FixingEntry"
+      }
+    },
+    "reference_data_version": {
+      "description": "Reference-data release used to interpret the snapshot.",
+      "type": "string"
+    },
+    "hash": {
+      "description": "Lower-case SHA-256 hash of the document with this field set to an empty string.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "as_of",
+    "quotes",
+    "fixings",
+    "reference_data_version",
+    "hash"
+  ],
+  "$defs": {
+    "AsOf": {
+      "description": "A dated close used to identify a snapshot.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "description": "Close date.",
+          "$ref": "#/$defs/Date"
+        },
+        "close": {
+          "description": "Named close, such as `NY_EOD`.",
+          "$ref": "#/$defs/StrongId"
+        }
+      },
+      "required": [
+        "date",
+        "close"
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "QuoteEntry": {
+      "description": "A quote key/value pair in a snapshot document.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "Quote identity.",
+          "$ref": "#/$defs/QuoteKey"
+        },
+        "quote": {
+          "description": "Quote value and provenance.",
+          "$ref": "#/$defs/Quote"
+        }
+      },
+      "required": [
+        "key",
+        "quote"
+      ]
+    },
+    "QuoteKey": {
+      "description": "The complete identity of a quote, independent of vendor and source.",
+      "type": "object",
+      "properties": {
+        "instrument": {
+          "description": "Quoted template or security.",
+          "$ref": "#/$defs/InstrumentKey"
+        },
+        "measure": {
+          "description": "Quoted measure.",
+          "$ref": "#/$defs/Measure"
+        },
+        "side": {
+          "description": "Quoted side.",
+          "$ref": "#/$defs/Side"
+        }
+      },
+      "required": [
+        "instrument",
+        "measure",
+        "side"
+      ]
+    },
+    "InstrumentKey": {
+      "description": "A template or specific security used as a quote's identity.",
+      "oneOf": [
+        {
+          "description": "A standard template.",
+          "type": "object",
+          "properties": {
+            "Template": {
+              "$ref": "#/$defs/Template"
+            }
+          },
+          "required": [
+            "Template"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "A specific security.",
+          "type": "object",
+          "properties": {
+            "Security": {
+              "$ref": "#/$defs/StrongId"
+            }
+          },
+          "required": [
+            "Security"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Template": {
+      "description": "A standard quoted instrument template.",
+      "type": "object",
+      "properties": {
+        "convention": {
+          "description": "Convention identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "term": {
+          "description": "Template term or contract month.",
+          "$ref": "#/$defs/Term"
+        },
+        "strike": {
+          "description": "Optional option strike.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Strike"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "convention",
+        "term"
+      ]
+    },
+    "Term": {
+      "description": "A tenor, contract month, ISO date, or expiry/underlying pair such as 1Yx10Y.",
+      "type": "string"
+    },
+    "Strike": {
+      "description": "A finite strike with deterministic total ordering.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Strike interpretation.",
+          "$ref": "#/$defs/StrikeKind"
+        },
+        "value": {
+          "description": "Finite numeric value in the interpretation's units.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ]
+    },
+    "StrikeKind": {
+      "description": "The interpretation of an option strike in a quote key.",
+      "oneOf": [
+        {
+          "description": "Absolute strike value.",
+          "type": "string",
+          "const": "absolute"
+        },
+        {
+          "description": "Strike relative to at-the-money.",
+          "type": "string",
+          "const": "relative_to_atm"
+        },
+        {
+          "description": "Delta strike.",
+          "type": "string",
+          "const": "delta"
+        }
+      ]
+    },
+    "Measure": {
+      "description": "The quoted measure, whose canonical unit is fixed by its kind.",
+      "oneOf": [
+        {
+          "description": "Decimal par rate.",
+          "type": "string",
+          "const": "ParRate"
+        },
+        {
+          "description": "Decimal spread.",
+          "type": "string",
+          "const": "Spread"
+        },
+        {
+          "description": "Price in the security's price units.",
+          "type": "string",
+          "const": "Price"
+        },
+        {
+          "description": "Decimal yield.",
+          "type": "string",
+          "const": "Yield"
+        },
+        {
+          "description": "Normal volatility as a decimal.",
+          "type": "string",
+          "const": "NormalVol"
+        },
+        {
+          "description": "Lognormal volatility as a decimal.",
+          "type": "string",
+          "const": "LognormalVol"
+        },
+        {
+          "description": "FX rate.",
+          "type": "string",
+          "const": "FxRate"
+        },
+        {
+          "description": "FX forward points.",
+          "type": "string",
+          "const": "FxPoints"
+        },
+        {
+          "description": "Decimal continuously compounded zero rate.",
+          "type": "string",
+          "const": "ZeroRate"
+        },
+        {
+          "description": "Upfront points of notional.",
+          "type": "string",
+          "const": "Upfront"
+        },
+        {
+          "description": "FX risk-reversal volatility.",
+          "type": "string",
+          "const": "RiskReversal"
+        },
+        {
+          "description": "FX butterfly volatility.",
+          "type": "string",
+          "const": "Butterfly"
+        }
+      ]
+    },
+    "Side": {
+      "description": "The side of a quote.",
+      "oneOf": [
+        {
+          "description": "Mid-market.",
+          "type": "string",
+          "const": "Mid"
+        },
+        {
+          "description": "Bid.",
+          "type": "string",
+          "const": "Bid"
+        },
+        {
+          "description": "Ask or offer.",
+          "type": "string",
+          "const": "Ask"
+        },
+        {
+          "description": "Official settlement.",
+          "type": "string",
+          "const": "Settle"
+        }
+      ]
+    },
+    "Quote": {
+      "description": "A quote in the canonical unit of its measure.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "Canonical value; rates and volatilities are decimals.",
+          "type": "number",
+          "format": "double"
+        },
+        "observed": {
+          "description": "Observation timestamp.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "source": {
+          "description": "Source identifier, which is provenance rather than identity.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "status": {
+          "description": "Quote quality.",
+          "$ref": "#/$defs/QuoteStatus"
+        }
+      },
+      "required": [
+        "value",
+        "observed",
+        "source",
+        "status"
+      ]
+    },
+    "Timestamp": {
+      "description": "A UTC timestamp in YYYY-MM-DDTHH:MM:SSZ form.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "QuoteStatus": {
+      "description": "The provenance and quality of a quote.",
+      "oneOf": [
+        {
+          "description": "Live source value.",
+          "type": "string",
+          "const": "live"
+        },
+        {
+          "description": "Stale source value.",
+          "type": "string",
+          "const": "stale"
+        },
+        {
+          "description": "Indicative rather than executable value.",
+          "type": "string",
+          "const": "indicative"
+        },
+        {
+          "description": "Manual override.",
+          "type": "string",
+          "const": "manual"
+        },
+        {
+          "description": "Derived from other quotes.",
+          "type": "string",
+          "const": "derived"
+        },
+        {
+          "description": "Generated from a known synthetic truth.",
+          "type": "string",
+          "const": "synthetic"
+        }
+      ]
+    },
+    "FixingEntry": {
+      "description": "An index fixing in a snapshot document.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "description": "Published index.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "date": {
+          "description": "Fixing date, which need not equal publication date.",
+          "$ref": "#/$defs/Date"
+        },
+        "fixing": {
+          "description": "Fixing value and publication metadata.",
+          "$ref": "#/$defs/Fixing"
+        }
+      },
+      "required": [
+        "index",
+        "date",
+        "fixing"
+      ]
+    },
+    "Fixing": {
+      "description": "A published historical fixing.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "Fixing value.",
+          "type": "number",
+          "format": "double"
+        },
+        "published": {
+          "description": "Publication timestamp.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "revised": {
+          "description": "Whether this value revises an earlier publication.",
+          "type": "boolean"
+        },
+        "sequence": {
+          "description": "Optional caller-assigned sequence for publications sharing `published`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "value",
+        "published",
+        "revised"
+      ]
+    }
+  }
+}

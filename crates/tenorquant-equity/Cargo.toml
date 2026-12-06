@@ -1,0 +1,39 @@
+[package]
+name = "tenorquant-equity"
+description = "Listed-index and single-stock equity derivatives, discrete-dividend American options, SSVI surfaces, and structured notes for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/LICENSE-*"]
+
+[features]
+default = []
+schema = [
+    "dep:schemars",
+    "tenorquant-core/schema",
+    "tenorquant-data/schema",
+    "tenorquant-market/schema",
+]
+
+[dependencies]
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+tenorquant-core.workspace = true
+tenorquant-data.workspace = true
+tenorquant-market.workspace = true
+tenorquant-pricing.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

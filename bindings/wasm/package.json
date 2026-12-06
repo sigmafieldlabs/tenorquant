@@ -1,0 +1,63 @@
+{
+  "name": "tenorquant",
+  "version": "0.1.0",
+  "description": "Derivatives pricing, calibration, risk, and analytics compiled to WebAssembly.",
+  "license": "MIT OR Apache-2.0",
+  "author": "Nnamdi Olisaeloka <nnamdi@sigmafieldlabs.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sigmafieldlabs/tenorquant.git",
+    "directory": "bindings/wasm"
+  },
+  "homepage": "https://sigmafield.app/libraries/tenorquant",
+  "bugs": "https://github.com/sigmafieldlabs/tenorquant/issues",
+  "keywords": [
+    "finance",
+    "derivatives",
+    "pricing",
+    "risk",
+    "xva",
+    "webassembly"
+  ],
+  "type": "module",
+  "main": "index.js",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "tenorquant_bg.wasm",
+    "tenorquant_bg.wasm.d.ts",
+    "tenorquant.js",
+    "tenorquant.d.ts",
+    "shared.js",
+    "index.js",
+    "node.js",
+    "index.d.ts",
+    "types.d.ts",
+    "worker.js",
+    "client.js",
+    "client.d.ts",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "sideEffects": [
+    "./index.js",
+    "./node.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "node": "./node.js",
+      "default": "./index.js"
+    },
+    "./types": {
+      "types": "./types.d.ts"
+    },
+    "./client.js": {
+      "types": "./client.d.ts",
+      "default": "./client.js"
+    },
+    "./worker.js": "./worker.js",
+    "./tenorquant_bg.wasm": "./tenorquant_bg.wasm"
+  }
+}

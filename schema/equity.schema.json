@@ -1,0 +1,530 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EquityDocument",
+  "description": "Versioned JSON document bundling equity indices, single stocks, constituent baskets, listed\noption contracts, and listed futures contracts (`EQ01/EQ03/EQ04/AP05`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Format version, currently `1`.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "indices": {
+      "description": "Published equity indices.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EquityIndex"
+      }
+    },
+    "stocks": {
+      "description": "Single-stock specifications.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SingleStock"
+      },
+      "default": []
+    },
+    "constituent_baskets": {
+      "description": "Optional index constituent baskets.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/IndexConstituentBasket"
+      },
+      "default": []
+    },
+    "option_contracts": {
+      "description": "Listed equity-index and single-stock option contracts.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ListedOptionContract"
+      },
+      "default": []
+    },
+    "future_contracts": {
+      "description": "Listed equity-index and single-stock futures contracts.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ListedFutureContract"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "schema_version",
+    "indices"
+  ],
+  "$defs": {
+    "EquityIndex": {
+      "description": "Basic reference data for a published equity index.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Published index identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "currency": {
+          "description": "Index quotation currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "calendar": {
+          "description": "Calendar used for contract dates.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "publisher": {
+          "description": "Index publisher.",
+          "type": "string"
+        },
+        "total_return": {
+          "description": "Whether the index includes reinvested dividends.",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Source and review metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "currency",
+        "calendar",
+        "publisher",
+        "total_return",
+        "provenance"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "ConventionVerification": {
+      "description": "Verification status of a reference-data convention.",
+      "oneOf": [
+        {
+          "description": "The convention has not been independently verified for production use.",
+          "type": "string",
+          "const": "provisional"
+        },
+        {
+          "description": "The convention has been independently checked against the cited market references.",
+          "type": "string",
+          "const": "verified"
+        }
+      ]
+    },
+    "Provenance": {
+      "description": "Source and review metadata attached to every built-in reference entry.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Document, administrator, exchange, or reference-generator URL.",
+          "type": "string"
+        },
+        "verified": {
+          "description": "The date on which the entry was generated or reviewed.",
+          "$ref": "#/$defs/Date"
+        },
+        "notes": {
+          "description": "Optional scope and maintenance notes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "verified"
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "SingleStock": {
+      "description": "Basic reference data for a single listed equity stock (`EQ01`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Canonical underlying identifier (e.g. `\"AAPL\"`, `\"MSFT\"`, `\"0700.HK\"`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "ticker": {
+          "description": "Exchange ticker symbol.",
+          "type": "string"
+        },
+        "exchange_mic": {
+          "description": "ISO 10383 Market Identifier Code (e.g. `\"XNAS\"`, `\"XNYS\"`, `\"XHKG\"`).",
+          "type": "string"
+        },
+        "currency": {
+          "description": "Quotation currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "calendar": {
+          "description": "Exchange trading calendar.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "settlement_lag_days": {
+          "description": "Standard cash equity settlement lag in business days (`1` for US `T+1`, `2` for HKEX `T+2`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "lot_size": {
+          "description": "Standard round-lot share count (`100` US OCC / `100` HKEX Tencent).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "status": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Provenance metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "ticker",
+        "exchange_mic",
+        "currency",
+        "calendar",
+        "settlement_lag_days",
+        "lot_size",
+        "provenance"
+      ]
+    },
+    "IndexConstituentBasket": {
+      "description": "Constituent basket specification for index decomposition and dispersion analytics (`EQ01` / `EQ07`).",
+      "type": "object",
+      "properties": {
+        "index_id": {
+          "description": "Parent index identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "divisor": {
+          "description": "Positive index divisor (`> 0`).",
+          "type": "number",
+          "format": "double"
+        },
+        "constituents": {
+          "description": "Non-empty constituent weights summing to `1.0` within `1e-5`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IndexConstituent"
+          }
+        }
+      },
+      "required": [
+        "index_id",
+        "divisor",
+        "constituents"
+      ]
+    },
+    "IndexConstituent": {
+      "description": "Constituent weight entry inside an [`IndexConstituentBasket`] (`EQ01` / `EQ07`).",
+      "type": "object",
+      "properties": {
+        "stock_id": {
+          "description": "Constituent stock identifier in [`SingleStockCatalogue`].",
+          "$ref": "#/$defs/StrongId"
+        },
+        "weight": {
+          "description": "Portfolio / index capitalisation weight in `(0, 1]`.",
+          "type": "number",
+          "format": "double"
+        },
+        "free_float_shares": {
+          "description": "Optional free-float adjusted share count.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "required": [
+        "stock_id",
+        "weight"
+      ]
+    },
+    "ListedOptionContract": {
+      "description": "A listed equity-index option contract specification.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Contract convention identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "underlying": {
+          "description": "Underlying index.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "currency": {
+          "description": "Settlement currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "calendar": {
+          "description": "Calendar used by the expiry rule.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "multiplier": {
+          "description": "Currency amount per index point per contract.",
+          "type": "number",
+          "format": "double"
+        },
+        "exercise_style": {
+          "description": "Exercise style from the contract, never inferred from the underlying.",
+          "$ref": "#/$defs/ExerciseStyle"
+        },
+        "settlement": {
+          "description": "Settlement type from the contract.",
+          "$ref": "#/$defs/SettlementType"
+        },
+        "expiry_rule": {
+          "description": "Expiry rule from the contract.",
+          "$ref": "#/$defs/ExpiryRule"
+        },
+        "session": {
+          "description": "Expiration session (`AmOpen` vs `PmClose`).",
+          "$ref": "#/$defs/ExpirationSession",
+          "default": "pm_close"
+        },
+        "settlement_price_rule": {
+          "description": "Official final settlement-price determination rule.",
+          "$ref": "#/$defs/SettlementPriceRule",
+          "default": {
+            "kind": "single_print_close"
+          }
+        },
+        "status": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Exchange specification and review metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "underlying",
+        "currency",
+        "calendar",
+        "multiplier",
+        "exercise_style",
+        "settlement",
+        "expiry_rule",
+        "provenance"
+      ]
+    },
+    "ExerciseStyle": {
+      "description": "Whether an option can be exercised only at expiry or before expiry.",
+      "oneOf": [
+        {
+          "description": "Exercise only at expiry.",
+          "type": "string",
+          "const": "european"
+        },
+        {
+          "description": "Exercise at or before expiry; not priced by the forward Black implementation.",
+          "type": "string",
+          "const": "american"
+        }
+      ]
+    },
+    "SettlementType": {
+      "description": "How option exercise is settled.",
+      "oneOf": [
+        {
+          "description": "Cash settlement of the option value.",
+          "type": "string",
+          "const": "cash"
+        },
+        {
+          "description": "Delivery of an underlying instrument; not supported by this forward pricer.",
+          "type": "string",
+          "const": "physical"
+        }
+      ]
+    },
+    "ExpiryRule": {
+      "description": "A deterministic listed-contract expiry rule.",
+      "oneOf": [
+        {
+          "description": "The third Friday, moved to the preceding business day when necessary.",
+          "type": "string",
+          "const": "third_friday"
+        },
+        {
+          "description": "The business day immediately before the final business day of the month.",
+          "type": "string",
+          "const": "business_day_before_last_business_day"
+        },
+        {
+          "description": "The final business day of the month (e.g. end-of-month PM contracts).",
+          "type": "string",
+          "const": "last_business_day_of_month"
+        }
+      ]
+    },
+    "ExpirationSession": {
+      "description": "Intraday expiration session (`AM` opening print vs `PM` closing session).",
+      "oneOf": [
+        {
+          "description": "Morning opening print (e.g. standard monthly `CBOE.SPX.OPT` / `CME.ES.FUT` SOQ).",
+          "type": "string",
+          "const": "am_open"
+        },
+        {
+          "description": "Afternoon closing session (e.g. `CBOE.SPXW.PM.OPT`, `HKEX.HSI.OPT`).",
+          "type": "string",
+          "const": "pm_close"
+        }
+      ]
+    },
+    "SettlementPriceRule": {
+      "description": "Official exchange final-settlement-price calculation rule (`EQ04`).",
+      "oneOf": [
+        {
+          "description": "Single official closing index level (e.g. Cboe `SPXW` PM-settled options).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "single_print_close"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Constituent opening-print Special Opening Quotation (`SOQ`, e.g. standard AM `SPX` / `ES`).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "special_opening_quotation"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Arithmetic average of index prints sampled every `observation_seconds` across the expiry\ntrading day, optionally rounded to `rounding_increment` index points (e.g. HKEX HSI\nEstimated Average Settlement `EAS` sampled at 5-minute intervals and rounded to `1.0`).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "arithmetic_interval_average"
+            },
+            "observation_seconds": {
+              "description": "Sampling interval in seconds (e.g. `300` for HKEX 5-minute intervals).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "rounding_increment": {
+              "description": "Optional rounding step in index points (e.g. `Some(1.0)` for HKEX HSI EAS).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          "required": [
+            "kind",
+            "observation_seconds"
+          ]
+        }
+      ]
+    },
+    "ListedFutureContract": {
+      "description": "Listed equity-index futures contract specification (`EQ03`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Contract convention identifier (e.g. `CME.ES.FUT`, `HKEX.HSI.FUT`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "underlying": {
+          "description": "Underlying equity index.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "currency": {
+          "description": "Quotation and margin currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "calendar": {
+          "description": "Exchange trading calendar.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "multiplier": {
+          "description": "Currency amount per index point per contract (`50.0` for CME E-mini S&P 500 and HKEX HSI).",
+          "type": "number",
+          "format": "double"
+        },
+        "tick_size": {
+          "description": "Minimum price fluctuation in index points (`0.25` for ES, `1.0` for HSI).",
+          "type": "number",
+          "format": "double"
+        },
+        "expiry_rule": {
+          "description": "Monthly/quarterly expiry rule.",
+          "$ref": "#/$defs/ExpiryRule"
+        },
+        "session": {
+          "description": "Expiration session (`AmOpen` vs `PmClose`).",
+          "$ref": "#/$defs/ExpirationSession",
+          "default": "pm_close"
+        },
+        "settlement_price_rule": {
+          "description": "Official final settlement-price determination rule.",
+          "$ref": "#/$defs/SettlementPriceRule",
+          "default": {
+            "kind": "single_print_close"
+          }
+        },
+        "status": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Exchange specification provenance.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "underlying",
+        "currency",
+        "calendar",
+        "multiplier",
+        "tick_size",
+        "expiry_rule",
+        "provenance"
+      ]
+    }
+  }
+}

@@ -1,0 +1,712 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RatesDocument",
+  "description": "The versioned JSON representation of rates reference data.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Format version, currently 1.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "indices": {
+      "description": "Rate indices.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RateIndex"
+      }
+    },
+    "instruments": {
+      "description": "Swap conventions.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/InstrumentConvention"
+      }
+    },
+    "futures": {
+      "description": "Futures specifications.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FuturesSpec"
+      }
+    },
+    "clearing_profiles": {
+      "description": "Optional clearing-specific OIS payment-lag profiles.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ClearingProfile"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "schema_version",
+    "indices",
+    "instruments",
+    "futures"
+  ],
+  "$defs": {
+    "RateIndex": {
+      "description": "A published interest-rate index.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable index identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "currency": {
+          "description": "Index currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "kind": {
+          "description": "Index family.",
+          "$ref": "#/$defs/RateIndexKind"
+        },
+        "day_count": {
+          "description": "Accrual day count.",
+          "$ref": "#/$defs/DayCount"
+        },
+        "calendar": {
+          "description": "Fixing calendar.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "tenor": {
+          "description": "Optional term, such as three or six months for an IBOR.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tenor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lifecycle": {
+          "description": "Publication lifecycle and fallback.",
+          "$ref": "#/$defs/Lifecycle"
+        },
+        "provenance": {
+          "description": "Official source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "currency",
+        "kind",
+        "day_count",
+        "calendar",
+        "lifecycle",
+        "provenance"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "RateIndexKind": {
+      "description": "The publication and fixing family of a rate index.",
+      "oneOf": [
+        {
+          "description": "An overnight risk-free rate.",
+          "type": "string",
+          "const": "rfr"
+        },
+        {
+          "description": "A term risk-free rate.",
+          "type": "string",
+          "const": "term_rfr"
+        },
+        {
+          "description": "An interbank offered rate.",
+          "type": "string",
+          "const": "ibor"
+        },
+        {
+          "description": "A constant-maturity swap rate.",
+          "type": "string",
+          "const": "cms"
+        }
+      ]
+    },
+    "DayCount": {
+      "description": "A supported accrual day-count convention.",
+      "oneOf": [
+        {
+          "description": "Actual days divided by 360.",
+          "type": "string",
+          "const": "act_360"
+        },
+        {
+          "description": "Actual days divided by 365, fixed.",
+          "type": "string",
+          "const": "act_365_f"
+        },
+        {
+          "description": "Actual days divided by 366 when the period contains 29 February, otherwise 365.",
+          "type": "string",
+          "const": "act_365_l"
+        },
+        {
+          "description": "Actual/actual, split at calendar-year boundaries.",
+          "type": "string",
+          "const": "act_act_isda"
+        },
+        {
+          "description": "Actual/actual using the notional regular ICMA reference periods.",
+          "type": "string",
+          "const": "act_act_icma"
+        },
+        {
+          "description": "US 30/360 bond basis.",
+          "type": "string",
+          "const": "thirty360_bond_basis"
+        },
+        {
+          "description": "30E/360 with both day-of-month values capped at 30.",
+          "type": "string",
+          "const": "thirty_e360"
+        },
+        {
+          "description": "Eurobond 30E/360 with both day-of-month values capped at 30, including February month end.",
+          "type": "string",
+          "const": "thirty360_eurobond"
+        },
+        {
+          "description": "30E/360 ISDA, including February month-end treatment.",
+          "type": "string",
+          "const": "thirty_e360_isda"
+        },
+        {
+          "description": "One whole year per accrual period.",
+          "type": "string",
+          "const": "one_one"
+        },
+        {
+          "description": "Business days divided by 252.",
+          "type": "string",
+          "const": "bus252"
+        }
+      ]
+    },
+    "Tenor": {
+      "description": "A tenor such as 5D, 2W, 6M, 5Y, ON, TN, SN, or IMM2.",
+      "type": "string"
+    },
+    "Lifecycle": {
+      "description": "The publication lifecycle of an index or convention.",
+      "oneOf": [
+        {
+          "description": "Currently published and available.",
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "active"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        {
+          "description": "Ceased or ceasing on a date, with an optional replacement rule.",
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "ceased"
+            },
+            "date": {
+              "description": "Cessation date.",
+              "$ref": "#/$defs/Date"
+            },
+            "fallback": {
+              "description": "Optional fallback definition.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FallbackRule"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "date"
+          ]
+        }
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "FallbackRule": {
+      "description": "An index transition to compounded RFR plus a fixed spread adjustment.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "description": "Replacement index.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "spread_adjustment": {
+          "description": "Spread adjustment as a decimal rate.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "index",
+        "spread_adjustment"
+      ]
+    },
+    "Provenance": {
+      "description": "Source and review metadata attached to every built-in reference entry.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Document, administrator, exchange, or reference-generator URL.",
+          "type": "string"
+        },
+        "verified": {
+          "description": "The date on which the entry was generated or reviewed.",
+          "$ref": "#/$defs/Date"
+        },
+        "notes": {
+          "description": "Optional scope and maintenance notes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "verified"
+      ]
+    },
+    "InstrumentConvention": {
+      "description": "Conventions for a fixed/floating interest-rate swap.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable convention identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "index": {
+          "description": "Floating index.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "spot_lag": {
+          "description": "Business-day spot lag.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "fixed_frequency": {
+          "description": "Fixed-leg payment frequency.",
+          "$ref": "#/$defs/Frequency"
+        },
+        "floating_frequency": {
+          "description": "Floating-leg payment frequency.",
+          "$ref": "#/$defs/Frequency"
+        },
+        "fixed_day_count": {
+          "description": "Fixed-leg day count.",
+          "$ref": "#/$defs/DayCount"
+        },
+        "floating_day_count": {
+          "description": "Floating-leg day count.",
+          "$ref": "#/$defs/DayCount"
+        },
+        "business_day_convention": {
+          "description": "Accrual-date adjustment convention.",
+          "$ref": "#/$defs/BusinessDayConvention"
+        },
+        "accrual_calendar": {
+          "description": "Accrual calendar.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "payment_calendar": {
+          "description": "Payment calendar.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "payment_lag": {
+          "description": "Business-day payment lag.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "roll": {
+          "description": "Regular schedule roll rule.",
+          "$ref": "#/$defs/RollConvention"
+        },
+        "rfr_fixing": {
+          "description": "Optional RFR fixing method.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RfrFixingMethod"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "description": "Official source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        },
+        "status": {
+          "description": "Whether the convention has been independently verified against market/venue sources.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        }
+      },
+      "required": [
+        "id",
+        "index",
+        "spot_lag",
+        "fixed_frequency",
+        "floating_frequency",
+        "fixed_day_count",
+        "floating_day_count",
+        "business_day_convention",
+        "accrual_calendar",
+        "payment_calendar",
+        "payment_lag",
+        "roll",
+        "provenance"
+      ]
+    },
+    "Frequency": {
+      "description": "The interval between regular schedule dates.",
+      "oneOf": [
+        {
+          "description": "One calendar day.",
+          "type": "string",
+          "const": "daily"
+        },
+        {
+          "description": "One week.",
+          "type": "string",
+          "const": "weekly"
+        },
+        {
+          "description": "One calendar month.",
+          "type": "string",
+          "const": "monthly"
+        },
+        {
+          "description": "Three calendar months.",
+          "type": "string",
+          "const": "quarterly"
+        },
+        {
+          "description": "Six calendar months.",
+          "type": "string",
+          "const": "semi_annual"
+        },
+        {
+          "description": "Twelve calendar months.",
+          "type": "string",
+          "const": "annual"
+        }
+      ]
+    },
+    "BusinessDayConvention": {
+      "description": "How a date is moved when it is not a business day.",
+      "oneOf": [
+        {
+          "description": "Leave the date unchanged.",
+          "type": "string",
+          "const": "unadjusted"
+        },
+        {
+          "description": "Move to the next business day.",
+          "type": "string",
+          "const": "following"
+        },
+        {
+          "description": "Move forward unless that crosses a month boundary; otherwise move backward.",
+          "type": "string",
+          "const": "modified_following"
+        },
+        {
+          "description": "Move to the previous business day.",
+          "type": "string",
+          "const": "preceding"
+        },
+        {
+          "description": "Move backward unless that crosses a month boundary; otherwise move forward.",
+          "type": "string",
+          "const": "modified_preceding"
+        }
+      ]
+    },
+    "RollConvention": {
+      "description": "The day on which regular schedule dates roll.",
+      "oneOf": [
+        {
+          "description": "No special roll, for daily and weekly schedules.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "A day of month from 1 to 31, clamped when necessary.",
+          "type": "object",
+          "properties": {
+            "day": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "day"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The day of month of the effective date for forward generation or termination date for\nbackward generation.",
+          "type": "string",
+          "const": "effective_day"
+        },
+        {
+          "description": "The last day of each month.",
+          "type": "string",
+          "const": "end_of_month"
+        },
+        {
+          "description": "Quarterly third-Wednesday IMM dates.",
+          "type": "string",
+          "const": "imm"
+        }
+      ]
+    },
+    "RfrFixingMethod": {
+      "description": "RFR fixing and observation details for an instrument convention.",
+      "type": "object",
+      "properties": {
+        "payment_delay_days": {
+          "description": "Business-day payment delay.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "lookback_days": {
+          "description": "Lookback business days, zero when absent.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "lockout_days": {
+          "description": "Lockout business days, zero when absent.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "observation_shift": {
+          "description": "Whether the observation period is shifted.",
+          "type": "boolean"
+        },
+        "method": {
+          "description": "Compounding or averaging method.",
+          "$ref": "#/$defs/CompoundingMethod"
+        },
+        "spread_handling": {
+          "description": "Spread application method.",
+          "$ref": "#/$defs/SpreadHandling"
+        },
+        "daily_rounding": {
+          "description": "Optional decimal places for daily rounded rates.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "rate_rounding": {
+          "description": "Optional decimal places for the final compounded or averaged decimal rate.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "payment_delay_days",
+        "lookback_days",
+        "lockout_days",
+        "observation_shift",
+        "method",
+        "spread_handling"
+      ]
+    },
+    "CompoundingMethod": {
+      "description": "How an RFR is accumulated over an accrual period.",
+      "oneOf": [
+        {
+          "description": "Compound daily rates.",
+          "type": "string",
+          "const": "compounding"
+        },
+        {
+          "description": "Average daily rates arithmetically.",
+          "type": "string",
+          "const": "averaging"
+        }
+      ]
+    },
+    "SpreadHandling": {
+      "description": "How a spread is applied to an RFR coupon.",
+      "oneOf": [
+        {
+          "description": "No spread.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "ISDA compounding spread treatment.",
+          "type": "string",
+          "const": "isda_compounding"
+        },
+        {
+          "description": "Flat compounding spread treatment.",
+          "type": "string",
+          "const": "flat_compounding"
+        }
+      ]
+    },
+    "ConventionVerification": {
+      "description": "Verification status of a reference-data convention.",
+      "oneOf": [
+        {
+          "description": "The convention has not been independently verified for production use.",
+          "type": "string",
+          "const": "provisional"
+        },
+        {
+          "description": "The convention has been independently checked against the cited market references.",
+          "type": "string",
+          "const": "verified"
+        }
+      ]
+    },
+    "FuturesSpec": {
+      "description": "A listed rate-futures contract specification.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable contract identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "index": {
+          "description": "Underlying index.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "contract_size": {
+          "description": "Contract notional in currency units.",
+          "type": "number",
+          "format": "double"
+        },
+        "tick_size": {
+          "description": "Minimum price increment.",
+          "type": "number",
+          "format": "double"
+        },
+        "tick_value": {
+          "description": "Currency value of one tick.",
+          "type": "number",
+          "format": "double"
+        },
+        "price_quote": {
+          "description": "Price quotation rule.",
+          "$ref": "#/$defs/FuturesQuote"
+        },
+        "provenance": {
+          "description": "Official exchange source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        },
+        "status": {
+          "description": "Whether the contract specification has been independently verified.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        }
+      },
+      "required": [
+        "id",
+        "index",
+        "contract_size",
+        "tick_size",
+        "tick_value",
+        "price_quote",
+        "provenance"
+      ]
+    },
+    "FuturesQuote": {
+      "description": "How a futures price is derived from a rate.",
+      "oneOf": [
+        {
+          "description": "Price equals 100 minus the annualised rate in percent.",
+          "type": "string",
+          "const": "hundred_minus_rate"
+        }
+      ]
+    },
+    "ClearingProfile": {
+      "description": "A clearing-specific or interdealer settlement profile supplied alongside a base convention.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable clearing or market-profile identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "venue": {
+          "description": "Optional clearing house or market-venue label, such as `LCH SwapClear` or `JSCC`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "spot_lag": {
+          "description": "Optional business-day spot-lag override applied when deriving effective dates.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "default": null
+        },
+        "payment_lag": {
+          "description": "Business-day payment lag applied to swap legs and RFR payment-delay metadata.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "status": {
+          "description": "Whether the profile has been independently verified against venue documentation.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Official source and review metadata for this profile.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "payment_lag",
+        "provenance"
+      ]
+    }
+  }
+}

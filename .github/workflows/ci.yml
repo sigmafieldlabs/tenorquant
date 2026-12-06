@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  lint:
+    name: Format, lint and consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --exclude tenorquant-py --all-targets --all-features -- -D warnings
+      - name: Check versions, licence copies, README examples, schemas and codegen
+        run: |
+          cargo run -p tenorquant-codegen -- --check
+          python3 scripts/check-consistency.py --run-examples
+
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --exclude tenorquant-py --all-features
+      - if: matrix.os == 'ubuntu-latest'
+        run: |
+          cargo test --workspace --exclude tenorquant-py --no-default-features
+          cargo test --manifest-path fuzz/Cargo.toml
+
+  msrv:
+    name: Minimum supported Rust version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.88"
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --workspace --exclude tenorquant-py --all-features
+
+  wasm:
+    name: WebAssembly, JavaScript and TypeScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Read the wasm-bindgen version from Cargo.lock
+        id: wasm-bindgen
+        run: |
+          version=$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/version = |"/, ""); print }' Cargo.lock)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+      - run: cargo clippy --workspace --exclude tenorquant-py --target wasm32-unknown-unknown --no-default-features -- -D warnings
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Run numerical tests in a WebAssembly runtime
+        env:
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: ${{ github.workspace }}/bindings/wasm/test-runner.sh
+        run: |
+          chmod +x bindings/wasm/test-runner.sh
+          cargo test -p tenorquant-wasm --target wasm32-unknown-unknown
+      - run: bash bindings/wasm/build.sh
+      - name: Check gzipped WebAssembly size budget (2.5 MiB)
+        run: |
+          size=$(gzip -9 -c bindings/wasm/pkg/tenorquant_bg.wasm | wc -c | tr -d ' ')
+          echo "Gzipped WebAssembly size: $size bytes (budget 2621440)"
+          test "$size" -le 2621440
+      - run: node --test bindings/wasm/test/*.test.mjs
+      - run: npx --yes -p typescript@5.9.3 tsc -p bindings/wasm/test
+
+  reference:
+    name: Independent reference consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r scripts/reference/requirements.txt
+      - run: python scripts/reference/schedules.py
+      - run: python scripts/reference/reference_data.py --check
+      - run: python scripts/reference/fx_conventions.py --check
+      - run: python scripts/reference/rates_data.py --check
+      - run: python scripts/reference/rates_conventions.py --check
+      - run: python scripts/reference/rfr_conventions.py --check
+      - run: python scripts/reference/rates_options.py --check
+      - run: python scripts/reference/monotone_convex.py --check
+      - run: python scripts/reference/fx_options.py --check
+      - run: python scripts/reference/bonds_futures.py --check
+      - run: python scripts/reference/credit_regional.py --check
+      - run: python scripts/reference/market_risk_p3.py --check
+      - run: python scripts/reference/equity_p3.py --check
+      - run: python scripts/reference/advanced_volatility.py --check
+      - run: python scripts/reference/rates_models.py --check
+      - run: python scripts/reference/inflation_p4.py --check
+      - run: python scripts/reference/fx_models_p4.py --check
+      - run: python scripts/reference/xva_simm_saccr_p5.py --check
+      - run: python scripts/reference/credit_structured_p5.py --check
+      - run: python scripts/reference/equity_full_p6.py --check
+      - run: python scripts/reference/commodity_p6.py --check
+      - run: python scripts/reference/systematic_p6.py --check
+      - run: python scripts/reference/hybrids_p7.py --check
+      - run: python scripts/check_schemas.py
+      - run: git diff --exit-code -- crates/tenorquant-core/tests/data/schedules.json data/reference/rates.json
+
+  bench:
+    name: Benchmark compilation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo bench --workspace --exclude tenorquant-py --no-run --all-features
+
+  python:
+    name: Python bindings (${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: pip install maturin pytest jsonschema
+      - run: maturin build --release --out dist
+        working-directory: bindings/python
+      - run: pip install --ignore-installed dist/*.whl
+        working-directory: bindings/python
+      - run: python -m pytest bindings/python/tests
+
+  deny:
+    name: Dependency licences and advisories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: python3 scripts/check_docs.py --public-only
+      - run: cargo doc --workspace --exclude tenorquant-py --no-deps --all-features

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CrifDocument",
+  "description": "Versioned `CRIF` sensitivity document (`schema/crif.schema.json`, `AN04`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "portfolio_id": {
+      "description": "Netting-set / portfolio identifier.",
+      "type": "string"
+    },
+    "calculation_currency": {
+      "description": "Calculation currency code (e.g. `\"USD\"`).",
+      "type": "string"
+    },
+    "records": {
+      "description": "Ordered sensitivity rows.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CrifRecord"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "portfolio_id",
+    "calculation_currency",
+    "records"
+  ],
+  "$defs": {
+    "CrifRecord": {
+      "description": "Single `CRIF` sensitivity record (`AN04`).",
+      "type": "object",
+      "properties": {
+        "trade_id": {
+          "description": "Optional trade ID (used for pre-trade filtering / attribution).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "risk_type": {
+          "description": "Risk type (`Risk_IRCurve`, `Risk_FX`, `Risk_CreditQ`, ...).",
+          "$ref": "#/$defs/CrifRiskType"
+        },
+        "qualifier": {
+          "description": "Qualifier (e.g. `\"USD\"`, `\"EUR\"` for IR/FX, issuer/index code for Credit/Equity).",
+          "type": "string"
+        },
+        "bucket": {
+          "description": "Regulatory bucket (`\"USD\"`, `\"1\"`, `\"IG\"`, etc.).",
+          "type": "string"
+        },
+        "label1": {
+          "description": "Tenor / vertex label1 (e.g. `\"2Y\"`, `\"5Y\"`, `\"10Y\"`).",
+          "type": "string"
+        },
+        "label2": {
+          "description": "Sub-curve / underlying tenor label2 (e.g. `\"OIS\"`, `\"3M\"`, `\"5Y\"`).",
+          "type": "string",
+          "default": ""
+        },
+        "amount_usd": {
+          "description": "Sensitivity amount converted to the SIMM calculation currency (typically `USD`).",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "risk_type",
+        "qualifier",
+        "bucket",
+        "label1",
+        "amount_usd"
+      ]
+    },
+    "CrifRiskType": {
+      "description": "Common Risk Interchange Format (`CRIF`) sensitivity risk type (`AN04` `ISDA SIMM`).",
+      "oneOf": [
+        {
+          "description": "Interest-rate delta sensitivity (`PV / 1bp`).",
+          "type": "string",
+          "const": "Risk_IRCurve"
+        },
+        {
+          "description": "Interest-rate vega sensitivity.",
+          "type": "string",
+          "const": "Risk_IRVol"
+        },
+        {
+          "description": "FX spot delta sensitivity (`1%` FX move).",
+          "type": "string",
+          "const": "Risk_FX"
+        },
+        {
+          "description": "FX volatility vega sensitivity.",
+          "type": "string",
+          "const": "Risk_FXVol"
+        },
+        {
+          "description": "Qualifying credit spread delta (`PV / 1bp`).",
+          "type": "string",
+          "const": "Risk_CreditQ"
+        },
+        {
+          "description": "Qualifying credit vega.",
+          "type": "string",
+          "const": "Risk_CreditVol"
+        },
+        {
+          "description": "Equity spot delta.",
+          "type": "string",
+          "const": "Risk_Equity"
+        },
+        {
+          "description": "Equity vega.",
+          "type": "string",
+          "const": "Risk_EquityVol"
+        },
+        {
+          "description": "Commodity delta.",
+          "type": "string",
+          "const": "Risk_Commodity"
+        },
+        {
+          "description": "Commodity vega.",
+          "type": "string",
+          "const": "Risk_CommodityVol"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4624 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TradeEnvelope",
+  "description": "Versioned single-trade portability envelope (`schema/trade-envelope.schema.json`, `AN02`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "trade_id": {
+      "description": "Unique trade identifier.",
+      "type": "string"
+    },
+    "quantity": {
+      "description": "Position quantity multiplier (`1.0` default).",
+      "type": "number",
+      "format": "double"
+    },
+    "conversion_pair": {
+      "description": "Optional explicit reporting-currency conversion pair (`\"EUR/USD\"`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "metadata": {
+      "description": "Desk, strategy, counterparty, and CSA tags.",
+      "$ref": "#/$defs/TradeMetadataSpec",
+      "default": {}
+    },
+    "payload": {
+      "description": "Economic product payload.",
+      "$ref": "#/$defs/TradePayloadSpec"
+    }
+  },
+  "required": [
+    "schema_version",
+    "trade_id",
+    "quantity",
+    "payload"
+  ],
+  "$defs": {
+    "TradeMetadataSpec": {
+      "description": "Serializable desk, strategy, counterparty, and CSA metadata inside [`TradeEnvelope`].",
+      "type": "object",
+      "properties": {
+        "desk": {
+          "description": "Trading desk identifier.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strategy": {
+          "description": "Strategy tag.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "counterparty": {
+          "description": "Legal counterparty code.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "csa": {
+          "description": "CSA / collateral agreement identifier.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "TradePayloadSpec": {
+      "description": "Versioned economic payload inside a [`TradeEnvelope`] (`AN02` / `ADR-0021`).",
+      "oneOf": [
+        {
+          "description": "Overnight indexed swap (`\"USD.SOFR.OIS\"`, `\"EUR.ESTR.OIS\"`, etc.).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "ois"
+            },
+            "convention": {
+              "description": "Convention ID.",
+              "type": "string"
+            },
+            "tenor": {
+              "description": "Tenor string (`\"5Y\"`, `\"10Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_rate": {
+              "description": "Fixed rate (`None` = par at market valuation).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "pay_fixed": {
+              "description": "Pay-fixed (`true`) vs receive-fixed (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "clearing_profile": {
+              "description": "Optional CCP clearing profile ID.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "tenor",
+            "notional",
+            "pay_fixed"
+          ]
+        },
+        {
+          "description": "Forward rate agreement.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fra"
+            },
+            "convention": {
+              "description": "Convention ID.",
+              "type": "string"
+            },
+            "start_tenor": {
+              "description": "Start tenor (`\"3M\"`).",
+              "type": "string"
+            },
+            "length_tenor": {
+              "description": "Length tenor (`\"3M\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_rate": {
+              "description": "Fixed FRA rate.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "start_tenor",
+            "length_tenor",
+            "notional"
+          ]
+        },
+        {
+          "description": "Fixed-rate bond.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fixed_bond"
+            },
+            "currency": {
+              "description": "Currency code.",
+              "type": "string"
+            },
+            "issue_date": {
+              "description": "Issue date.",
+              "$ref": "#/$defs/Date"
+            },
+            "maturity_date": {
+              "description": "Maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "coupon_rate": {
+              "description": "Annual coupon rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "notional": {
+              "description": "Face notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "frequency": {
+              "description": "Coupon frequency.",
+              "$ref": "#/$defs/Frequency"
+            },
+            "day_count": {
+              "description": "Accrual day count.",
+              "$ref": "#/$defs/DayCount"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "issue_date",
+            "maturity_date",
+            "coupon_rate",
+            "notional",
+            "frequency",
+            "day_count"
+          ]
+        },
+        {
+          "description": "Deliverable FX forward.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_forward"
+            },
+            "pair": {
+              "description": "Currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "settlement_or_tenor": {
+              "description": "Settlement date or tenor (`\"6M\"`, `\"2026-07-15\"`).",
+              "type": "string"
+            },
+            "base_notional": {
+              "description": "Base-currency notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_forward": {
+              "description": "Contracted forward rate (`None` = par outright).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "settlement_or_tenor",
+            "base_notional"
+          ]
+        },
+        {
+          "description": "Deliverable FX swap.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_swap"
+            },
+            "pair": {
+              "description": "Currency pair.",
+              "type": "string"
+            },
+            "near_tenor": {
+              "description": "Near leg tenor.",
+              "type": "string"
+            },
+            "far_tenor": {
+              "description": "Far leg tenor.",
+              "type": "string"
+            },
+            "base_notional": {
+              "description": "Base-currency notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "near_rate": {
+              "description": "Near exchange rate.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "far_rate": {
+              "description": "Far exchange rate.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "near_tenor",
+            "far_tenor",
+            "base_notional"
+          ]
+        },
+        {
+          "description": "Interdealer RFR/RFR cross-currency swap.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cross_currency_swap"
+            },
+            "base_ois_convention": {
+              "description": "Base-currency OIS convention (`\"EUR.ESTR.OIS\"`).",
+              "type": "string"
+            },
+            "quote_ois_convention": {
+              "description": "Quote-currency OIS convention (`\"USD.SOFR.OIS\"`).",
+              "type": "string"
+            },
+            "tenor": {
+              "description": "Swap tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "base_notional": {
+              "description": "Base-currency notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "base_spread": {
+              "description": "Base-leg spread (`None` = par basis).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "initial_fx_rate": {
+              "description": "Initial FX rate (`None` = current spot).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "pay_base": {
+              "description": "Pay base leg (`true`) vs receive base leg (`false`).",
+              "type": "boolean"
+            },
+            "clearing_profile": {
+              "description": "Clearing/interdealer settlement profile.",
+              "type": "string"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "base_ois_convention",
+            "quote_ois_convention",
+            "tenor",
+            "base_notional",
+            "pay_base",
+            "clearing_profile"
+          ]
+        },
+        {
+          "description": "ISDA standard quarterly IMM single-name CDS.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "standard_cds"
+            },
+            "credit_id": {
+              "description": "Canonical credit key (`\"ACME.SNRFOR.USD.XR14\"`).",
+              "type": "string"
+            },
+            "maturity_or_tenor": {
+              "description": "Maturity date or tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Protected notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "coupon": {
+              "description": "Running coupon decimal (`0.01` = 100bp).",
+              "type": "number",
+              "format": "double"
+            },
+            "recovery_rate": {
+              "description": "Assumed recovery rate in `[0, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "protection_buyer": {
+              "description": "Protection buyer (`true`) vs seller (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "credit_id",
+            "maturity_or_tenor",
+            "notional",
+            "coupon",
+            "recovery_rate",
+            "protection_buyer"
+          ]
+        },
+        {
+          "description": "European swaption.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "swaption"
+            },
+            "convention": {
+              "description": "Underlying OIS convention.",
+              "type": "string"
+            },
+            "expiry_tenor": {
+              "description": "Option expiry tenor (`\"1Y\"`).",
+              "type": "string"
+            },
+            "swap_tenor": {
+              "description": "Underlying swap tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Underlying notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "strike": {
+              "description": "Strike rate (`None` = ATM).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "payer": {
+              "description": "Payer (`true`) vs receiver (`false`).",
+              "type": "boolean"
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "settlement": {
+              "description": "Settlement convention.",
+              "$ref": "#/$defs/SwaptionSettlement"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "expiry_tenor",
+            "swap_tenor",
+            "notional",
+            "payer",
+            "long",
+            "settlement"
+          ]
+        },
+        {
+          "description": "European FX vanilla option.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_option"
+            },
+            "pair": {
+              "description": "Currency pair.",
+              "type": "string"
+            },
+            "expiry_or_tenor": {
+              "description": "Expiry date or tenor (`\"6M\"`).",
+              "type": "string"
+            },
+            "strike": {
+              "description": "Strike FX rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "base_notional": {
+              "description": "Base-currency notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "call": {
+              "description": "Call (`true`) vs Put (`false`) on base currency.",
+              "type": "boolean"
+            },
+            "settlement_currency": {
+              "description": "Optional settlement currency override.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "volatility": {
+              "description": "Optional flat volatility override.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "expiry_or_tenor",
+            "strike",
+            "base_notional",
+            "call"
+          ]
+        },
+        {
+          "description": "OTC cash-settled equity/single-stock forward (`EQ03` / `AP05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "index_forward"
+            },
+            "index": {
+              "description": "Equity index or single-stock identifier (`\"SPX\"`, `\"AAPL\"`).",
+              "type": "string"
+            },
+            "expiry_or_tenor": {
+              "description": "Expiry date or tenor (`\"6M\"`, `\"2027-06-18\"`).",
+              "type": "string"
+            },
+            "strike": {
+              "description": "Forward strike price.",
+              "type": "number",
+              "format": "double"
+            },
+            "multiplier": {
+              "description": "Multiplier / share count (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "settlement_date": {
+              "description": "Optional cash settlement date override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "index",
+            "expiry_or_tenor",
+            "strike",
+            "multiplier",
+            "long"
+          ]
+        },
+        {
+          "description": "Exchange-listed equity-index future (`EQ03` / `AP05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "index_future"
+            },
+            "contract_id": {
+              "description": "Contract specification ID (`\"CME.ES.FUT\"`, `\"HKEX.HSI.FUT\"`).",
+              "type": "string"
+            },
+            "expiry_or_month": {
+              "description": "Expiry date or contract-month code (`\"Z27\"`).",
+              "type": "string"
+            },
+            "quoted_price": {
+              "description": "Trade futures price (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "contracts": {
+              "description": "Number of contracts (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "contract_id",
+            "expiry_or_month",
+            "quoted_price",
+            "contracts",
+            "long"
+          ]
+        },
+        {
+          "description": "Exchange-listed European equity-index option (`EQ04` / `AP05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "index_option"
+            },
+            "contract_id": {
+              "description": "Contract specification ID (`\"CBOE.SPX.OPT\"`, `\"HKEX.HSI.OPT\"`).",
+              "type": "string"
+            },
+            "expiry_or_month": {
+              "description": "Expiry date or contract-month code.",
+              "type": "string"
+            },
+            "strike": {
+              "description": "Option strike (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "call": {
+              "description": "Call (`true`) vs Put (`false`).",
+              "type": "boolean"
+            },
+            "contracts": {
+              "description": "Number of contracts (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "volatility": {
+              "description": "Optional flat Black-76 volatility override.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "contract_id",
+            "expiry_or_month",
+            "strike",
+            "call",
+            "contracts",
+            "long"
+          ]
+        },
+        {
+          "description": "Structured rates, FX, credit, equity, commodity, or hybrid template (`AP02`–`AP07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "structured"
+            },
+            "template": {
+              "description": "Structured product template.",
+              "$ref": "#/$defs/StructuredTemplate"
+            },
+            "models": {
+              "description": "Associated model templates.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ModelTemplate"
+              },
+              "default": []
+            }
+          },
+          "required": [
+            "type",
+            "template"
+          ]
+        }
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "Frequency": {
+      "description": "The interval between regular schedule dates.",
+      "oneOf": [
+        {
+          "description": "One calendar day.",
+          "type": "string",
+          "const": "daily"
+        },
+        {
+          "description": "One week.",
+          "type": "string",
+          "const": "weekly"
+        },
+        {
+          "description": "One calendar month.",
+          "type": "string",
+          "const": "monthly"
+        },
+        {
+          "description": "Three calendar months.",
+          "type": "string",
+          "const": "quarterly"
+        },
+        {
+          "description": "Six calendar months.",
+          "type": "string",
+          "const": "semi_annual"
+        },
+        {
+          "description": "Twelve calendar months.",
+          "type": "string",
+          "const": "annual"
+        }
+      ]
+    },
+    "DayCount": {
+      "description": "A supported accrual day-count convention.",
+      "oneOf": [
+        {
+          "description": "Actual days divided by 360.",
+          "type": "string",
+          "const": "act_360"
+        },
+        {
+          "description": "Actual days divided by 365, fixed.",
+          "type": "string",
+          "const": "act_365_f"
+        },
+        {
+          "description": "Actual days divided by 366 when the period contains 29 February, otherwise 365.",
+          "type": "string",
+          "const": "act_365_l"
+        },
+        {
+          "description": "Actual/actual, split at calendar-year boundaries.",
+          "type": "string",
+          "const": "act_act_isda"
+        },
+        {
+          "description": "Actual/actual using the notional regular ICMA reference periods.",
+          "type": "string",
+          "const": "act_act_icma"
+        },
+        {
+          "description": "US 30/360 bond basis.",
+          "type": "string",
+          "const": "thirty360_bond_basis"
+        },
+        {
+          "description": "30E/360 with both day-of-month values capped at 30.",
+          "type": "string",
+          "const": "thirty_e360"
+        },
+        {
+          "description": "Eurobond 30E/360 with both day-of-month values capped at 30, including February month end.",
+          "type": "string",
+          "const": "thirty360_eurobond"
+        },
+        {
+          "description": "30E/360 ISDA, including February month-end treatment.",
+          "type": "string",
+          "const": "thirty_e360_isda"
+        },
+        {
+          "description": "One whole year per accrual period.",
+          "type": "string",
+          "const": "one_one"
+        },
+        {
+          "description": "Business days divided by 252.",
+          "type": "string",
+          "const": "bus252"
+        }
+      ]
+    },
+    "SwaptionSettlement": {
+      "description": "Settlement and annuity-measure convention for a European swaption (ISDA 2006 / 2021).",
+      "oneOf": [
+        {
+          "description": "Physical entry into the underlying forward-starting swap (`annuity = FixedLeg::annuity`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "physical"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "ISDA 2021 Collateralized Cash Price settlement on `exercise_date + settlement_lag_days`,\ndiscounting future fixed-leg periods on the collateral OIS discount curve.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "collateralized_cash_price"
+            },
+            "settlement_lag_days": {
+              "description": "Business days between `exercise_date` and cash-settlement payment date.",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "required": [
+            "type",
+            "settlement_lag_days"
+          ]
+        },
+        {
+          "description": "Legacy ISDA 2006 Par-Yield-Curve cash settlement discounting the fixed-leg annuity at the\nforward par swap rate $S$:\n$A_{\\text{ParYield}}(S) = D(t_{\\text{settle}}) \\sum_{j=1}^m N_j \\alpha_j (1 + S/f)^{-f \\cdot \\tau_{\\text{fix}}(t_{\\text{eff}}, p_j)}$.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "par_yield_curve"
+            },
+            "settlement_lag_days": {
+              "description": "Business days between `exercise_date` and cash-settlement payment date.",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "required": [
+            "type",
+            "settlement_lag_days"
+          ]
+        }
+      ]
+    },
+    "StructuredTemplate": {
+      "description": "Versioned structured-product envelope combining product spec, [`PricingSetup`], and optional\nmid-life [`ProductState`] (`AP02` & `AP03`).",
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "description": "Schema version (`1`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "trade_id": {
+          "description": "Stable trade identifier.",
+          "type": "string"
+        },
+        "product_category": {
+          "description": "Product category key used when resolving `(ModelId, EngineSpec)` from `setup`.",
+          "type": "string"
+        },
+        "setup": {
+          "description": "Explicit model and numerical-engine routing (`PR01`).",
+          "$ref": "#/$defs/PricingSetup"
+        },
+        "state": {
+          "description": "Optional mid-life path-dependent state (`paid_to_date`, `knocked_in`, `alive`, etc.).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProductState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spec": {
+          "description": "Concrete structured product or `PR02` payoff specification.",
+          "$ref": "#/$defs/StructuredTemplateSpec"
+        }
+      },
+      "required": [
+        "schema_version",
+        "trade_id",
+        "product_category",
+        "setup",
+        "spec"
+      ]
+    },
+    "PricingSetup": {
+      "description": "Versioned pricing setup mapping product categories and optional trade-level overrides to explicit\n(`ModelId`, `EngineSpec`) choices (`PR01`).\n\nPrevents silent model or engine fallbacks: if neither a trade override nor a category rule\nexists, [`PricingSetup::resolve`] returns a structured [`Error::MissingData`] error.",
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "description": "Schema version (`1`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "name": {
+          "description": "Human-readable setup label (e.g. `\"rates-hw1f-tree\"`, `\"fx-heston-pde2d\"`).",
+          "type": "string"
+        },
+        "category_assignments": {
+          "description": "Category-level `(ModelId, EngineSpec)` assignments keyed by canonical product category.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ProductModelAssignment"
+          }
+        },
+        "trade_overrides": {
+          "description": "Optional per-trade `(ModelId, EngineSpec)` overrides keyed by trade ID.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ProductModelAssignment"
+          },
+          "default": {}
+        }
+      },
+      "required": [
+        "schema_version",
+        "name",
+        "category_assignments"
+      ]
+    },
+    "ProductModelAssignment": {
+      "description": "Pair of (`ModelId`, `EngineSpec`) assigned to a product category or specific trade (`PR01`).",
+      "type": "object",
+      "properties": {
+        "model_id": {
+          "description": "Identifier of the calibrated model in [`crate::ModelStore`].",
+          "$ref": "#/$defs/StrongId"
+        },
+        "engine": {
+          "description": "Numerical engine specification.",
+          "$ref": "#/$defs/EngineSpec"
+        }
+      },
+      "required": [
+        "model_id",
+        "engine"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "EngineSpec": {
+      "description": "Explicit numerical engine configuration (`PR01` / `PR03`).",
+      "oneOf": [
+        {
+          "description": "Exact closed-form or semi-analytic formula (e.g. Black, Bachelier, Jamshidian, Reiner–Rubinstein).",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "closed_form"
+            }
+          },
+          "required": [
+            "engine"
+          ]
+        },
+        {
+          "description": "Fang & Oosterlee (2008) Fourier-cosine expansion engine.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "cos"
+            },
+            "expansion_terms": {
+              "description": "Number of cosine series terms `N >= 16` (default `128`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "truncation_std_devs": {
+              "description": "Cumulant truncation range multiple `L > 0` (default `10.0`).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "engine",
+            "expansion_terms",
+            "truncation_std_devs"
+          ]
+        },
+        {
+          "description": "Carr & Madan (1999) damped Fourier integration engine.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "carr_madan"
+            },
+            "grid_points": {
+              "description": "Number of quadrature frequencies `N >= 32` (default `256`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "damping_alpha": {
+              "description": "Damping exponent `alpha > 0` (default `1.25`).",
+              "type": "number",
+              "format": "double"
+            },
+            "frequency_step": {
+              "description": "Frequency step `eta > 0` (default `0.15`).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "engine",
+            "grid_points",
+            "damping_alpha",
+            "frequency_step"
+          ]
+        },
+        {
+          "description": "1D recombining trinomial tree engine for European, Bermudan, American, and barrier payoffs.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "trinomial_tree"
+            },
+            "steps": {
+              "description": "Number of time slices `>= 4` (default `100`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "engine",
+            "steps"
+          ]
+        },
+        {
+          "description": "1D Crank–Nicolson finite-difference PDE engine with Rannacher initial damping steps.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "pde1_d"
+            },
+            "space_steps": {
+              "description": "Number of interior spatial grid nodes `>= 20` (default `160`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "time_steps": {
+              "description": "Number of time steps `>= 8` (default `80`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "std_devs": {
+              "description": "Spatial half-width in model standard deviations (`> 0`, default `5.5`).",
+              "type": "number",
+              "format": "double"
+            },
+            "rannacher_steps": {
+              "description": "Number of initial fully implicit (`theta = 1`) Rannacher half-steps (default `2`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "engine",
+            "space_steps",
+            "time_steps",
+            "std_devs",
+            "rannacher_steps"
+          ]
+        },
+        {
+          "description": "2D Alternating Direction Implicit (ADI) Hundsdorfer–Verwer finite-difference PDE engine.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "pde2_d"
+            },
+            "x_steps": {
+              "description": "Number of spatial nodes along factor 1 (`>= 12`, default `50`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "y_steps": {
+              "description": "Number of spatial nodes along factor 2 (`>= 12`, default `30`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "time_steps": {
+              "description": "Number of ADI time steps (`>= 6`, default `40`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "std_devs": {
+              "description": "Spatial half-width in standard deviations (`> 0`, default `4.5`).",
+              "type": "number",
+              "format": "double"
+            },
+            "theta": {
+              "description": "ADI implicitness parameter `theta in [0.5, 1.0]` (default `0.5 + 0.5*(1 - sqrt(3)/3)` or `0.5`).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "engine",
+            "x_steps",
+            "y_steps",
+            "time_steps",
+            "std_devs",
+            "theta"
+          ]
+        },
+        {
+          "description": "Seeded pseudo-random (`Pcg64`) or quasi-random (`SobolGenerator` + `BrownianBridge`) Monte Carlo engine.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "monte_carlo"
+            },
+            "paths": {
+              "description": "Number of simulated paths (`>= 16`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "seed": {
+              "description": "Deterministic 64-bit seed (`Pcg64` seed or Sobol digital-scramble seed).",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "quasi_random": {
+              "description": "Whether to use `SobolGenerator` (`true`) instead of `Pcg64` (`false`).",
+              "type": "boolean"
+            },
+            "antithetic": {
+              "description": "Whether to pair each path with its antithetic shock `-Z`.",
+              "type": "boolean"
+            },
+            "brownian_bridge": {
+              "description": "Whether to construct Wiener increments via `BrownianBridge`.",
+              "type": "boolean"
+            },
+            "lsmc_basis": {
+              "description": "Optional Longstaff–Schwartz regression basis for Bermudan/American exercise.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LsmcBasisSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "smoothing_half_width": {
+              "description": "Optional Savine–Andreasen ramp half-width `epsilon > 0` for smoothed pathwise AD.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          "required": [
+            "engine",
+            "paths",
+            "seed",
+            "quasi_random",
+            "antithetic",
+            "brownian_bridge"
+          ]
+        }
+      ]
+    },
+    "LsmcBasisSpec": {
+      "description": "Serializable basis specification for Longstaff–Schwartz Monte Carlo regression (`PR01` / `PR03`).",
+      "oneOf": [
+        {
+          "description": "Standard monomials up to `degree`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "monomial"
+            },
+            "degree": {
+              "description": "Maximum polynomial degree (`>= 1`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "degree"
+          ]
+        },
+        {
+          "description": "Probabilist/Laguerre polynomials up to `degree`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "laguerre"
+            },
+            "degree": {
+              "description": "Maximum Laguerre order (`>= 1`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "degree"
+          ]
+        },
+        {
+          "description": "Exponentially damped Laguerre basis up to `degree` (Longstaff & Schwartz 2001).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "weighted_laguerre"
+            },
+            "degree": {
+              "description": "Maximum damped Laguerre order (`>= 1`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "degree"
+          ]
+        }
+      ]
+    },
+    "ProductState": {
+      "description": "Immutable, serializable mid-life state of a structured or path-dependent product (`PR01`).\n\nCaptures accumulated payouts toward TARN/TARF targets, accumulated forward units, knock-in /\nknock-out barrier transitions, early exercise status, and named scalar state registers (such as\nprevious snowball coupons or range-accrual day counters).",
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "description": "Schema version (`1`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "alive": {
+          "description": "Whether the product remains active (`false` once knocked out, terminated, or matured).",
+          "type": "boolean"
+        },
+        "exercised": {
+          "description": "Whether an early exercise right has been exercised.",
+          "type": "boolean"
+        },
+        "exercise_date": {
+          "description": "Date on which early exercise or auto-redemption occurred, if any.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "knocked_in": {
+          "description": "Whether a knock-in barrier has already been triggered.",
+          "type": "boolean"
+        },
+        "paid_to_date": {
+          "description": "Cumulative positive coupons or gains paid to date (e.g. toward a TARN or TARF cap).",
+          "type": "number",
+          "format": "double"
+        },
+        "accumulated_units": {
+          "description": "Cumulative notional or base-currency units accumulated to date.",
+          "type": "number",
+          "format": "double"
+        },
+        "registers": {
+          "description": "Deterministic map of named path-dependent scalar state variables.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "format": "double"
+          },
+          "default": {}
+        }
+      },
+      "required": [
+        "schema_version",
+        "alive",
+        "exercised",
+        "knocked_in",
+        "paid_to_date",
+        "accumulated_units"
+      ]
+    },
+    "StructuredTemplateSpec": {
+      "description": "Versioned structured-product / payoff specification (`AP02`–`AP07`, `PR02` DSL, `ADR-0021`).",
+      "oneOf": [
+        {
+          "description": "Bermudan swaption (`RT08` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "bermudan_swaption"
+            },
+            "currency": {
+              "description": "Valuation & settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "is_payer": {
+              "description": "True for payer swaption, false for receiver.",
+              "type": "boolean"
+            },
+            "notional": {
+              "description": "Swap notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_rate": {
+              "description": "Fixed rate $K$.",
+              "type": "number",
+              "format": "double"
+            },
+            "start_date": {
+              "description": "Swap start date (`exercise_dates[0] >= start_date`).",
+              "$ref": "#/$defs/Date"
+            },
+            "payment_dates": {
+              "description": "Fixed-leg coupon payment dates (`len >= 1`).",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Date"
+              }
+            },
+            "accruals": {
+              "description": "Fixed-leg accrual fractions (`len == payment_dates.len()`).",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              }
+            },
+            "exercise_dates": {
+              "description": "Bermudan exercise dates (`len >= 1`).",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Date"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "is_payer",
+            "notional",
+            "fixed_rate",
+            "start_date",
+            "payment_dates",
+            "accruals",
+            "exercise_dates"
+          ]
+        },
+        {
+          "description": "Issuer-callable fixed-rate bond (`RT08` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "callable_bond"
+            },
+            "currency": {
+              "description": "Bond denomination currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "face_amount": {
+              "description": "Face amount.",
+              "type": "number",
+              "format": "double"
+            },
+            "coupon_rate": {
+              "description": "Annualized coupon rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "payment_dates": {
+              "description": "Coupon payment dates.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Date"
+              }
+            },
+            "accruals": {
+              "description": "Coupon accrual year fractions.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              }
+            },
+            "call_schedule": {
+              "description": "Call dates and clean call price ratios `(call_date, clean_price_per_unit_face)`.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "face_amount",
+            "coupon_rate",
+            "payment_dates",
+            "accruals",
+            "call_schedule"
+          ]
+        },
+        {
+          "description": "Single- or dual-index corridor range-accrual note (`RT08` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "range_accrual"
+            },
+            "currency": {
+              "description": "Denomination currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "max_coupon_rate": {
+              "description": "Annualized max coupon rate inside corridor(s).",
+              "type": "number",
+              "format": "double"
+            },
+            "primary_corridor": {
+              "description": "Primary observable `(observable_id, lower_bound, upper_bound)`.",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number",
+                  "format": "double"
+                },
+                {
+                  "type": "number",
+                  "format": "double"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "secondary_corridor": {
+              "description": "Optional second observable `(observable_id, lower_bound, upper_bound)`.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number",
+                  "format": "double"
+                },
+                {
+                  "type": "number",
+                  "format": "double"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "periods": {
+              "description": "Scheduled range-accrual periods.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/RangeAccrualPeriod"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "notional",
+            "max_coupon_rate",
+            "primary_corridor",
+            "periods"
+          ]
+        },
+        {
+          "description": "Path-dependent ratcheting snowball note (`RT08` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "snowball"
+            },
+            "currency": {
+              "description": "Denomination currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "rate_observable": {
+              "description": "Rate observable ID.",
+              "type": "string"
+            },
+            "initial_coupon": {
+              "description": "Initial coupon rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "gearing": {
+              "description": "Gearing multiplier.",
+              "type": "number",
+              "format": "double"
+            },
+            "schedule": {
+              "description": "Schedule `(fixing_date, payment_date, year_fraction, additive_spread)`.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  }
+                ],
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "notional",
+            "rate_observable",
+            "initial_coupon",
+            "gearing",
+            "schedule"
+          ]
+        },
+        {
+          "description": "Target Redemption Note (`TARN`, `RT08` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "target_redemption_note"
+            },
+            "currency": {
+              "description": "Denomination currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "rate_observable": {
+              "description": "Rate observable ID.",
+              "type": "string"
+            },
+            "strike_rate": {
+              "description": "Inverse-floater strike rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "gearing": {
+              "description": "Gearing multiplier.",
+              "type": "number",
+              "format": "double"
+            },
+            "target_coupon_amount": {
+              "description": "Cumulative target coupon amount in currency units.",
+              "type": "number",
+              "format": "double"
+            },
+            "include_principal_redemption": {
+              "description": "Whether to include par principal repayment on knock-out / maturity.",
+              "type": "boolean"
+            },
+            "schedule": {
+              "description": "Schedule `(fixing_date, payment_date, year_fraction)`.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  }
+                ],
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "notional",
+            "rate_observable",
+            "strike_rate",
+            "gearing",
+            "target_coupon_amount",
+            "include_principal_redemption",
+            "schedule"
+          ]
+        },
+        {
+          "description": "Single- or double-barrier FX option (`FX05` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_barrier_option"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "option_type": {
+              "description": "Call or Put.",
+              "$ref": "#/$defs/OptionType"
+            },
+            "strike": {
+              "description": "Strike FX rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "base_notional": {
+              "description": "Base-currency notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "expiry_date": {
+              "description": "Expiry date.",
+              "$ref": "#/$defs/Date"
+            },
+            "barrier": {
+              "description": "Barrier specification.",
+              "$ref": "#/$defs/BarrierSpec"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "option_type",
+            "strike",
+            "base_notional",
+            "expiry_date",
+            "barrier"
+          ]
+        },
+        {
+          "description": "FX single- or double-touch option (`FX05` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_touch_option"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "touch_kind": {
+              "description": "Touch payoff kind (`OneTouch`, `NoTouch`, `DoubleNoTouch`, `DoubleOneTouch`).",
+              "$ref": "#/$defs/FxTouchKind"
+            },
+            "payout": {
+              "description": "Cash payout in quote currency.",
+              "type": "number",
+              "format": "double"
+            },
+            "expiry_date": {
+              "description": "Expiry date.",
+              "$ref": "#/$defs/Date"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "touch_kind",
+            "payout",
+            "expiry_date"
+          ]
+        },
+        {
+          "description": "Dual Currency Investment (`DCI`) structured deposit (`FX05` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "dual_currency_investment"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "principal_quote": {
+              "description": "Principal invested in quote currency.",
+              "type": "number",
+              "format": "double"
+            },
+            "enhanced_coupon_rate": {
+              "description": "Annualized enhanced coupon rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "accrual_fraction": {
+              "description": "Accrual year fraction.",
+              "type": "number",
+              "format": "double"
+            },
+            "conversion_strike": {
+              "description": "Conversion strike.",
+              "type": "number",
+              "format": "double"
+            },
+            "start_date": {
+              "description": "Deposit start date.",
+              "$ref": "#/$defs/Date"
+            },
+            "expiry_date": {
+              "description": "Option expiry date.",
+              "$ref": "#/$defs/Date"
+            },
+            "delivery_date": {
+              "description": "Delivery date (`>= expiry_date`).",
+              "$ref": "#/$defs/Date"
+            },
+            "volatility_override": {
+              "description": "Optional flat volatility override (`None` queries the FX vol surface).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "principal_quote",
+            "enhanced_coupon_rate",
+            "accrual_fraction",
+            "conversion_strike",
+            "start_date",
+            "expiry_date",
+            "delivery_date"
+          ]
+        },
+        {
+          "description": "FX Accumulator with downside leverage and knock-out barrier (`FX05` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_accumulator"
+            },
+            "fx_observable": {
+              "description": "FX observable ID (e.g. `\"SPOT\"` or `\"FX.EURUSD\"`).",
+              "type": "string"
+            },
+            "settlement_currency": {
+              "description": "Quote/settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "base_notional": {
+              "description": "Base notional per fixing.",
+              "type": "number",
+              "format": "double"
+            },
+            "forward_strike": {
+              "description": "Forward accumulation strike.",
+              "type": "number",
+              "format": "double"
+            },
+            "downside_gearing": {
+              "description": "Downside leverage multiplier (`>= 1.0`, e.g. `2.0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "knock_out_barrier": {
+              "description": "Knock-out barrier level.",
+              "type": "number",
+              "format": "double"
+            },
+            "schedule": {
+              "description": "Schedule `(fixing_date, delivery_date)`.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "$ref": "#/$defs/Date"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "required": [
+            "type",
+            "fx_observable",
+            "settlement_currency",
+            "base_notional",
+            "forward_strike",
+            "downside_gearing",
+            "knock_out_barrier",
+            "schedule"
+          ]
+        },
+        {
+          "description": "FX Target Accrual Redemption Forward (`TARF`, `FX05` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_tarf"
+            },
+            "fx_observable": {
+              "description": "FX observable ID.",
+              "type": "string"
+            },
+            "settlement_currency": {
+              "description": "Quote/settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "base_notional": {
+              "description": "Base notional per fixing.",
+              "type": "number",
+              "format": "double"
+            },
+            "strike": {
+              "description": "Strike FX rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "downside_gearing": {
+              "description": "Downside gearing multiplier.",
+              "type": "number",
+              "format": "double"
+            },
+            "target_profit": {
+              "description": "Target cumulative client profit in quote currency.",
+              "type": "number",
+              "format": "double"
+            },
+            "exact_cap": {
+              "description": "Exact target cap (`true`) vs full-coupon knock-out (`false`).",
+              "type": "boolean"
+            },
+            "schedule": {
+              "description": "Schedule `(fixing_date, delivery_date)`.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "$ref": "#/$defs/Date"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "required": [
+            "type",
+            "fx_observable",
+            "settlement_currency",
+            "base_notional",
+            "strike",
+            "downside_gearing",
+            "target_profit",
+            "exact_cap",
+            "schedule"
+          ]
+        },
+        {
+          "description": "FX Target Pivot Forward (`FX05` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_pivot"
+            },
+            "fx_observable": {
+              "description": "FX observable ID.",
+              "type": "string"
+            },
+            "settlement_currency": {
+              "description": "Quote/settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "base_notional": {
+              "description": "Base notional per fixing.",
+              "type": "number",
+              "format": "double"
+            },
+            "lower_strike": {
+              "description": "Lower buy strike.",
+              "type": "number",
+              "format": "double"
+            },
+            "pivot": {
+              "description": "Pivot level.",
+              "type": "number",
+              "format": "double"
+            },
+            "upper_strike": {
+              "description": "Upper sell strike.",
+              "type": "number",
+              "format": "double"
+            },
+            "target_profit": {
+              "description": "Target cumulative profit in quote currency.",
+              "type": "number",
+              "format": "double"
+            },
+            "schedule": {
+              "description": "Schedule `(fixing_date, delivery_date)`.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "$ref": "#/$defs/Date"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "required": [
+            "type",
+            "fx_observable",
+            "settlement_currency",
+            "base_notional",
+            "lower_strike",
+            "pivot",
+            "upper_strike",
+            "target_profit",
+            "schedule"
+          ]
+        },
+        {
+          "description": "FX Knock-In Knock-Out (`KIKO`) option or forward (`FX05` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_kiko"
+            },
+            "fx_observable": {
+              "description": "FX observable ID.",
+              "type": "string"
+            },
+            "settlement_currency": {
+              "description": "Quote/settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "base_notional": {
+              "description": "Base notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "strike": {
+              "description": "Strike FX rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "knock_in_lower": {
+              "description": "Knock-in lower barrier.",
+              "type": "number",
+              "format": "double"
+            },
+            "knock_out_upper": {
+              "description": "Knock-out upper barrier.",
+              "type": "number",
+              "format": "double"
+            },
+            "is_forward_payoff": {
+              "description": "Synthetic forward (`true`) vs call (`false`) once knocked in.",
+              "type": "boolean"
+            },
+            "observation_dates": {
+              "description": "Window observation dates.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Date"
+              }
+            },
+            "delivery_date": {
+              "description": "Delivery date (`>= last observation_date`).",
+              "$ref": "#/$defs/Date"
+            }
+          },
+          "required": [
+            "type",
+            "fx_observable",
+            "settlement_currency",
+            "base_notional",
+            "strike",
+            "knock_in_lower",
+            "knock_out_upper",
+            "is_forward_payoff",
+            "observation_dates",
+            "delivery_date"
+          ]
+        },
+        {
+          "description": "Funded Credit-Linked Note (`CLN`, `CR06` / `AP04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "credit_linked_note"
+            },
+            "reference_credit": {
+              "description": "Reference credit entity.",
+              "$ref": "#/$defs/CreditKeyTemplateSpec"
+            },
+            "reference_recovery": {
+              "description": "Reference recovery rate in `[0, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "issuer_credit": {
+              "description": "Optional note issuer `(issuer_credit, issuer_recovery)`.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/CreditKeyTemplateSpec"
+                },
+                {
+                  "type": "number",
+                  "format": "double"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "notional": {
+              "description": "Funded principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "coupon_or_spread": {
+              "description": "Fixed annual coupon (`is_floating_spread = false`) or spread over risk-free forward (`true`).",
+              "type": "number",
+              "format": "double"
+            },
+            "is_floating_spread": {
+              "description": "Whether `coupon_or_spread` is a floating spread (`true`) or fixed rate (`false`).",
+              "type": "boolean"
+            },
+            "schedule_dates": {
+              "description": "Schedule boundary dates `[effective_date, ..., maturity_date]`.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Date"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "reference_credit",
+            "reference_recovery",
+            "notional",
+            "coupon_or_spread",
+            "is_floating_spread",
+            "schedule_dates"
+          ]
+        },
+        {
+          "description": "$k$-th-to-default credit basket swap (`CR06` / `AP04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "nth_to_default_basket"
+            },
+            "basket_id": {
+              "description": "Basket identifier.",
+              "type": "string"
+            },
+            "constituents": {
+              "description": "Ordered basket constituents.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CopulaConstituentSpec"
+              }
+            },
+            "k": {
+              "description": "Default order $k \\ge 1$.",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "correlation": {
+              "description": "Pairwise Gaussian-copula correlation $\\rho \\in [0, 0.9995]$.",
+              "type": "number",
+              "format": "double"
+            },
+            "notional": {
+              "description": "Protected notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "coupon": {
+              "description": "Running annual coupon spread.",
+              "type": "number",
+              "format": "double"
+            },
+            "currency": {
+              "description": "Settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "schedule_dates": {
+              "description": "Schedule boundary dates.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Date"
+              }
+            },
+            "is_protection_buyer": {
+              "description": "Protection buyer (`true`) vs seller (`false`).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "basket_id",
+            "constituents",
+            "k",
+            "correlation",
+            "notional",
+            "coupon",
+            "currency",
+            "schedule_dates",
+            "is_protection_buyer"
+          ]
+        },
+        {
+          "description": "Synthetic CDS index tranche (`CR06` / `AP04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cds_index_tranche"
+            },
+            "index_name": {
+              "description": "Index family/series label.",
+              "type": "string"
+            },
+            "constituents": {
+              "description": "Index constituents.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CopulaConstituentSpec"
+              }
+            },
+            "attach": {
+              "description": "Attachment point $K_1 \\in [0, 1)$.",
+              "type": "number",
+              "format": "double"
+            },
+            "detach": {
+              "description": "Detachment point $K_2 \\in (K_1, 1]$.",
+              "type": "number",
+              "format": "double"
+            },
+            "notional": {
+              "description": "Tranche notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "running_coupon": {
+              "description": "Contractual running coupon.",
+              "type": "number",
+              "format": "double"
+            },
+            "upfront_fee_fraction": {
+              "description": "Upfront fee fraction.",
+              "type": "number",
+              "format": "double"
+            },
+            "compound_correlation": {
+              "description": "Tranche compound correlation $\\rho \\in [0, 0.9995]$.",
+              "type": "number",
+              "format": "double"
+            },
+            "currency": {
+              "description": "Settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "schedule_dates": {
+              "description": "Schedule boundary dates.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Date"
+              }
+            },
+            "is_protection_buyer": {
+              "description": "Protection buyer (`true`) vs seller (`false`).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "index_name",
+            "constituents",
+            "attach",
+            "detach",
+            "notional",
+            "running_coupon",
+            "upfront_fee_fraction",
+            "compound_correlation",
+            "currency",
+            "schedule_dates",
+            "is_protection_buyer"
+          ]
+        },
+        {
+          "description": "Generic structured payoff expressed in the `PR02` human-readable DSL (`parse_payoff`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "payoff_dsl"
+            },
+            "script": {
+              "description": "Canonical `PR02` payoff script.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "script"
+          ]
+        },
+        {
+          "description": "Generic structured payoff expressed directly as a `PR02` [`Payoff`] AST.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "payoff_ast"
+            },
+            "payoff": {
+              "description": "Closed `PR02` payoff AST.",
+              "$ref": "#/$defs/Payoff"
+            }
+          },
+          "required": [
+            "type",
+            "payoff"
+          ]
+        },
+        {
+          "description": "Step-down Phoenix / Athena Equity Autocallable Note (`EQ06` / `AP05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "equity_autocallable"
+            },
+            "currency": {
+              "description": "Settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "notional": {
+              "description": "Face notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "initial_spot": {
+              "description": "Initial fixing spot (`S_0 > 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "observation_dates": {
+              "description": "Observation dates.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Date"
+              }
+            },
+            "autocall_barrier_ratios": {
+              "description": "Step-down autocall barrier ratios (`len == observation_dates.len()`).",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              }
+            },
+            "coupon_barrier_ratio": {
+              "description": "Conditional coupon barrier ratio.",
+              "type": "number",
+              "format": "double"
+            },
+            "periodic_coupon": {
+              "description": "Periodic coupon rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "memory_coupon": {
+              "description": "Snowball memory coupon toggle.",
+              "type": "boolean"
+            },
+            "put_knock_in_ratio": {
+              "description": "Terminal European knock-in put barrier ratio.",
+              "type": "number",
+              "format": "double"
+            },
+            "put_strike_ratio": {
+              "description": "Terminal put strike ratio.",
+              "type": "number",
+              "format": "double"
+            },
+            "smoothing_width_ratio": {
+              "description": "Relative fuzzy smoothing width (`0.01` = `1%` of `S_0`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "notional",
+            "initial_spot",
+            "observation_dates",
+            "autocall_barrier_ratios",
+            "coupon_barrier_ratio",
+            "periodic_coupon",
+            "memory_coupon",
+            "put_knock_in_ratio",
+            "put_strike_ratio"
+          ]
+        },
+        {
+          "description": "Principal-protected or capped Commodity-Linked Note (`CM06` / `AP06`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "commodity_linked_note"
+            },
+            "index": {
+              "description": "Commodity benchmark index (`\"WTI\"`, `\"BRENT\"`, `\"GOLD\"`).",
+              "$ref": "#/$defs/StrongId"
+            },
+            "currency": {
+              "description": "Settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "contract_month": {
+              "description": "Reference contract month (`\"Z27\"`).",
+              "$ref": "#/$defs/ContractMonth"
+            },
+            "maturity_date": {
+              "description": "Maturity / payment date.",
+              "$ref": "#/$defs/Date"
+            },
+            "notional": {
+              "description": "Face notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "redemption_floor_pct": {
+              "description": "Principal protection floor (`1.0` for `100%`).",
+              "type": "number",
+              "format": "double"
+            },
+            "participation": {
+              "description": "Upside participation (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "reference_price": {
+              "description": "Initial reference futures level (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "call_strike_pct": {
+              "description": "Call strike fraction of `reference_price`.",
+              "type": "number",
+              "format": "double"
+            },
+            "cap_strike_pct": {
+              "description": "Optional bull-spread cap strike fraction.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "volatility": {
+              "description": "Black-76 implied volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "index",
+            "currency",
+            "contract_month",
+            "maturity_date",
+            "notional",
+            "redemption_floor_pct",
+            "participation",
+            "reference_price",
+            "call_strike_pct",
+            "volatility"
+          ]
+        },
+        {
+          "description": "Strategy-Linked Participation Note on a Volatility-Target Index (`AN06` / `AP05` / `AP06`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "strategy_linked_note"
+            },
+            "currency": {
+              "description": "Settlement currency (e.g. `\"HKD\"` or `\"USD\"`).",
+              "$ref": "#/$defs/Currency"
+            },
+            "notional": {
+              "description": "Face notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "redemption_floor_pct": {
+              "description": "Principal floor fraction (`1.0` for `100%`).",
+              "type": "number",
+              "format": "double"
+            },
+            "participation": {
+              "description": "Call participation (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "strike_ratio": {
+              "description": "Strike ratio (`1.0` for ATM).",
+              "type": "number",
+              "format": "double"
+            },
+            "maturity_date": {
+              "description": "Maturity / payment date.",
+              "$ref": "#/$defs/Date"
+            },
+            "target_volatility": {
+              "description": "Target volatility of the strategy index (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "annual_fee_rate": {
+              "description": "Annualised strategy index fee rate (`>= 0`).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "notional",
+            "redemption_floor_pct",
+            "participation",
+            "strike_ratio",
+            "maturity_date",
+            "target_volatility",
+            "annual_fee_rate"
+          ]
+        },
+        {
+          "description": "European Quanto Option settled in domestic currency at fixed conversion multiplier (`HY02` / `AP07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "quanto_option"
+            },
+            "underlying": {
+              "description": "Foreign asset underlying (`\"NKY\"`, `\"SX5E\"`).",
+              "$ref": "#/$defs/StrongId"
+            },
+            "fx_pair": {
+              "description": "FX pair `\"FORDOM\"` (`BASE = FOR`, `QUOTE = DOM`, e.g. `\"JPYUSD\"` or `\"EURUSD\"`).",
+              "type": "string"
+            },
+            "option_type": {
+              "description": "Call or Put.",
+              "$ref": "#/$defs/OptionType"
+            },
+            "strike_foreign": {
+              "description": "Strike in foreign asset units (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "quanto_multiplier": {
+              "description": "Fixed domestic conversion multiplier (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "expiry_date": {
+              "description": "Option expiry date.",
+              "$ref": "#/$defs/Date"
+            },
+            "sigma_asset": {
+              "description": "Asset diffusive volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_fx": {
+              "description": "FX (`DOM / FOR`) diffusive volatility (`>= 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_asset_fx": {
+              "description": "Correlation between `ln(S)` and `ln(X)` in `(-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "dividend_yield": {
+              "description": "Continuous dividend yield on `underlying`.",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "fx_pair",
+            "option_type",
+            "strike_foreign",
+            "quanto_multiplier",
+            "expiry_date",
+            "sigma_asset",
+            "sigma_fx",
+            "rho_asset_fx"
+          ]
+        },
+        {
+          "description": "European Composite Option (`max(±(X_T * S_T - K_dom), 0)`) settled in domestic currency (`HY02` / `AP07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "composite_option"
+            },
+            "underlying": {
+              "description": "Foreign asset underlying (`\"NKY\"`, `\"SX5E\"`).",
+              "$ref": "#/$defs/StrongId"
+            },
+            "fx_pair": {
+              "description": "FX pair `\"FORDOM\"` (`BASE = FOR`, `QUOTE = DOM`, e.g. `\"EURUSD\"`).",
+              "type": "string"
+            },
+            "option_type": {
+              "description": "Call or Put.",
+              "$ref": "#/$defs/OptionType"
+            },
+            "strike_domestic": {
+              "description": "Strike in domestic currency units (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "notional_units": {
+              "description": "Contract notional multiplier (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "expiry_date": {
+              "description": "Option expiry date.",
+              "$ref": "#/$defs/Date"
+            },
+            "sigma_asset": {
+              "description": "Asset diffusive volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_fx": {
+              "description": "FX (`DOM / FOR`) diffusive volatility (`>= 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_asset_fx": {
+              "description": "Correlation between `ln(S)` and `ln(X)` in `(-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "dividend_yield": {
+              "description": "Continuous dividend yield on `underlying`.",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "fx_pair",
+            "option_type",
+            "strike_domestic",
+            "notional_units",
+            "expiry_date",
+            "sigma_asset",
+            "sigma_fx",
+            "rho_asset_fx"
+          ]
+        },
+        {
+          "description": "Power Reverse Dual Currency (`PRDC`) structured hybrid note (`HY03` / `AP07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "callable_prdc"
+            },
+            "pair": {
+              "description": "FX pair (`BASE = FOR`, `QUOTE = DOM`, e.g. `\"USDJPY\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Domestic notional (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "initial_fx": {
+              "description": "Initial reference FX rate (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "foreign_gearing": {
+              "description": "Foreign coupon gearing (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "domestic_deduction": {
+              "description": "Domestic coupon deduction (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "coupon_cap": {
+              "description": "Optional per-period coupon cap.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "coupon_dates": {
+              "description": "Coupon payment dates (`len >= 1`).",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Date"
+              }
+            },
+            "accruals": {
+              "description": "Coupon accrual fractions (`len == coupon_dates.len()`).",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              }
+            },
+            "callable_from_index": {
+              "description": "Optional first callable coupon index (`None` => exact analytical strip!).",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint",
+              "minimum": 0
+            },
+            "tarn_cap": {
+              "description": "Optional cumulative structured coupon target cap (`TARN-PRDC`).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "notional",
+            "initial_fx",
+            "foreign_gearing",
+            "domestic_deduction",
+            "coupon_dates",
+            "accruals"
+          ]
+        },
+        {
+          "description": "Tsiveriotis–Fernandes / Goldman Sachs Defaultable Convertible Bond (`HY03` / `AP07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "convertible_bond"
+            },
+            "underlying": {
+              "description": "Equity underlying (`\"AAPL\"`, `\"SPX\"`).",
+              "$ref": "#/$defs/StrongId"
+            },
+            "currency": {
+              "description": "Bond denomination currency (`\"USD\"`).",
+              "$ref": "#/$defs/Currency"
+            },
+            "issuer_credit": {
+              "description": "Optional issuer credit survival curve key (`None` uses `credit_spread`).",
+              "type": [
+                "array",
+                "null"
+              ],
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/CreditKeyTemplateSpec"
+                },
+                {
+                  "type": "number",
+                  "format": "double"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "credit_spread": {
+              "description": "Fallback flat credit spread (`>= 0`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "face_amount": {
+              "description": "Face redemption principal (`100.0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "conversion_ratio": {
+              "description": "Shares per bond (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "maturity_date": {
+              "description": "Bond maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "coupon_schedule": {
+              "description": "Scheduled `(coupon_date, cash_amount)` pairs.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "call_put_events": {
+              "description": "Optional call/put events `(time_years, clean_call, soft_call_trigger, clean_put)`.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ConvertibleCallPutEvent"
+              },
+              "default": []
+            },
+            "american_conversion": {
+              "description": "`true` for American conversion, `false` for European maturity conversion.",
+              "type": "boolean",
+              "default": false
+            },
+            "volatility": {
+              "description": "Equity volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "dividend_yield": {
+              "description": "Continuous dividend yield.",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "lattice_steps": {
+              "description": "CRR lattice step count (`>= 16`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "currency",
+            "face_amount",
+            "conversion_ratio",
+            "maturity_date",
+            "coupon_schedule",
+            "volatility",
+            "lattice_steps"
+          ]
+        }
+      ]
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "RangeAccrualPeriod": {
+      "description": "Coupon period definition for [`RangeAccrualTemplate`] (`RT08` / `PR02`).",
+      "type": "object",
+      "properties": {
+        "observation_dates": {
+          "description": "Observation dates inside the period (`len >= 1`).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Date"
+          }
+        },
+        "payment_date": {
+          "description": "Period payment date (`>= last observation_date`).",
+          "$ref": "#/$defs/Date"
+        },
+        "year_fraction": {
+          "description": "Period accrual fraction $\\tau$.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "observation_dates",
+        "payment_date",
+        "year_fraction"
+      ]
+    },
+    "OptionType": {
+      "description": "European option payoff type.",
+      "oneOf": [
+        {
+          "description": "Call option (`max(F - K, 0)`).",
+          "type": "string",
+          "const": "call"
+        },
+        {
+          "description": "Put option (`max(K - F, 0)`).",
+          "type": "string",
+          "const": "put"
+        }
+      ]
+    },
+    "BarrierSpec": {
+      "description": "Single or double barrier specification (`PR03` / `FX05`).",
+      "type": "object",
+      "properties": {
+        "knock": {
+          "description": "Knock-out or knock-in behavior.",
+          "$ref": "#/$defs/BarrierKnock"
+        },
+        "lower_level": {
+          "description": "Optional lower barrier `L` (`S_t <= L`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "upper_level": {
+          "description": "Optional upper barrier `U` (`S_t >= U`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "rebate": {
+          "description": "Cash rebate paid when knocked out (`0.0` default).",
+          "type": "number",
+          "format": "double",
+          "default": 0.0
+        },
+        "monitoring": {
+          "description": "Continuous vs discrete monitoring schedule.",
+          "$ref": "#/$defs/BarrierMonitoring"
+        }
+      },
+      "required": [
+        "knock",
+        "monitoring"
+      ]
+    },
+    "BarrierKnock": {
+      "description": "Knock-in vs knock-out classification (`PR03` / `FX05`).",
+      "oneOf": [
+        {
+          "description": "Contract extinguishes (with optional cash `rebate`) upon barrier breach.",
+          "type": "string",
+          "const": "out"
+        },
+        {
+          "description": "Contract activates upon barrier breach.",
+          "type": "string",
+          "const": "in"
+        }
+      ]
+    },
+    "BarrierMonitoring": {
+      "description": "Barrier monitoring convention (`PR03` / `FX05`).",
+      "oneOf": [
+        {
+          "description": "Continuous monitoring across `[0, T]`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "continuous"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Discrete monitoring on strictly ascending observation times in years.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "discrete"
+            },
+            "times": {
+              "description": "Observation times in years.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "times"
+          ]
+        }
+      ]
+    },
+    "FxTouchKind": {
+      "description": "Payoff classification for [`FxTouchOption`] (`FX05`).",
+      "oneOf": [
+        {
+          "description": "Pays 1 unit of quote currency at expiry if `spot` hits `level` at any time in `[0, T]`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "one_touch"
+            },
+            "direction": {
+              "description": "Barrier direction.",
+              "$ref": "#/$defs/BarrierDirection"
+            },
+            "level": {
+              "description": "Trigger FX level.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "kind",
+            "direction",
+            "level"
+          ]
+        },
+        {
+          "description": "Pays 1 unit of quote currency at expiry if `spot` never hits `level` in `[0, T]`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "no_touch"
+            },
+            "direction": {
+              "description": "Barrier direction.",
+              "$ref": "#/$defs/BarrierDirection"
+            },
+            "level": {
+              "description": "Trigger FX level.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "kind",
+            "direction",
+            "level"
+          ]
+        },
+        {
+          "description": "Pays 1 unit of quote currency at expiry if `spot` stays strictly inside `(lower, upper)` on `[0, T]`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "double_no_touch"
+            },
+            "lower": {
+              "description": "Lower knock-out FX level.",
+              "type": "number",
+              "format": "double"
+            },
+            "upper": {
+              "description": "Upper knock-out FX level.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "kind",
+            "lower",
+            "upper"
+          ]
+        },
+        {
+          "description": "Pays 1 unit of quote currency at expiry if `spot` hits `lower` OR `upper` on `[0, T]`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "double_one_touch"
+            },
+            "lower": {
+              "description": "Lower knock-in FX level.",
+              "type": "number",
+              "format": "double"
+            },
+            "upper": {
+              "description": "Upper knock-in FX level.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "kind",
+            "lower",
+            "upper"
+          ]
+        }
+      ]
+    },
+    "BarrierDirection": {
+      "description": "Knock direction of a barrier condition (`PR03` / `FX05`).",
+      "oneOf": [
+        {
+          "description": "Triggered when spot/rate moves at or below `level`.",
+          "type": "string",
+          "const": "down"
+        },
+        {
+          "description": "Triggered when spot/rate moves at or above `level`.",
+          "type": "string",
+          "const": "up"
+        }
+      ]
+    },
+    "CreditKeyTemplateSpec": {
+      "description": "Schema-friendly serializable representation of [`CreditCurveKey`] inside [`StructuredTemplateSpec`] (`AP04`).",
+      "type": "object",
+      "properties": {
+        "entity": {
+          "description": "Reference entity ID (`\"ACME.CORP\"`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "tier": {
+          "description": "Seniority tier (`\"SNRFOR\"`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "doc_clause": {
+          "description": "Documentation clause (`\"XR14\"`, `\"MM14\"`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "currency": {
+          "description": "Contract currency.",
+          "$ref": "#/$defs/Currency"
+        }
+      },
+      "required": [
+        "entity",
+        "tier",
+        "doc_clause",
+        "currency"
+      ]
+    },
+    "CopulaConstituentSpec": {
+      "description": "Schema-friendly constituent weight + recovery entry for basket and tranche templates (`AP04`).",
+      "type": "object",
+      "properties": {
+        "credit": {
+          "description": "Constituent survival-curve key.",
+          "$ref": "#/$defs/CreditKeyTemplateSpec"
+        },
+        "weight": {
+          "description": "Portfolio weight (`> 0`).",
+          "type": "number",
+          "format": "double"
+        },
+        "recovery_rate": {
+          "description": "Recovery assumption in `[0, 1)`.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "credit",
+        "weight",
+        "recovery_rate"
+      ]
+    },
+    "Payoff": {
+      "description": "Versioned, self-contained structured-payoff program (`PR02`).",
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "description": "Schema version (`1`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "name": {
+          "description": "Canonical payoff or trade-template name.",
+          "type": "string"
+        },
+        "reporting_currency": {
+          "description": "Reporting currency for present-value aggregation.",
+          "$ref": "#/$defs/Currency"
+        },
+        "collateral_currency": {
+          "description": "Collateral currency used for discount-curve routing.",
+          "$ref": "#/$defs/Currency"
+        },
+        "initial_state": {
+          "description": "Initial values of persistent cross-event state registers (`paid`, `alive_weight`, `prev_coupon`, ...).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "format": "double"
+          },
+          "default": {}
+        },
+        "events": {
+          "description": "Chronologically ordered payoff events (`decision_date` non-decreasing).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PayoffEvent"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "name",
+        "reporting_currency",
+        "collateral_currency",
+        "events"
+      ]
+    },
+    "PayoffEvent": {
+      "description": "Chronological decision date and its ordered statement block (`PR02`).",
+      "type": "object",
+      "properties": {
+        "decision_date": {
+          "description": "Observation / decision date governing causal observable access (`observe.date <= decision_date`).",
+          "$ref": "#/$defs/Date"
+        },
+        "statements": {
+          "description": "Ordered statements executed on `decision_date` while the product remains alive.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Stmt"
+          }
+        }
+      },
+      "required": [
+        "decision_date",
+        "statements"
+      ]
+    },
+    "Stmt": {
+      "description": "Imperative statement inside a [`PayoffEvent`] (`PR02`).\n\nLoops, unbounded recursion, and external I/O are structurally impossible because [`Stmt`] is a\nclosed finite tree evaluated chronologically per event.",
+      "oneOf": [
+        {
+          "description": "Immutable event-local variable binding `let name = value;`.",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "let"
+            },
+            "name": {
+              "description": "Local variable name.",
+              "type": "string"
+            },
+            "value": {
+              "description": "Assigned expression.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "stmt",
+            "name",
+            "value"
+          ]
+        },
+        {
+          "description": "Updates a persistent cross-event state register `set name = value;`.",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "set_state"
+            },
+            "name": {
+              "description": "Persistent state register name (must be declared in `Payoff::initial_state`).",
+              "type": "string"
+            },
+            "value": {
+              "description": "Updated expression value.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "stmt",
+            "name",
+            "value"
+          ]
+        },
+        {
+          "description": "Schedules cashflow `amount` in `currency` paid on `payment_date` (`>= decision_date`).",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "pay"
+            },
+            "amount": {
+              "description": "Cashflow amount expression.",
+              "$ref": "#/$defs/Expr"
+            },
+            "currency": {
+              "description": "Payment currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "payment_date": {
+              "description": "Cash settlement date.",
+              "$ref": "#/$defs/Date"
+            }
+          },
+          "required": [
+            "stmt",
+            "amount",
+            "currency",
+            "payment_date"
+          ]
+        },
+        {
+          "description": "Conditional block (`if cond { then_body } else { else_body }`).\n\nUnder indicator smoothing, both branches are evaluated and blended by the smooth indicator\nweight `w in [0, 1]` so pathwise AD derivatives across barriers/TARNs remain continuous!",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "if"
+            },
+            "cond": {
+              "description": "Branch condition.",
+              "$ref": "#/$defs/Cond"
+            },
+            "then_body": {
+              "description": "Statements executed with weight `w`.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Stmt"
+              }
+            },
+            "else_body": {
+              "description": "Statements executed with weight `1 - w`.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Stmt"
+              }
+            }
+          },
+          "required": [
+            "stmt",
+            "cond",
+            "then_body"
+          ]
+        },
+        {
+          "description": "Terminates all subsequent payoff events (knock-out, autocall, TARN/TARF redemption).",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "terminate"
+            }
+          },
+          "required": [
+            "stmt"
+          ]
+        }
+      ]
+    },
+    "Expr": {
+      "description": "Pure scalar expression node in a [`Payoff`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Finite literal floating-point constant.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "const"
+            },
+            "value": {
+              "description": "Literal numeric value.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ]
+        },
+        {
+          "description": "Reference to a local `let` binding or persistent `state` register.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "var"
+            },
+            "name": {
+              "description": "Identifier name.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name"
+          ]
+        },
+        {
+          "description": "Observation of a named market observable on `date` (`date <= decision_date`).",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "observe"
+            },
+            "observable": {
+              "description": "Symbolic observable name.",
+              "type": "string"
+            },
+            "date": {
+              "description": "Observation / fixing date.",
+              "$ref": "#/$defs/Date"
+            }
+          },
+          "required": [
+            "op",
+            "observable",
+            "date"
+          ]
+        },
+        {
+          "description": "Unary mathematical operation.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "unary"
+            },
+            "unary_op": {
+              "description": "Operator kind.",
+              "$ref": "#/$defs/UnaryOp"
+            },
+            "arg": {
+              "description": "Operand expression.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "op",
+            "unary_op",
+            "arg"
+          ]
+        },
+        {
+          "description": "Binary mathematical operation.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "binary"
+            },
+            "binary_op": {
+              "description": "Operator kind.",
+              "$ref": "#/$defs/BinaryOp"
+            },
+            "left": {
+              "description": "Left-hand expression.",
+              "$ref": "#/$defs/Expr"
+            },
+            "right": {
+              "description": "Right-hand expression.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "op",
+            "binary_op",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "description": "Conditional blend `select(cond, then_expr, else_expr)` supporting smooth Savine–Andreasen AD!",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "select"
+            },
+            "cond": {
+              "description": "Condition controlling the branch weight `w in [0, 1]`.",
+              "$ref": "#/$defs/Cond"
+            },
+            "then_expr": {
+              "description": "Expression weighted by `w` when `cond` holds.",
+              "$ref": "#/$defs/Expr"
+            },
+            "else_expr": {
+              "description": "Expression weighted by `1 - w` when `cond` fails.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "op",
+            "cond",
+            "then_expr",
+            "else_expr"
+          ]
+        }
+      ]
+    },
+    "UnaryOp": {
+      "description": "Unary mathematical operator in [`Expr::Unary`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Arithmetic negation `-x`.",
+          "type": "string",
+          "const": "neg"
+        },
+        {
+          "description": "Absolute value `|x|`.",
+          "type": "string",
+          "const": "abs"
+        },
+        {
+          "description": "Natural exponential `exp(x)`.",
+          "type": "string",
+          "const": "exp"
+        },
+        {
+          "description": "Natural logarithm `ln(x)`.",
+          "type": "string",
+          "const": "ln"
+        },
+        {
+          "description": "Square root `sqrt(x)`.",
+          "type": "string",
+          "const": "sqrt"
+        }
+      ]
+    },
+    "BinaryOp": {
+      "description": "Binary mathematical operator in [`Expr::Binary`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Addition `a + b`.",
+          "type": "string",
+          "const": "add"
+        },
+        {
+          "description": "Subtraction `a - b`.",
+          "type": "string",
+          "const": "sub"
+        },
+        {
+          "description": "Multiplication `a * b`.",
+          "type": "string",
+          "const": "mul"
+        },
+        {
+          "description": "Division `a / b`.",
+          "type": "string",
+          "const": "div"
+        },
+        {
+          "description": "Minimum `min(a, b)`.",
+          "type": "string",
+          "const": "min"
+        },
+        {
+          "description": "Maximum `max(a, b)`.",
+          "type": "string",
+          "const": "max"
+        },
+        {
+          "description": "Constant-exponent power `pow(a, b)`.",
+          "type": "string",
+          "const": "pow"
+        }
+      ]
+    },
+    "Cond": {
+      "description": "Boolean / smooth-indicator condition node in a [`Payoff`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Relational comparison `left op right`.",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "compare"
+            },
+            "cmp_op": {
+              "description": "Relational operator.",
+              "$ref": "#/$defs/CompareOp"
+            },
+            "left": {
+              "description": "Left scalar expression.",
+              "$ref": "#/$defs/Expr"
+            },
+            "right": {
+              "description": "Right scalar expression.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "cond",
+            "cmp_op",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "description": "Range-inclusion indicator `lower <= value <= upper` (used in range accruals and KIKO corridors).",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "between"
+            },
+            "value": {
+              "description": "Observed value expression.",
+              "$ref": "#/$defs/Expr"
+            },
+            "lower": {
+              "description": "Lower corridor bound.",
+              "$ref": "#/$defs/Expr"
+            },
+            "upper": {
+              "description": "Upper corridor bound.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "cond",
+            "value",
+            "lower",
+            "upper"
+          ]
+        },
+        {
+          "description": "Logical conjunction (`w_left * w_right` under smoothing).",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "and"
+            },
+            "left": {
+              "description": "Left condition.",
+              "$ref": "#/$defs/Cond"
+            },
+            "right": {
+              "description": "Right condition.",
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "required": [
+            "cond",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "description": "Logical disjunction (`w_left + w_right - w_left * w_right` under smoothing).",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "or"
+            },
+            "left": {
+              "description": "Left condition.",
+              "$ref": "#/$defs/Cond"
+            },
+            "right": {
+              "description": "Right condition.",
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "required": [
+            "cond",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "description": "Logical negation (`1 - w` under smoothing).",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "not"
+            },
+            "arg": {
+              "description": "Inner condition.",
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "required": [
+            "cond",
+            "arg"
+          ]
+        }
+      ]
+    },
+    "CompareOp": {
+      "description": "Scalar relational comparison operator in [`Cond::Compare`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Strictly less than (`<`).",
+          "type": "string",
+          "const": "lt"
+        },
+        {
+          "description": "Less than or equal to (`<=`).",
+          "type": "string",
+          "const": "le"
+        },
+        {
+          "description": "Strictly greater than (`>`).",
+          "type": "string",
+          "const": "gt"
+        },
+        {
+          "description": "Greater than or equal to (`>=`).",
+          "type": "string",
+          "const": "ge"
+        }
+      ]
+    },
+    "ContractMonth": {
+      "description": "Delivery / expiration contract month (`(year, month)` with `month` in `1..=12`, `CO02`).",
+      "type": "object",
+      "properties": {
+        "year": {
+          "description": "Four-digit Gregorian calendar year (e.g. `2027`).",
+          "type": "integer",
+          "format": "int32"
+        },
+        "month": {
+          "description": "Calendar month in `1..=12` (`1` = January / `F`, `12` = December / `Z`).",
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        }
+      },
+      "required": [
+        "year",
+        "month"
+      ]
+    },
+    "ConvertibleCallPutEvent": {
+      "description": "Call or Put schedule entry on a [`ConvertibleBond`] (`HY03`).",
+      "type": "object",
+      "properties": {
+        "time": {
+          "description": "Event time in years (`0 < time < maturity`).",
+          "type": "number",
+          "format": "double"
+        },
+        "clean_call_price": {
+          "description": "Optional clean issuer call price (e.g. `Some(112.0)`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "soft_call_trigger": {
+          "description": "Optional soft-call trigger equity level (`issuer can only call if S_t >= soft_call_trigger`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "clean_put_price": {
+          "description": "Optional clean investor put price (e.g. `Some(96.0)`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "required": [
+        "time"
+      ]
+    },
+    "ModelTemplate": {
+      "description": "Versioned, JSON-serializable stochastic model template (`AP02` & `AP03`).",
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "description": "Schema version (`1`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "id": {
+          "description": "Model identifier registered in [`ModelStore`].",
+          "$ref": "#/$defs/StrongId"
+        },
+        "spec": {
+          "description": "Concrete rates or FX model specification.",
+          "$ref": "#/$defs/ModelTemplateSpec"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "spec"
+      ]
+    },
+    "ModelTemplateSpec": {
+      "description": "Versioned stochastic-model parameter specification (`AP02`–`AP07`, `ADR-0021`).",
+      "oneOf": [
+        {
+          "description": "1-factor Gaussian Hull–White short-rate model (`RT07` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "hull_white1_f"
+            },
+            "currency": {
+              "description": "Discount curve currency (`collateral = currency` when `discount_curve` is omitted).",
+              "$ref": "#/$defs/Currency"
+            },
+            "discount_curve": {
+              "description": "Optional explicit discount [`CurveId`] override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mean_reversion": {
+              "description": "Mean-reversion speed `a > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "volatility": {
+              "description": "Short-rate normal volatility `sigma > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "terminal_horizon": {
+              "description": "Terminal forward-measure horizon $T^* > 0$ in years.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "mean_reversion",
+            "volatility",
+            "terminal_horizon"
+          ]
+        },
+        {
+          "description": "2-factor Gaussian additive short-rate model (`G2++`, `RT07` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "g2_plus_plus"
+            },
+            "currency": {
+              "description": "Discount curve currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "discount_curve": {
+              "description": "Optional explicit discount [`CurveId`] override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "a": {
+              "description": "Factor-1 mean reversion `a > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma": {
+              "description": "Factor-1 volatility `sigma > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "b": {
+              "description": "Factor-2 mean reversion `b > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "eta": {
+              "description": "Factor-2 volatility `eta > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho": {
+              "description": "Instantaneous correlation `rho in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "terminal_horizon": {
+              "description": "Terminal forward-measure horizon $T^* > 0$ in years.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "a",
+            "sigma",
+            "b",
+            "eta",
+            "rho",
+            "terminal_horizon"
+          ]
+        },
+        {
+          "description": "2D Markovian HJM Cheyette model with linear local-volatility skew (`RT07` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cheyette"
+            },
+            "currency": {
+              "description": "Discount curve currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "discount_curve": {
+              "description": "Optional explicit discount [`CurveId`] override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mean_reversion": {
+              "description": "Mean-reversion speed `a > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "base_volatility": {
+              "description": "Base short-rate volatility `sigma_0 > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "skew_slope": {
+              "description": "Linear local-volatility skew slope `b_skew`.",
+              "type": "number",
+              "format": "double"
+            },
+            "terminal_horizon": {
+              "description": "Terminal forward-measure horizon $T^* > 0$ in years.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "mean_reversion",
+            "base_volatility",
+            "skew_slope",
+            "terminal_horizon"
+          ]
+        },
+        {
+          "description": "3-factor Jarrow–Yildirim nominal/real/CPI inflation model (`RT05` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "jarrow_yildirim"
+            },
+            "nominal_curve": {
+              "description": "Nominal curve ID.",
+              "$ref": "#/$defs/StrongId"
+            },
+            "real_curve": {
+              "description": "Real curve ID.",
+              "$ref": "#/$defs/StrongId"
+            },
+            "base_cpi": {
+              "description": "Base CPI level $I_0 > 0$.",
+              "type": "number",
+              "format": "double"
+            },
+            "a_n": {
+              "description": "Nominal mean reversion `a_n > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_n": {
+              "description": "Nominal volatility `sigma_n > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "a_r": {
+              "description": "Real mean reversion `a_r > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_r": {
+              "description": "Real volatility `sigma_r > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_i": {
+              "description": "CPI spot lognormal volatility `sigma_i > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_nr": {
+              "description": "Nominal–real correlation.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_ni": {
+              "description": "Nominal–CPI correlation.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_ri": {
+              "description": "Real–CPI correlation.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "nominal_curve",
+            "real_curve",
+            "base_cpi",
+            "a_n",
+            "sigma_n",
+            "a_r",
+            "sigma_r",
+            "sigma_i",
+            "rho_nr",
+            "rho_ni",
+            "rho_ri"
+          ]
+        },
+        {
+          "description": "Garman–Kohlhagen curve-aware lognormal FX model (`FX04` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "garman_kohlhagen"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "volatility": {
+              "description": "Flat annualised FX volatility `sigma > 0`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "volatility"
+          ]
+        },
+        {
+          "description": "Heston stochastic-volatility FX model with Little-Heston-Trap characteristic function (`FX04` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "heston"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "v0": {
+              "description": "Initial variance `v0 > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "kappa": {
+              "description": "Variance mean-reversion speed `kappa > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "theta": {
+              "description": "Long-run variance `theta > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "xi": {
+              "description": "Vol-of-vol `xi > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho": {
+              "description": "Spot-variance correlation `rho in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "v0",
+            "kappa",
+            "theta",
+            "xi",
+            "rho"
+          ]
+        },
+        {
+          "description": "Gatheral Dupire local-volatility FX model backed by an [`tenorquant_fx::FxVolatilitySurface`] (`FX04` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "dupire_local_vol"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "surface_id": {
+              "description": "Optional explicit [`VolatilityId`] override (`None` resolves the routed surface for `pair`).",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pair"
+          ]
+        },
+        {
+          "description": "FX Local-Stochastic Volatility (`LSV`) model blending Dupire leverage with Heston variance (`FX04` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "local_stochastic_vol"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "surface_id": {
+              "description": "Optional explicit [`VolatilityId`] override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "v0": {
+              "description": "Initial variance `v0 > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "kappa": {
+              "description": "Mean reversion `kappa > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "theta": {
+              "description": "Long-run variance `theta > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "xi": {
+              "description": "Base vol-of-vol `xi >= 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho": {
+              "description": "Spot-variance correlation `rho in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "mixing_factor": {
+              "description": "Mixing factor `eta_mix in [0, 1]` (`0` = pure Dupire, `1` = full stochastic vol).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "v0",
+            "kappa",
+            "theta",
+            "xi",
+            "rho",
+            "mixing_factor"
+          ]
+        },
+        {
+          "description": "Equity Black–Scholes–Merton model (`EQ05` / `AP05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "equity_black_scholes"
+            },
+            "underlying": {
+              "description": "Underlying stock or equity index (`\"SPX\"`, `\"AAPL\"`, `\"HSI\"`).",
+              "$ref": "#/$defs/StrongId"
+            },
+            "currency": {
+              "description": "Settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "volatility": {
+              "description": "Annualised diffusive volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "dividend_plus_borrow_rate": {
+              "description": "Continuous dividend + borrow leakage rate (`q + b`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "currency",
+            "volatility"
+          ]
+        },
+        {
+          "description": "Equity Heston (1993) stochastic-volatility model (`EQ05` / `AP05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "equity_heston"
+            },
+            "underlying": {
+              "description": "Underlying stock or equity index.",
+              "$ref": "#/$defs/StrongId"
+            },
+            "currency": {
+              "description": "Settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "dividend_plus_borrow_rate": {
+              "description": "Continuous dividend + borrow leakage rate (`q + b`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "v0": {
+              "description": "Initial variance `v0 > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "kappa": {
+              "description": "Mean-reversion speed `kappa > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "theta": {
+              "description": "Long-run variance `theta > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "xi": {
+              "description": "Vol-of-vol `xi > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho": {
+              "description": "Spot-variance correlation `rho in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "currency",
+            "v0",
+            "kappa",
+            "theta",
+            "xi",
+            "rho"
+          ]
+        },
+        {
+          "description": "Joint three-factor Two-Currency Hull–White 1F + Spot FX model (`HY01` / `AP07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "two_currency_rates_fx"
+            },
+            "pair": {
+              "description": "FX pair `\"BASEQUOTE\"` (`BASE = FOR`, `QUOTE = DOM`, e.g. `\"USDJPY\"` or `\"EURUSD\"`).",
+              "type": "string"
+            },
+            "a_dom": {
+              "description": "Domestic Hull–White mean reversion `a_dom > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_dom": {
+              "description": "Domestic short-rate volatility `sigma_dom >= 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "a_for": {
+              "description": "Foreign Hull–White mean reversion `a_for > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_for": {
+              "description": "Foreign short-rate volatility `sigma_for >= 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_fx": {
+              "description": "Spot FX volatility `sigma_fx > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_df": {
+              "description": "Domestic–foreign rate correlation `rho_df in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_dx": {
+              "description": "Domestic rate–spot FX correlation `rho_dx in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_fx": {
+              "description": "Foreign rate–spot FX correlation `rho_fx in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "a_dom",
+            "sigma_dom",
+            "a_for",
+            "sigma_for",
+            "sigma_fx",
+            "rho_df",
+            "rho_dx",
+            "rho_fx"
+          ]
+        },
+        {
+          "description": "Joint Equity-or-Commodity + `HullWhite1F` Stochastic Domestic Interest-Rates model (`HY01` / `AP07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "asset_stochastic_rates"
+            },
+            "underlying": {
+              "description": "Equity or commodity index identifier (`\"SPX\"`, `\"WTI\"`).",
+              "$ref": "#/$defs/StrongId"
+            },
+            "currency": {
+              "description": "Domestic settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "dividend_or_convenience_yield": {
+              "description": "Continuous dividend or convenience yield `q`.",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "sigma_asset": {
+              "description": "Asset diffusive volatility `sigma_asset > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "a_rate": {
+              "description": "Domestic Hull–White mean reversion `a_rate > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_rate": {
+              "description": "Domestic short-rate volatility `sigma_rate >= 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_asset_rate": {
+              "description": "Asset–short-rate correlation `rho_asset_rate in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "currency",
+            "sigma_asset",
+            "a_rate",
+            "sigma_rate",
+            "rho_asset_rate"
+          ]
+        }
+      ]
+    }
+  }
+}

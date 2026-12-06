@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "option_conventions": [
+    {
+      "id": "FX.EURUSD.OPT",
+      "pair": { "base": "EUR", "quote": "USD" },
+      "premium_currency": "USD",
+      "cut": "ny1000",
+      "expiry_calendar": "EUR.TARGET",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot",
+      "long_delta_type": "forward",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "market_strangle",
+      "status": "verified",
+      "provenance": {
+        "source": "https://doi.org/10.1002/wilm.42820100216",
+        "verified": "2026-11-28",
+        "notes": "Reiswich & Wystup (2010), Table 3: EURUSD USD-premium unadjusted spot delta <= 1Y, forward delta > 1Y, DNS ATM, 1-vol market strangle."
+      }
+    },
+    {
+      "id": "FX.GBPUSD.OPT",
+      "pair": { "base": "GBP", "quote": "USD" },
+      "premium_currency": "USD",
+      "cut": "ny1000",
+      "expiry_calendar": "GB.LONDON",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot",
+      "long_delta_type": "forward",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "market_strangle",
+      "status": "verified",
+      "provenance": {
+        "source": "https://doi.org/10.1002/wilm.42820100216",
+        "verified": "2026-11-28",
+        "notes": "Reiswich & Wystup (2010), Table 3: GBPUSD USD-premium unadjusted spot delta <= 1Y, forward delta > 1Y, DNS ATM, 1-vol market strangle."
+      }
+    },
+    {
+      "id": "FX.AUDUSD.OPT",
+      "pair": { "base": "AUD", "quote": "USD" },
+      "premium_currency": "USD",
+      "cut": "ny1000",
+      "expiry_calendar": "AUSTRALIA.SETTLEMENT",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot",
+      "long_delta_type": "forward",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "market_strangle",
+      "status": "verified",
+      "provenance": {
+        "source": "https://doi.org/10.1002/wilm.42820100216",
+        "verified": "2026-11-28",
+        "notes": "Reiswich & Wystup (2010), Table 3: AUDUSD USD-premium unadjusted spot delta <= 1Y, forward delta > 1Y, DNS ATM."
+      }
+    },
+    {
+      "id": "FX.NZDUSD.OPT",
+      "pair": { "base": "NZD", "quote": "USD" },
+      "premium_currency": "USD",
+      "cut": "ny1000",
+      "expiry_calendar": "NEWZEALAND.SETTLEMENT",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot",
+      "long_delta_type": "forward",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "market_strangle",
+      "status": "verified",
+      "provenance": {
+        "source": "https://doi.org/10.1002/wilm.42820100216",
+        "verified": "2026-11-28",
+        "notes": "Reiswich & Wystup (2010), Table 3: NZDUSD USD-premium unadjusted spot delta <= 1Y, forward delta > 1Y, DNS ATM."
+      }
+    },
+    {
+      "id": "FX.USDJPY.OPT",
+      "pair": { "base": "USD", "quote": "JPY" },
+      "premium_currency": "USD",
+      "cut": "ny1000",
+      "expiry_calendar": "JP.TOKYO",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot_premium_adjusted",
+      "long_delta_type": "forward_premium_adjusted",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "market_strangle",
+      "status": "verified",
+      "provenance": {
+        "source": "https://doi.org/10.1002/wilm.42820100216",
+        "verified": "2026-11-28",
+        "notes": "Reiswich & Wystup (2010), Table 3: USDJPY base-USD premium-adjusted spot delta <= 1Y, premium-adjusted forward delta > 1Y, DNS ATM."
+      }
+    },
+    {
+      "id": "FX.USDCHF.OPT",
+      "pair": { "base": "USD", "quote": "CHF" },
+      "premium_currency": "USD",
+      "cut": "ny1000",
+      "expiry_calendar": "CH.ZURICH",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot_premium_adjusted",
+      "long_delta_type": "forward_premium_adjusted",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "market_strangle",
+      "status": "verified",
+      "provenance": {
+        "source": "https://doi.org/10.1002/wilm.42820100216",
+        "verified": "2026-11-28",
+        "notes": "Reiswich & Wystup (2010), Table 3: USDCHF base-USD premium-adjusted spot delta <= 1Y, premium-adjusted forward delta > 1Y, DNS ATM."
+      }
+    },
+    {
+      "id": "FX.USDCAD.OPT",
+      "pair": { "base": "USD", "quote": "CAD" },
+      "premium_currency": "USD",
+      "cut": "ny1000",
+      "expiry_calendar": "CANADA.SETTLEMENT",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot_premium_adjusted",
+      "long_delta_type": "forward_premium_adjusted",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "market_strangle",
+      "status": "verified",
+      "provenance": {
+        "source": "https://doi.org/10.1002/wilm.42820100216",
+        "verified": "2026-11-28",
+        "notes": "Reiswich & Wystup (2010), Table 3: USDCAD base-USD premium-adjusted spot delta <= 1Y, premium-adjusted forward delta > 1Y, DNS ATM."
+      }
+    },
+    {
+      "id": "FX.EURJPY.OPT",
+      "pair": { "base": "EUR", "quote": "JPY" },
+      "premium_currency": "EUR",
+      "cut": "ny1000",
+      "expiry_calendar": "JP.TOKYO",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot_premium_adjusted",
+      "long_delta_type": "forward_premium_adjusted",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "smile",
+      "status": "verified",
+      "provenance": {
+        "source": "https://doi.org/10.1002/wilm.42820100216",
+        "verified": "2026-11-28",
+        "notes": "Reiswich & Wystup (2010), Table 3: EURJPY base-EUR premium-adjusted delta, DNS ATM; smile butterfly variant exercised."
+      }
+    },
+    {
+      "id": "FX.EURGBP.OPT",
+      "pair": { "base": "EUR", "quote": "GBP" },
+      "premium_currency": "EUR",
+      "cut": "ny1000",
+      "expiry_calendar": "GB.LONDON",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot_premium_adjusted",
+      "long_delta_type": "forward_premium_adjusted",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "smile",
+      "status": "verified",
+      "provenance": {
+        "source": "https://doi.org/10.1002/wilm.42820100216",
+        "verified": "2026-11-28",
+        "notes": "Reiswich & Wystup (2010), Table 3: EURGBP base-EUR premium-adjusted delta, DNS ATM."
+      }
+    },
+    {
+      "id": "FX.USDSGD.OPT",
+      "pair": { "base": "USD", "quote": "SGD" },
+      "premium_currency": "USD",
+      "cut": "tok1500",
+      "expiry_calendar": "SG.SINGAPORE",
+      "volatility_day_count": "act_365_f",
+      "short_end_cutoff": "1Y",
+      "short_delta_type": "spot_premium_adjusted",
+      "long_delta_type": "forward_premium_adjusted",
+      "atm_type": "delta_neutral_straddle",
+      "butterfly_convention": "smile",
+      "status": "provisional",
+      "provenance": {
+        "source": "https://www.mas.gov.sg/",
+        "verified": "2026-11-28",
+        "notes": "Provisional APAC deliverable FX option convention; venue review required."
+      }
+    }
+  ]
+}

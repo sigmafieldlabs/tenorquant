@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CashflowTable",
+  "description": "Versioned cashflow projection report for legs, swaps, and structured notes (`PR01`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "valuation_date": {
+      "description": "Valuation date used to classify realized vs future flows and discount present values.",
+      "$ref": "#/$defs/Date"
+    },
+    "reporting_currency": {
+      "description": "Reporting currency of `total_pv` and row present values.",
+      "$ref": "#/$defs/Currency"
+    },
+    "rows": {
+      "description": "Chronologically ordered cashflow rows.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CashflowRow"
+      }
+    },
+    "total_pv": {
+      "description": "Sum of future discounted present values in `reporting_currency`.",
+      "type": "number",
+      "format": "double"
+    }
+  },
+  "required": [
+    "schema_version",
+    "valuation_date",
+    "reporting_currency",
+    "rows",
+    "total_pv"
+  ],
+  "$defs": {
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "CashflowRow": {
+      "description": "One row of a [`CashflowTable`] (`PR01`).",
+      "type": "object",
+      "properties": {
+        "payment_date": {
+          "description": "Scheduled cash payment date.",
+          "$ref": "#/$defs/Date"
+        },
+        "accrual_start": {
+          "description": "Optional accrual period start date.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accrual_end": {
+          "description": "Optional accrual period end date.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fixing_date": {
+          "description": "Optional observation or fixing date.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currency": {
+          "description": "Payment currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "notional": {
+          "description": "Reference notional for coupon rows (`0.0` for pure fees or standalone exchanges).",
+          "type": "number",
+          "format": "double"
+        },
+        "rate_or_factor": {
+          "description": "Annualized coupon rate or payoff factor when applicable.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "amount": {
+          "description": "Undiscounted cashflow amount in `currency`.",
+          "type": "number",
+          "format": "double"
+        },
+        "discount_factor": {
+          "description": "Discount factor from `payment_date` to valuation (`0.0` for already-paid historical flows).",
+          "type": "number",
+          "format": "double"
+        },
+        "present_value": {
+          "description": "Present value in the reporting currency as of valuation.",
+          "type": "number",
+          "format": "double"
+        },
+        "kind": {
+          "description": "Cashflow classification.",
+          "$ref": "#/$defs/CashflowKind"
+        },
+        "is_realized": {
+          "description": "Whether `payment_date <= valuation_date` (realized / settled).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "payment_date",
+        "currency",
+        "notional",
+        "amount",
+        "discount_factor",
+        "present_value",
+        "kind",
+        "is_realized"
+      ]
+    },
+    "CashflowKind": {
+      "description": "Economic classification of a projected or realized cashflow row (`PR01`).",
+      "oneOf": [
+        {
+          "description": "Deterministic fixed-rate coupon.",
+          "type": "string",
+          "const": "fixed_coupon"
+        },
+        {
+          "description": "Projected or fixed floating-rate coupon.",
+          "type": "string",
+          "const": "floating_coupon"
+        },
+        {
+          "description": "Path- or payoff-dependent structured coupon.",
+          "type": "string",
+          "const": "structured_coupon"
+        },
+        {
+          "description": "Initial, interim, or final notional exchange.",
+          "type": "string",
+          "const": "notional_exchange"
+        },
+        {
+          "description": "Final or auto-redemption principal repayment.",
+          "type": "string",
+          "const": "redemption"
+        },
+        {
+          "description": "Upfront or periodic fee.",
+          "type": "string",
+          "const": "fee"
+        }
+      ]
+    }
+  }
+}

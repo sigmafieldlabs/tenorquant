@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "as_of": {
+    "date": "2026-11-16",
+    "close": "NY_EOD"
+  },
+  "quotes": [
+    {
+      "key": {
+        "instrument": {
+          "Template": {
+            "convention": "USD.SOFR.OIS",
+            "term": "5Y",
+            "strike": null
+          }
+        },
+        "measure": "ParRate",
+        "side": "Mid"
+      },
+      "quote": {
+        "value": 0.0425,
+        "observed": "2026-11-16T16:00:00Z",
+        "source": "TEST",
+        "status": "live"
+      }
+    }
+  ],
+  "fixings": [
+    {
+      "index": "USD.SOFR",
+      "date": "2026-11-13",
+      "fixing": {
+        "value": 0.042,
+        "published": "2026-11-16T12:00:00Z",
+        "revised": false
+      }
+    }
+  ],
+  "reference_data_version": "2026.11.28",
+  "hash": ""
+}

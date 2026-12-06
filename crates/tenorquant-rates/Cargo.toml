@@ -1,0 +1,39 @@
+[package]
+name = "tenorquant-rates"
+description = "Interest-rate and inflation conventions, RFR/OIS and bond products, swaption/caplet/CMS volatility, and term-structure models for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/LICENSE-*"]
+
+[features]
+schema = [
+    "dep:schemars",
+    "tenorquant-core/schema",
+    "tenorquant-data/schema",
+    "tenorquant-market/schema",
+    "tenorquant-pricing/schema",
+]
+
+[dependencies]
+tenorquant-core.workspace = true
+tenorquant-data.workspace = true
+tenorquant-market.workspace = true
+tenorquant-pricing.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

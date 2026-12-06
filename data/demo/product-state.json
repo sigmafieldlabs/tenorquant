@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "alive": true,
+  "exercised": false,
+  "exercise_date": null,
+  "knocked_in": false,
+  "paid_to_date": 4500.0,
+  "accumulated_units": 100000.0,
+  "registers": {
+    "paid": 4500.0
+  }
+}

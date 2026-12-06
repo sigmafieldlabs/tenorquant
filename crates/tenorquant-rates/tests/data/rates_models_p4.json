@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "generator": "QuantLib 1.44",
+  "valuation_date": "2026-01-15",
+  "flat_zero_rate": 0.035,
+  "notional": 1000000.0,
+  "swap_start_date": "2027-01-15",
+  "swap_start_time": 1.0,
+  "payment_dates": [
+    "2028-01-15",
+    "2029-01-15",
+    "2030-01-15",
+    "2031-01-15"
+  ],
+  "payment_times": [
+    2.0,
+    3.0027397260273974,
+    4.002739726027397,
+    5.002739726027397
+  ],
+  "accruals": [
+    1.0,
+    1.0027397260273974,
+    1.0,
+    1.0
+  ],
+  "hull_white_1f": {
+    "a": 0.05,
+    "sigma": 0.0085,
+    "european_swaptions": [
+      {
+        "strike": 0.025,
+        "payer_npv": 38712.2108057174
+      },
+      {
+        "strike": 0.03,
+        "payer_npv": 23703.635308043886
+      },
+      {
+        "strike": 0.035,
+        "payer_npv": 12156.38481565443
+      },
+      {
+        "strike": 0.04,
+        "payer_npv": 4982.5951118500425
+      },
+      {
+        "strike": 0.045,
+        "payer_npv": 1569.5852762207603
+      }
+    ],
+    "bermudan_strike": 0.0355,
+    "coterminal_europeans": [
+      {
+        "exercise_date": "2027-01-15",
+        "time_years": 1.0,
+        "npv": 11239.902573993864
+      },
+      {
+        "exercise_date": "2028-01-15",
+        "time_years": 2.0,
+        "npv": 11635.074044973053
+      },
+      {
+        "exercise_date": "2029-01-15",
+        "time_years": 3.0027397260273974,
+        "npv": 9302.31906223693
+      },
+      {
+        "exercise_date": "2030-01-15",
+        "time_years": 4.002739726027397,
+        "npv": 5272.094904294323
+      }
+    ],
+    "bermudan_fd_npv": 15281.97360526883,
+    "bermudan_tree_npv": 15296.145503037504
+  },
+  "g2_plus_plus": {
+    "a": 0.06,
+    "sigma": 0.0065,
+    "b": 0.2,
+    "eta": 0.005,
+    "rho": -0.65,
+    "european_swaptions": [
+      {
+        "strike": 0.025,
+        "payer_npv": 37678.47582533642
+      },
+      {
+        "strike": 0.03,
+        "payer_npv": 20689.99057690097
+      },
+      {
+        "strike": 0.035,
+        "payer_npv": 7461.759082234321
+      },
+      {
+        "strike": 0.04,
+        "payer_npv": 1371.003930066504
+      },
+      {
+        "strike": 0.045,
+        "payer_npv": 104.76850592171748
+      }
+    ],
+    "bermudan_fd_npv": 8835.059228391045
+  }
+}

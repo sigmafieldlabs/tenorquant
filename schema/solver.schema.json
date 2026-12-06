@@ -1,0 +1,653 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SolverSpec",
+  "description": "A versioned calibration specification.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Format version, currently 1.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "curves": {
+      "description": "Curves to build.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CurveSpec"
+      }
+    },
+    "initial_node_values": {
+      "description": "Initial values for each curve's nodes.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "instruments": {
+      "description": "Calibration instruments and weights.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/InstrumentSpec"
+      }
+    },
+    "algorithm": {
+      "description": "Calibration algorithm.",
+      "$ref": "#/$defs/SolverAlgorithm"
+    },
+    "options": {
+      "description": "Solver options.",
+      "$ref": "#/$defs/SolverOptions"
+    }
+  },
+  "required": [
+    "schema_version",
+    "curves",
+    "initial_node_values",
+    "instruments",
+    "algorithm",
+    "options"
+  ],
+  "$defs": {
+    "CurveSpec": {
+      "description": "A versioned node-curve specification.",
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "description": "Format version, currently 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "id": {
+          "description": "Curve identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "currency": {
+          "description": "Optional curve currency.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Currency"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valuation_date": {
+          "description": "Valuation date used to convert node dates to times.",
+          "$ref": "#/$defs/Date"
+        },
+        "nodes": {
+          "description": "Node dates in strictly increasing order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Date"
+          }
+        },
+        "interpolation": {
+          "description": "Interpolation method and configuration.",
+          "$ref": "#/$defs/InterpolationMethod"
+        },
+        "extrapolation": {
+          "description": "Extrapolation behaviour.",
+          "$ref": "#/$defs/Extrapolation"
+        },
+        "day_count": {
+          "description": "Day count used to convert dates to year fractions.",
+          "$ref": "#/$defs/DayCount"
+        },
+        "kind": {
+          "description": "Meaning of node values.",
+          "$ref": "#/$defs/CurveValueKind"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "valuation_date",
+        "nodes",
+        "interpolation",
+        "extrapolation",
+        "day_count",
+        "kind"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "InterpolationMethod": {
+      "description": "Interpolation configuration held by a curve specification.",
+      "oneOf": [
+        {
+          "description": "Piecewise linear values.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "linear"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Log-linear discount factors.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "log_linear"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Linear continuously compounded zero rates.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "linear_zero_rate"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Piecewise-flat instantaneous forwards.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "flat_forward"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Hagan–West monotone convex.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "monotone_convex"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Natural cubic spline.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "natural_cubic"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Clamped cubic spline with endpoint slopes.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "clamped_cubic"
+            },
+            "start_slope": {
+              "description": "Slope at the first node.",
+              "type": "number",
+              "format": "double"
+            },
+            "end_slope": {
+              "description": "Slope at the last node.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "method",
+            "start_slope",
+            "end_slope"
+          ]
+        },
+        {
+          "description": "Least-squares B-spline.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "b_spline"
+            },
+            "degree": {
+              "description": "Polynomial degree.",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "basis_count": {
+              "description": "Number of basis functions.",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "method",
+            "degree",
+            "basis_count"
+          ]
+        }
+      ]
+    },
+    "Extrapolation": {
+      "description": "Behaviour outside the first or last interpolation node.",
+      "oneOf": [
+        {
+          "description": "Return an error.",
+          "type": "string",
+          "const": "error"
+        },
+        {
+          "description": "Use the endpoint value.",
+          "type": "string",
+          "const": "flat"
+        },
+        {
+          "description": "Use the first or last discrete continuously compounded forward rate.",
+          "type": "string",
+          "const": "flat_forward"
+        }
+      ]
+    },
+    "DayCount": {
+      "description": "A supported accrual day-count convention.",
+      "oneOf": [
+        {
+          "description": "Actual days divided by 360.",
+          "type": "string",
+          "const": "act_360"
+        },
+        {
+          "description": "Actual days divided by 365, fixed.",
+          "type": "string",
+          "const": "act_365_f"
+        },
+        {
+          "description": "Actual days divided by 366 when the period contains 29 February, otherwise 365.",
+          "type": "string",
+          "const": "act_365_l"
+        },
+        {
+          "description": "Actual/actual, split at calendar-year boundaries.",
+          "type": "string",
+          "const": "act_act_isda"
+        },
+        {
+          "description": "Actual/actual using the notional regular ICMA reference periods.",
+          "type": "string",
+          "const": "act_act_icma"
+        },
+        {
+          "description": "US 30/360 bond basis.",
+          "type": "string",
+          "const": "thirty360_bond_basis"
+        },
+        {
+          "description": "30E/360 with both day-of-month values capped at 30.",
+          "type": "string",
+          "const": "thirty_e360"
+        },
+        {
+          "description": "Eurobond 30E/360 with both day-of-month values capped at 30, including February month end.",
+          "type": "string",
+          "const": "thirty360_eurobond"
+        },
+        {
+          "description": "30E/360 ISDA, including February month-end treatment.",
+          "type": "string",
+          "const": "thirty_e360_isda"
+        },
+        {
+          "description": "One whole year per accrual period.",
+          "type": "string",
+          "const": "one_one"
+        },
+        {
+          "description": "Business days divided by 252.",
+          "type": "string",
+          "const": "bus252"
+        }
+      ]
+    },
+    "CurveValueKind": {
+      "description": "The meaning of values returned by a curve.",
+      "oneOf": [
+        {
+          "description": "Discount factors.",
+          "type": "string",
+          "const": "discount_factor"
+        },
+        {
+          "description": "Survival probabilities.",
+          "type": "string",
+          "const": "survival_probability"
+        },
+        {
+          "description": "Arbitrary line values such as spreads.",
+          "type": "string",
+          "const": "line"
+        }
+      ]
+    },
+    "InstrumentSpec": {
+      "description": "A quoted instrument and its least-squares weight.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "Quote identity.",
+          "$ref": "#/$defs/QuoteKey"
+        },
+        "weight": {
+          "description": "Positive least-squares weight.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "key",
+        "weight"
+      ]
+    },
+    "QuoteKey": {
+      "description": "The complete identity of a quote, independent of vendor and source.",
+      "type": "object",
+      "properties": {
+        "instrument": {
+          "description": "Quoted template or security.",
+          "$ref": "#/$defs/InstrumentKey"
+        },
+        "measure": {
+          "description": "Quoted measure.",
+          "$ref": "#/$defs/Measure"
+        },
+        "side": {
+          "description": "Quoted side.",
+          "$ref": "#/$defs/Side"
+        }
+      },
+      "required": [
+        "instrument",
+        "measure",
+        "side"
+      ]
+    },
+    "InstrumentKey": {
+      "description": "A template or specific security used as a quote's identity.",
+      "oneOf": [
+        {
+          "description": "A standard template.",
+          "type": "object",
+          "properties": {
+            "Template": {
+              "$ref": "#/$defs/Template"
+            }
+          },
+          "required": [
+            "Template"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "A specific security.",
+          "type": "object",
+          "properties": {
+            "Security": {
+              "$ref": "#/$defs/StrongId"
+            }
+          },
+          "required": [
+            "Security"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Template": {
+      "description": "A standard quoted instrument template.",
+      "type": "object",
+      "properties": {
+        "convention": {
+          "description": "Convention identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "term": {
+          "description": "Template term or contract month.",
+          "$ref": "#/$defs/Term"
+        },
+        "strike": {
+          "description": "Optional option strike.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Strike"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "convention",
+        "term"
+      ]
+    },
+    "Term": {
+      "description": "A tenor, contract month, ISO date, or expiry/underlying pair such as 1Yx10Y.",
+      "type": "string"
+    },
+    "Strike": {
+      "description": "A finite strike with deterministic total ordering.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Strike interpretation.",
+          "$ref": "#/$defs/StrikeKind"
+        },
+        "value": {
+          "description": "Finite numeric value in the interpretation's units.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ]
+    },
+    "StrikeKind": {
+      "description": "The interpretation of an option strike in a quote key.",
+      "oneOf": [
+        {
+          "description": "Absolute strike value.",
+          "type": "string",
+          "const": "absolute"
+        },
+        {
+          "description": "Strike relative to at-the-money.",
+          "type": "string",
+          "const": "relative_to_atm"
+        },
+        {
+          "description": "Delta strike.",
+          "type": "string",
+          "const": "delta"
+        }
+      ]
+    },
+    "Measure": {
+      "description": "The quoted measure, whose canonical unit is fixed by its kind.",
+      "oneOf": [
+        {
+          "description": "Decimal par rate.",
+          "type": "string",
+          "const": "ParRate"
+        },
+        {
+          "description": "Decimal spread.",
+          "type": "string",
+          "const": "Spread"
+        },
+        {
+          "description": "Price in the security's price units.",
+          "type": "string",
+          "const": "Price"
+        },
+        {
+          "description": "Decimal yield.",
+          "type": "string",
+          "const": "Yield"
+        },
+        {
+          "description": "Normal volatility as a decimal.",
+          "type": "string",
+          "const": "NormalVol"
+        },
+        {
+          "description": "Lognormal volatility as a decimal.",
+          "type": "string",
+          "const": "LognormalVol"
+        },
+        {
+          "description": "FX rate.",
+          "type": "string",
+          "const": "FxRate"
+        },
+        {
+          "description": "FX forward points.",
+          "type": "string",
+          "const": "FxPoints"
+        },
+        {
+          "description": "Decimal continuously compounded zero rate.",
+          "type": "string",
+          "const": "ZeroRate"
+        },
+        {
+          "description": "Upfront points of notional.",
+          "type": "string",
+          "const": "Upfront"
+        },
+        {
+          "description": "FX risk-reversal volatility.",
+          "type": "string",
+          "const": "RiskReversal"
+        },
+        {
+          "description": "FX butterfly volatility.",
+          "type": "string",
+          "const": "Butterfly"
+        }
+      ]
+    },
+    "Side": {
+      "description": "The side of a quote.",
+      "oneOf": [
+        {
+          "description": "Mid-market.",
+          "type": "string",
+          "const": "Mid"
+        },
+        {
+          "description": "Bid.",
+          "type": "string",
+          "const": "Bid"
+        },
+        {
+          "description": "Ask or offer.",
+          "type": "string",
+          "const": "Ask"
+        },
+        {
+          "description": "Official settlement.",
+          "type": "string",
+          "const": "Settle"
+        }
+      ]
+    },
+    "SolverAlgorithm": {
+      "description": "Calibration algorithm.",
+      "oneOf": [
+        {
+          "description": "Global Levenberg–Marquardt least squares.",
+          "type": "string",
+          "const": "levenberg_marquardt"
+        },
+        {
+          "description": "Global Gauss–Newton least squares.",
+          "type": "string",
+          "const": "gauss_newton"
+        },
+        {
+          "description": "Sequential Brent bootstrap for exactly determined systems.",
+          "type": "string",
+          "const": "bootstrap"
+        }
+      ]
+    },
+    "SolverOptions": {
+      "description": "Solver stopping and damping options.",
+      "type": "object",
+      "properties": {
+        "max_iterations": {
+          "description": "Maximum iterations, including rejected damping trials.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "tolerance": {
+          "description": "Residual, gradient, and step tolerance.",
+          "type": "number",
+          "format": "double"
+        },
+        "initial_damping": {
+          "description": "Initial LM damping.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "max_iterations",
+        "tolerance",
+        "initial_damping"
+      ]
+    }
+  }
+}

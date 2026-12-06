@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "trade_id": "DEMO_FX_TARF",
+  "product_category": "fx_tarf",
+  "setup": {
+    "schema_version": 1,
+    "name": "p4-desk-setup",
+    "category_assignments": {
+      "fx_tarf": {
+        "model_id": "EURUSD.GK",
+        "engine": {
+          "engine": "monte_carlo",
+          "paths": 512,
+          "seed": 42,
+          "quasi_random": true,
+          "antithetic": true,
+          "brownian_bridge": true,
+          "smoothing_half_width": 0.005
+        }
+      }
+    },
+    "trade_overrides": {}
+  },
+  "spec": {
+    "type": "fx_tarf",
+    "fx_observable": "SPOT",
+    "settlement_currency": "USD",
+    "base_notional": 500000.0,
+    "strike": 1.08,
+    "downside_gearing": 2.0,
+    "target_profit": 25000.0,
+    "exact_cap": true,
+    "schedule": [
+      [
+        "2027-02-22",
+        "2027-02-24"
+      ],
+      [
+        "2027-05-20",
+        "2027-05-24"
+      ]
+    ]
+  }
+}

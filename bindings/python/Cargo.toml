@@ -1,0 +1,28 @@
+[package]
+name = "tenorquant-py"
+description = "Python bindings for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish = false
+
+[lib]
+name = "tenorquant"
+crate-type = ["cdylib"]
+doc = false
+test = false
+
+[dependencies]
+serde_json.workspace = true
+tenorquant = { workspace = true, default-features = false }
+tenorquant-data.workspace = true
+tenorquant-market.workspace = true
+tenorquant-rates.workspace = true
+pyo3.workspace = true
+
+[lints]
+workspace = true

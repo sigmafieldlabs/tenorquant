@@ -1,0 +1,40 @@
+[package]
+name = "tenorquant-commodity"
+description = "Commodity conventions, seasonal/basis forward curves, linear/Asian/spread derivatives, and forward-curve models for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/LICENSE-*"]
+
+[features]
+default = []
+schema = [
+    "dep:schemars",
+    "tenorquant-core/schema",
+    "tenorquant-data/schema",
+    "tenorquant-market/schema",
+    "tenorquant-pricing/schema",
+]
+
+[dependencies]
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+tenorquant-core.workspace = true
+tenorquant-data.workspace = true
+tenorquant-market.workspace = true
+tenorquant-pricing.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

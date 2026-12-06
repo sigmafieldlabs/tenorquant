@@ -1,0 +1,330 @@
+{
+  "schema_version": 1,
+  "indices": [
+    {
+      "id": "WTI",
+      "name": "WTI Light Sweet Crude Oil (Cushing)",
+      "sector": "energy",
+      "currency": "USD",
+      "unit": "barrel",
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "physical_delivery",
+        "location": "Cushing, OK",
+        "notice_lag_days": 3
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 200 (Light Sweet Crude Oil Futures)",
+        "verified": "2026-11-20",
+        "notes": "Cushing Oklahoma pipeline delivery; CMA swaps reference NYMEX CL prompt settlement."
+      }
+    },
+    {
+      "id": "BRENT",
+      "name": "ICE Brent Crude Oil",
+      "sector": "energy",
+      "currency": "USD",
+      "unit": "barrel",
+      "pricing_calendar": "UK.LSE",
+      "settlement_type": {
+        "kind": "cash"
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "ICE Futures Europe Brent Crude Contract Specification",
+        "verified": "2026-11-20",
+        "notes": "EFP with option to cash settle against ICE Brent Index."
+      }
+    },
+    {
+      "id": "HENRY_HUB",
+      "name": "Henry Hub Natural Gas",
+      "sector": "energy",
+      "currency": "USD",
+      "unit": "mm_btu",
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "physical_delivery",
+        "location": "Sabine Pipe Line Henry Hub, LA",
+        "notice_lag_days": 3
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 220 (Henry Hub Natural Gas Futures)",
+        "verified": "2026-11-20"
+      }
+    },
+    {
+      "id": "RBOB",
+      "name": "RBOB Gasoline (New York Harbor)",
+      "sector": "energy",
+      "currency": "USD",
+      "unit": "barrel",
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "physical_delivery",
+        "location": "New York Harbor",
+        "notice_lag_days": 3
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 191 (RBOB Gasoline Futures, 42,000 US gal = 1,000 bbl)",
+        "verified": "2026-11-20"
+      }
+    },
+    {
+      "id": "ULSD",
+      "name": "NY Harbor ULSD Heating Oil",
+      "sector": "energy",
+      "currency": "USD",
+      "unit": "barrel",
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "physical_delivery",
+        "location": "New York Harbor",
+        "notice_lag_days": 3
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 150 (NY Harbor ULSD Futures, 42,000 US gal = 1,000 bbl)",
+        "verified": "2026-11-20"
+      }
+    },
+    {
+      "id": "GOLD",
+      "name": "COMEX Gold Bullion",
+      "sector": "precious_metals",
+      "currency": "USD",
+      "unit": "troy_ounce",
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "physical_delivery",
+        "location": "COMEX Approved Depository",
+        "notice_lag_days": 2
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME COMEX Rulebook Chapter 113 (Gold Futures)",
+        "verified": "2026-11-20"
+      }
+    },
+    {
+      "id": "LME_COPPER",
+      "name": "LME Grade A Copper",
+      "sector": "industrial_metals",
+      "currency": "USD",
+      "unit": "metric_ton",
+      "pricing_calendar": "UK.LME",
+      "settlement_type": {
+        "kind": "physical_delivery",
+        "location": "LME Approved Warehouse",
+        "notice_lag_days": 2
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "LME Rulebook Part 6 Special Contract Rules for High Grade Primary Copper",
+        "verified": "2026-11-20"
+      }
+    }
+  ],
+  "future_contracts": [
+    {
+      "id": "NYMEX.CL.FUT",
+      "underlying_index": "WTI",
+      "exchange": "NYMEX",
+      "currency": "USD",
+      "contract_size": {
+        "amount": 1000.0,
+        "unit": "barrel"
+      },
+      "tick_size": 0.01,
+      "prompt_rule": {
+        "kind": "nymex_wti"
+      },
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "futures_style_margining"
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 200.102.D Termination of Trading",
+        "verified": "2026-11-20",
+        "notes": "3 business days prior to 25th calendar day of month preceding delivery month (or 4 business days prior if 25th is not a business day)."
+      }
+    },
+    {
+      "id": "ICE.BRN.FUT",
+      "underlying_index": "BRENT",
+      "exchange": "ICE_EUROPE",
+      "currency": "USD",
+      "contract_size": {
+        "amount": 1000.0,
+        "unit": "barrel"
+      },
+      "tick_size": 0.01,
+      "prompt_rule": {
+        "kind": "ice_brent"
+      },
+      "pricing_calendar": "UK.LSE",
+      "settlement_type": {
+        "kind": "futures_style_margining"
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "ICE Futures Europe Brent Crude Contract Rules",
+        "verified": "2026-11-20",
+        "notes": "Last London business day of the second month preceding the delivery month."
+      }
+    },
+    {
+      "id": "NYMEX.NG.FUT",
+      "underlying_index": "HENRY_HUB",
+      "exchange": "NYMEX",
+      "currency": "USD",
+      "contract_size": {
+        "amount": 10000.0,
+        "unit": "mm_btu"
+      },
+      "tick_size": 0.001,
+      "prompt_rule": {
+        "kind": "nymex_henry_hub"
+      },
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "futures_style_margining"
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 220 Termination of Trading",
+        "verified": "2026-11-20",
+        "notes": "3 business days prior to the first calendar day of the delivery month."
+      }
+    },
+    {
+      "id": "NYMEX.RB.FUT",
+      "underlying_index": "RBOB",
+      "exchange": "NYMEX",
+      "currency": "USD",
+      "contract_size": {
+        "amount": 42000.0,
+        "unit": "gallon"
+      },
+      "tick_size": 0.0001,
+      "prompt_rule": {
+        "kind": "last_business_day_preceding_month"
+      },
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "futures_style_margining"
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 191",
+        "verified": "2026-11-20"
+      }
+    },
+    {
+      "id": "NYMEX.HO.FUT",
+      "underlying_index": "ULSD",
+      "exchange": "NYMEX",
+      "currency": "USD",
+      "contract_size": {
+        "amount": 42000.0,
+        "unit": "gallon"
+      },
+      "tick_size": 0.0001,
+      "prompt_rule": {
+        "kind": "last_business_day_preceding_month"
+      },
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "futures_style_margining"
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 150",
+        "verified": "2026-11-20"
+      }
+    },
+    {
+      "id": "COMEX.GC.FUT",
+      "underlying_index": "GOLD",
+      "exchange": "COMEX",
+      "currency": "USD",
+      "contract_size": {
+        "amount": 100.0,
+        "unit": "troy_ounce"
+      },
+      "tick_size": 0.1,
+      "prompt_rule": {
+        "kind": "comex_metals"
+      },
+      "pricing_calendar": "US.NYSE",
+      "settlement_type": {
+        "kind": "futures_style_margining"
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "CME COMEX Rulebook Chapter 113",
+        "verified": "2026-11-20",
+        "notes": "Third last business day of the delivery month."
+      }
+    },
+    {
+      "id": "LME.CA.3M",
+      "underlying_index": "LME_COPPER",
+      "exchange": "LME",
+      "currency": "USD",
+      "contract_size": {
+        "amount": 25.0,
+        "unit": "metric_ton"
+      },
+      "tick_size": 0.5,
+      "prompt_rule": {
+        "kind": "lme_third_wednesday"
+      },
+      "pricing_calendar": "UK.LME",
+      "settlement_type": {
+        "kind": "physical_delivery",
+        "location": "LME Approved Warehouse",
+        "notice_lag_days": 2
+      },
+      "verification": "verified",
+      "provenance": {
+        "source": "LME Rulebook Part 6 Monthly Third-Wednesday Prompt",
+        "verified": "2026-11-20"
+      }
+    }
+  ],
+  "option_contracts": [
+    {
+      "id": "NYMEX.LO.OPT",
+      "underlying_future": "NYMEX.CL.FUT",
+      "exchange": "NYMEX",
+      "exercise_style": "american",
+      "option_expiry_days_prior": 3,
+      "is_average_price": false,
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 310 (Light Sweet Crude Oil Option)",
+        "verified": "2026-11-20",
+        "notes": "American option on NYMEX CL futures expiring 3 NYSE business days before underlying futures expiration."
+      }
+    },
+    {
+      "id": "NYMEX.APO.WTI",
+      "underlying_future": "NYMEX.CL.FUT",
+      "exchange": "NYMEX",
+      "exercise_style": "european",
+      "option_expiry_days_prior": 0,
+      "is_average_price": true,
+      "verification": "verified",
+      "provenance": {
+        "source": "CME NYMEX Rulebook Chapter 341 (WTI Average Price Option)",
+        "verified": "2026-11-20",
+        "notes": "Cash-settled Asian option on monthly arithmetic average of prompt NYMEX CL settlements."
+      }
+    }
+  ]
+}

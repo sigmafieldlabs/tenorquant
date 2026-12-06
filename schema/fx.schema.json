@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FxDocument",
+  "description": "Versioned JSON document bundling FX option conventions.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Format version, currently `1`.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "option_conventions": {
+      "description": "FX option conventions.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FxOptionConvention"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "option_conventions"
+  ],
+  "$defs": {
+    "FxOptionConvention": {
+      "description": "Interbank FX option quotation convention for one currency pair across short and long tenors.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Convention identifier (e.g. `FX.EURUSD.OPT`, `FX.USDJPY.OPT`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "pair": {
+          "description": "Underlying currency pair (`base` = foreign, `quote` = domestic).",
+          "$ref": "#/$defs/CurrencyPair"
+        },
+        "premium_currency": {
+          "description": "Premium currency (`pair.quote` for USD-quoted pairs like EURUSD; `pair.base` for USD-base pairs like USDJPY).",
+          "$ref": "#/$defs/Currency"
+        },
+        "cut": {
+          "description": "Standard expiry cut-off time.",
+          "$ref": "#/$defs/FxExpiryCut"
+        },
+        "expiry_calendar": {
+          "description": "Calendar used to validate/roll option expiry dates.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "volatility_day_count": {
+          "description": "Volatility time day-count convention (standard FX interbank is `Act365F`).",
+          "$ref": "#/$defs/DayCount"
+        },
+        "short_end_cutoff": {
+          "description": "Tenor boundary up to which `short_delta_type` applies (conventionally `1Y`; strictly longer tenors use `long_delta_type`).",
+          "$ref": "#/$defs/Tenor"
+        },
+        "short_delta_type": {
+          "description": "Delta convention at or inside `short_end_cutoff` (typically `Spot` or `SpotPremiumAdjusted`).",
+          "$ref": "#/$defs/FxDeltaType"
+        },
+        "long_delta_type": {
+          "description": "Delta convention beyond `short_end_cutoff` (typically `Forward` or `ForwardPremiumAdjusted`).",
+          "$ref": "#/$defs/FxDeltaType"
+        },
+        "atm_type": {
+          "description": "ATM strike convention up to `short_end_cutoff` (`DeltaNeutralStraddle` for G10).",
+          "$ref": "#/$defs/FxAtmType"
+        },
+        "butterfly_convention": {
+          "description": "Broker butterfly convention.",
+          "$ref": "#/$defs/FxButterflyConvention"
+        },
+        "status": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Primary-source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "pair",
+        "premium_currency",
+        "cut",
+        "expiry_calendar",
+        "volatility_day_count",
+        "short_end_cutoff",
+        "short_delta_type",
+        "long_delta_type",
+        "atm_type",
+        "butterfly_convention",
+        "provenance"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "CurrencyPair": {
+      "description": "A currency pair with an unambiguous base and quote currency.",
+      "type": "object",
+      "properties": {
+        "base": {
+          "description": "Base currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "quote": {
+          "description": "Quote currency.",
+          "$ref": "#/$defs/Currency"
+        }
+      },
+      "required": [
+        "base",
+        "quote"
+      ]
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "FxExpiryCut": {
+      "description": "Named interbank FX option expiry cut-off time.",
+      "oneOf": [
+        {
+          "description": "10:00 New York (`NY_1000`, standard G10 interbank cut).",
+          "type": "string",
+          "const": "ny1000"
+        },
+        {
+          "description": "14:15 CET/CEST Frankfurt (`ECB_1415`, ECB reference cut).",
+          "type": "string",
+          "const": "ecb1415"
+        },
+        {
+          "description": "15:00 Tokyo (`TOK_1500`, Tokyo onshore cut).",
+          "type": "string",
+          "const": "tok1500"
+        },
+        {
+          "description": "16:00 London (`WMR_1600`, WM/Refinitiv benchmark cut).",
+          "type": "string",
+          "const": "wmr1600"
+        }
+      ]
+    },
+    "DayCount": {
+      "description": "A supported accrual day-count convention.",
+      "oneOf": [
+        {
+          "description": "Actual days divided by 360.",
+          "type": "string",
+          "const": "act_360"
+        },
+        {
+          "description": "Actual days divided by 365, fixed.",
+          "type": "string",
+          "const": "act_365_f"
+        },
+        {
+          "description": "Actual days divided by 366 when the period contains 29 February, otherwise 365.",
+          "type": "string",
+          "const": "act_365_l"
+        },
+        {
+          "description": "Actual/actual, split at calendar-year boundaries.",
+          "type": "string",
+          "const": "act_act_isda"
+        },
+        {
+          "description": "Actual/actual using the notional regular ICMA reference periods.",
+          "type": "string",
+          "const": "act_act_icma"
+        },
+        {
+          "description": "US 30/360 bond basis.",
+          "type": "string",
+          "const": "thirty360_bond_basis"
+        },
+        {
+          "description": "30E/360 with both day-of-month values capped at 30.",
+          "type": "string",
+          "const": "thirty_e360"
+        },
+        {
+          "description": "Eurobond 30E/360 with both day-of-month values capped at 30, including February month end.",
+          "type": "string",
+          "const": "thirty360_eurobond"
+        },
+        {
+          "description": "30E/360 ISDA, including February month-end treatment.",
+          "type": "string",
+          "const": "thirty_e360_isda"
+        },
+        {
+          "description": "One whole year per accrual period.",
+          "type": "string",
+          "const": "one_one"
+        },
+        {
+          "description": "Business days divided by 252.",
+          "type": "string",
+          "const": "bus252"
+        }
+      ]
+    },
+    "Tenor": {
+      "description": "A tenor such as 5D, 2W, 6M, 5Y, ON, TN, SN, or IMM2.",
+      "type": "string"
+    },
+    "FxDeltaType": {
+      "description": "FX option delta quotation convention (Reiswich & Wystup 2010, Section 2).",
+      "oneOf": [
+        {
+          "description": "Unadjusted spot delta `φ D_f Φ(φ d_1)` (premium paid in domestic/quote currency, e.g. EURUSD <= 1Y).",
+          "type": "string",
+          "const": "spot"
+        },
+        {
+          "description": "Unadjusted forward/driftless delta `φ Φ(φ d_1)` (premium paid in domestic/quote currency, e.g. EURUSD > 1Y).",
+          "type": "string",
+          "const": "forward"
+        },
+        {
+          "description": "Premium-adjusted spot delta `φ D_f (K / F) Φ(φ d_2)` (premium paid in foreign/base currency, e.g. USDJPY <= 1Y).",
+          "type": "string",
+          "const": "spot_premium_adjusted"
+        },
+        {
+          "description": "Premium-adjusted forward delta `φ (K / F) Φ(φ d_2)` (premium paid in foreign/base currency, e.g. USDJPY > 1Y).",
+          "type": "string",
+          "const": "forward_premium_adjusted"
+        }
+      ]
+    },
+    "FxAtmType": {
+      "description": "FX at-the-money strike convention (Reiswich & Wystup 2010, Section 2.5).",
+      "oneOf": [
+        {
+          "description": "At-the-money forward `K = F`.",
+          "type": "string",
+          "const": "forward"
+        },
+        {
+          "description": "Delta-neutral straddle (`K = F exp(+0.5 σ^2 T)` unadjusted, `K = F exp(-0.5 σ^2 T)` premium-adjusted).",
+          "type": "string",
+          "const": "delta_neutral_straddle"
+        },
+        {
+          "description": "Spot-strike `K = S`.",
+          "type": "string",
+          "const": "spot"
+        }
+      ]
+    },
+    "FxButterflyConvention": {
+      "description": "FX butterfly / strangle broker quotation convention (Reiswich & Wystup 2010, Section 3).",
+      "oneOf": [
+        {
+          "description": "Smile (2-vol) butterfly: `0.5 * (σ_C(Δ) + σ_P(Δ)) - σ_ATM = σ_BF`.",
+          "type": "string",
+          "const": "smile"
+        },
+        {
+          "description": "Market (1-vol broker strangle) butterfly: strangle struck at flat vol `σ_ATM + σ_BF` equals\nsum of smile-priced call and put at those strikes.",
+          "type": "string",
+          "const": "market_strangle"
+        }
+      ]
+    },
+    "ConventionVerification": {
+      "description": "Verification status of a reference-data convention.",
+      "oneOf": [
+        {
+          "description": "The convention has not been independently verified for production use.",
+          "type": "string",
+          "const": "provisional"
+        },
+        {
+          "description": "The convention has been independently checked against the cited market references.",
+          "type": "string",
+          "const": "verified"
+        }
+      ]
+    },
+    "Provenance": {
+      "description": "Source and review metadata attached to every built-in reference entry.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Document, administrator, exchange, or reference-generator URL.",
+          "type": "string"
+        },
+        "verified": {
+          "description": "The date on which the entry was generated or reviewed.",
+          "$ref": "#/$defs/Date"
+        },
+        "notes": {
+          "description": "Optional scope and maintenance notes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "verified"
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    }
+  }
+}

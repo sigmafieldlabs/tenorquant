@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StrategyIndexSpec",
+  "description": "Versioned rulebook specification for a fixing-driven volatility-target strategy index (`AN06`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "index_id": {
+      "description": "Stable strategy index identifier (e.g. `\"HKEX.HSI.VT15\"`).",
+      "type": "string"
+    },
+    "name": {
+      "description": "Human-readable index title.",
+      "type": "string"
+    },
+    "currency": {
+      "description": "Denomination currency (e.g. `\"HKD\"` or `\"USD\"`).",
+      "$ref": "#/$defs/Currency"
+    },
+    "base_level": {
+      "description": "Initial index base level (`100.0` or `1000.0`).",
+      "type": "number",
+      "format": "double"
+    },
+    "target_volatility": {
+      "description": "Annualised target volatility $\\sigma_{\\mathrm{target}} > 0$ (e.g. `0.15` for `15%`).",
+      "type": "number",
+      "format": "double"
+    },
+    "vol_window_days": {
+      "description": "Rolling daily return window $W \\ge 2$ used for realised volatility estimation.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "annualisation_factor": {
+      "description": "Trading-days-per-year annualisation factor (`252.0`).",
+      "type": "number",
+      "format": "double"
+    },
+    "execution_lag_days": {
+      "description": "Mandatory causal execution lag in business days (`>= 1` so $e_t$ never uses contemporaneous $r_t$).",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "max_leverage": {
+      "description": "Maximum exposure leverage cap $L_{\\max} > 0$ (e.g. `1.50` for `150%`).",
+      "type": "number",
+      "format": "double"
+    },
+    "initial_exposure": {
+      "description": "Initial exposure on `dates[0]` (`1.0` default).",
+      "type": "number",
+      "format": "double"
+    },
+    "no_trade_band": {
+      "description": "Minimum weight change $|e_t^* - e_{t-1}| > \\tau$ required to trigger rebalancing (`>= 0`).",
+      "type": "number",
+      "format": "double"
+    },
+    "annual_fee_rate": {
+      "description": "Annualised index replication / management fee rate (`Act/365F`, e.g. `0.0050` for `50` bps).",
+      "type": "number",
+      "format": "double"
+    }
+  },
+  "required": [
+    "schema_version",
+    "index_id",
+    "name",
+    "currency",
+    "base_level",
+    "target_volatility",
+    "vol_window_days",
+    "annualisation_factor",
+    "execution_lag_days",
+    "max_leverage",
+    "initial_exposure",
+    "no_trade_band",
+    "annual_fee_rate"
+  ],
+  "$defs": {
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    }
+  }
+}

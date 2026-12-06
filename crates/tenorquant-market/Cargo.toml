@@ -1,0 +1,43 @@
+[package]
+name = "tenorquant-market"
+description = "Immutable generic markets, curves, FX and CSA routing, SABR/SSVI volatility surfaces, and topological solver chains for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/LICENSE-*"]
+
+[features]
+schema = ["dep:schemars", "tenorquant-core/schema", "tenorquant-data/schema"]
+
+[dependencies]
+tenorquant-core.workspace = true
+tenorquant-data.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "calibration"
+harness = false
+
+[[bench]]
+name = "chained_calibration"
+harness = false
+
+[[bench]]
+name = "volatility_calibration"
+harness = false
+
+[lints]
+workspace = true

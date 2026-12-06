@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "curves": [
+    {
+      "schema_version": 1,
+      "id": "USD.SOFR",
+      "currency": "USD",
+      "valuation_date": "1970-01-01",
+      "nodes": ["1970-01-01", "1971-01-01", "1972-01-01"],
+      "interpolation": {"method": "log_linear"},
+      "extrapolation": "flat_forward",
+      "day_count": "act_365_f",
+      "kind": "discount_factor"
+    }
+  ],
+  "initial_node_values": [[1.0, 0.97, 0.94]],
+  "instruments": [
+    {
+      "key": {
+        "instrument": {
+          "Template": {
+            "convention": "TEST.CURVE",
+            "term": "1Y",
+            "strike": null
+          }
+        },
+        "measure": "Price",
+        "side": "Mid"
+      },
+      "weight": 1.0
+    }
+  ],
+  "algorithm": "levenberg_marquardt",
+  "options": {
+    "max_iterations": 200,
+    "tolerance": 1e-10,
+    "initial_damping": 0.001
+  }
+}

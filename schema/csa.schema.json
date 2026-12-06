@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CsaSpec",
+  "description": "Versioned multi-currency Credit Support Annex (`CSA`) specification (`MK03` / `AN04`).\n\nGoverns both collateralised discounting (`CheapestToDeliverCsaCurve`) and variation-margin (`VM`)\nsimulation in `AN04` (`thresholds`, `minimum_transfer_amounts`, `independent_amount`, `mpor_days`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "id": {
+      "description": "Stable CSA agreement identifier.",
+      "$ref": "#/$defs/StrongId"
+    },
+    "base_currency": {
+      "description": "Base / valuation currency in which thresholds, MTAs, and independent amounts are denominated.",
+      "$ref": "#/$defs/Currency"
+    },
+    "eligible_currencies": {
+      "description": "Non-empty set of eligible variation-margin collateral currencies.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Currency"
+      }
+    },
+    "collateral_spreads": {
+      "description": "Optional contractual spread (in decimal rate units, e.g. `0.0010` for `+10bp`) paid above\neach eligible currency's overnight benchmark rate.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Z]{3}$": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "default": {}
+    },
+    "threshold_cpty": {
+      "description": "Counterparty unsecured threshold $H_C \\ge 0$ in `base_currency` (`0.0` for zero-threshold VM CSA).",
+      "type": "number",
+      "format": "double"
+    },
+    "threshold_own": {
+      "description": "Own (bank) unsecured threshold $H_B \\ge 0$ in `base_currency`.",
+      "type": "number",
+      "format": "double"
+    },
+    "mta_cpty": {
+      "description": "Counterparty minimum transfer amount $\\mathrm{MTA}_C \\ge 0$ in `base_currency`.",
+      "type": "number",
+      "format": "double"
+    },
+    "mta_own": {
+      "description": "Own minimum transfer amount $\\mathrm{MTA}_B \\ge 0$ in `base_currency`.",
+      "type": "number",
+      "format": "double"
+    },
+    "independent_amount": {
+      "description": "Net independent collateral amount (`NICA`) held from counterparty (`> 0`) or posted (`< 0`).",
+      "type": "number",
+      "format": "double",
+      "default": 0.0
+    },
+    "mpor_days": {
+      "description": "Margin Period of Risk (`MPOR`) in business days (e.g. `10` for bilateral OTC, `5` for cleared).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "rehypothecable": {
+      "description": "Whether received collateral can be rehypothecated freely for funding.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "base_currency",
+    "eligible_currencies",
+    "threshold_cpty",
+    "threshold_own",
+    "mta_cpty",
+    "mta_own",
+    "mpor_days",
+    "rehypothecable"
+  ],
+  "$defs": {
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    }
+  }
+}

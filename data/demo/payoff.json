@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "name": "DEMO_FX_DIGITAL_NOTE",
+  "reporting_currency": "USD",
+  "collateral_currency": "USD",
+  "initial_state": {
+    "paid": 0.0
+  },
+  "events": [
+    {
+      "decision_date": "2027-05-20",
+      "statements": [
+        {
+          "stmt": "let",
+          "name": "s",
+          "value": {
+            "op": "observe",
+            "observable": "FX.EURUSD",
+            "date": "2027-05-20"
+          }
+        },
+        {
+          "stmt": "pay",
+          "amount": {
+            "op": "const",
+            "value": 10000.0
+          },
+          "currency": "USD",
+          "payment_date": "2027-05-24"
+        }
+      ]
+    }
+  ]
+}

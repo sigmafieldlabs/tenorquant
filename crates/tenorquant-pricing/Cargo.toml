@@ -1,0 +1,29 @@
+[package]
+name = "tenorquant-pricing"
+description = "Scalar-generic products, causal payoff DSL, and shared Fourier, tree, ADI PDE, and LSMC Monte Carlo engines for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/LICENSE-*"]
+
+[features]
+schema = ["dep:schemars", "tenorquant-core/schema", "tenorquant-data/schema", "tenorquant-market/schema"]
+
+[dependencies]
+tenorquant-core.workspace = true
+tenorquant-data.workspace = true
+tenorquant-market.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars = { workspace = true, optional = true }
+
+[lints]
+workspace = true

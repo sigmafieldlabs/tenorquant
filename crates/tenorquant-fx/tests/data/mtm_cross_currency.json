@@ -1,0 +1,33 @@
+{
+  "source": "QuantLib-Python 1.44 DiscountingMtMCrossCurrencyBasisSwapEngine",
+  "valuation_date": "2026-01-01",
+  "spot_eurusd": 1.2,
+  "usd_reset_leg_rate": 0.001,
+  "eur_fixed_leg_rate": 0.0,
+  "npv_usd": -7180.597313558053,
+  "fx_base_leg_npv": -1163.2722135203053,
+  "fx_quote_leg_npv": -5014.437583364791,
+  "leg0_npv": -1163.2722135203053,
+  "leg1_npv": -6017.325100037749,
+  "leg0_bps": -116.32722135204709,
+  "leg1_bps": 119.28839873819855,
+  "start_discounts": [
+    0.9998630230808251,
+    0.9999315091949174
+  ],
+  "end_discounts": [
+    0.950838588613109,
+    0.9751095264702879
+  ],
+  "npv_date_discount": 1.0,
+  "fair_fx_base_spread": -0.005172757528375101,
+  "fair_fx_quote_spread": 0.006019526952756959,
+  "fair_pay_spread": -0.005172757528375101,
+  "fair_rec_spread": 0.006019526952756959,
+  "reset_notionals": [
+    1200082.1945956731
+  ],
+  "reset_rates": [
+    1.2000821945956732
+  ]
+}

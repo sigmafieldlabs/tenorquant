@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "generator": "QuantLib 1.44",
+  "nominal_rate": 0.035,
+  "inflation_growth_rate": 0.022,
+  "base_cpi": 310.0,
+  "notional": 1000000.0,
+  "zc_5y": {
+    "maturity": 5.0,
+    "cpi_volatility": 0.015,
+    "cases": [
+      {
+        "annual_strike": 0.015,
+        "compounded_strike_ratio": 1.0772840038843745,
+        "cap_pv": 35024.91003246877,
+        "floor_pv": 2291.06707816557
+      },
+      {
+        "annual_strike": 0.022,
+        "compounded_strike_ratio": 1.114947656433632,
+        "cap_pv": 13097.106912857835,
+        "floor_pv": 11980.281518840973
+      },
+      {
+        "annual_strike": 0.03,
+        "compounded_strike_ratio": 1.1592740743,
+        "cap_pv": 2083.701499634817,
+        "floor_pv": 38176.99878909018
+      }
+    ]
+  },
+  "yoy_3y": {
+    "strike": 0.02,
+    "shifted_black_vol": 0.012,
+    "normal_vol": 0.011,
+    "cap_shifted_pv": 22103.838804873994,
+    "floor_shifted_pv": 15825.00341173325,
+    "cap_normal_pv": 20201.952493900164
+  },
+  "jarrow_yildirim": {
+    "params": {
+      "a_n": 0.05,
+      "sigma_n": 0.008,
+      "a_r": 0.04,
+      "sigma_r": 0.006,
+      "sigma_i": 0.014,
+      "rho_nr": 0.45,
+      "rho_ni": -0.2,
+      "rho_ri": 0.15
+    },
+    "strike": 0.022,
+    "caplets": [
+      {
+        "t_prev": 0.0,
+        "t_curr": 1.0,
+        "log_ratio_variance": 0.00017980928147768587,
+        "convexity_exponent": 0.0,
+        "adjusted_ratio_forward": 1.0222437844704382,
+        "caplet_pv": 5398.307917481624,
+        "floorlet_pv": 5162.908312427056
+      },
+      {
+        "t_prev": 1.0,
+        "t_curr": 2.0,
+        "log_ratio_variance": 0.0002314986610368161,
+        "convexity_exponent": 5.292011390920605e-06,
+        "adjusted_ratio_forward": 1.022249194210504,
+        "caplet_pv": 5901.649515749688,
+        "floorlet_pv": 5669.302373919355
+      },
+      {
+        "t_prev": 2.0,
+        "t_curr": 3.0,
+        "log_ratio_variance": 0.00027851761649236534,
+        "convexity_exponent": -2.5888846161887185e-06,
+        "adjusted_ratio_forward": 1.0222411380026564,
+        "caplet_pv": 6235.947363728868,
+        "floorlet_pv": 6018.844906609936
+      },
+      {
+        "t_prev": 3.0,
+        "t_curr": 4.0,
+        "log_ratio_variance": 0.0003212947936281162,
+        "convexity_exponent": -2.230364550675472e-05,
+        "adjusted_ratio_forward": 1.0222209849617048,
+        "caplet_pv": 6450.60028517708,
+        "floorlet_pv": 6258.4851888197645
+      }
+    ]
+  }
+}

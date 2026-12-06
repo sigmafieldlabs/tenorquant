@@ -1,0 +1,349 @@
+{
+  "generator": "scripts/reference/monotone_convex.py (Hagan-West 2006 + QuantLib 1.44)",
+  "cases": [
+    {
+      "name": "smooth_upward_zone_i",
+      "quantlib_interior_verified": true,
+      "times": [
+        0.0,
+        1.0,
+        2.0,
+        5.0,
+        10.0
+      ],
+      "discount_factors": [
+        1.0,
+        0.97,
+        0.94,
+        0.85,
+        0.7
+      ],
+      "points": [
+        {
+          "t": 0.0,
+          "discount_factor": 1.0,
+          "instantaneous_forward": 0.03021996029754098,
+          "zone": "node"
+        },
+        {
+          "t": 0.25,
+          "discount_factor": 0.9924697670337675,
+          "instantaneous_forward": 0.030264819145134902,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 0.5,
+          "discount_factor": 0.9849741458257533,
+          "instantaneous_forward": 0.030399395687916674,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 1.0,
+          "discount_factor": 0.97,
+          "instantaneous_forward": 0.030937701859043765,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 1.4,
+          "discount_factor": 0.9580017988572161,
+          "instantaneous_forward": 0.031303083902844496,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 2.0,
+          "discount_factor": 0.94,
+          "instantaneous_forward": 0.03194910765667483,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 3.5,
+          "discount_factor": 0.8950688210626433,
+          "instantaneous_forward": 0.03345221040388165,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 5.0,
+          "discount_factor": 0.85,
+          "instantaneous_forward": 0.035529102287173354,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 7.5,
+          "discount_factor": 0.773754052587002,
+          "instantaneous_forward": 0.03924396546331877,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 10.0,
+          "discount_factor": 0.7,
+          "instantaneous_forward": 0.04048225318870058,
+          "zone": "node"
+        }
+      ]
+    },
+    {
+      "name": "multizone_all_four_regions",
+      "quantlib_interior_verified": true,
+      "times": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.5,
+        6.0
+      ],
+      "discount_factors": [
+        1.0,
+        0.9753099120283326,
+        0.9370674633774034,
+        0.9139311852712282,
+        0.8776564929487385,
+        0.8203698531378311
+      ],
+      "points": [
+        {
+          "t": 0.0,
+          "discount_factor": 1.0,
+          "instantaneous_forward": 0.02125000000000008,
+          "zone": "node"
+        },
+        {
+          "t": 0.25,
+          "discount_factor": 0.9946433047838764,
+          "instantaneous_forward": 0.021953125000000073,
+          "zone": "zone_ii_flat_left"
+        },
+        {
+          "t": 0.5,
+          "discount_factor": 0.988967558720554,
+          "instantaneous_forward": 0.02406250000000006,
+          "zone": "zone_ii_flat_left"
+        },
+        {
+          "t": 0.75,
+          "discount_factor": 0.9826330434260201,
+          "instantaneous_forward": 0.027578125000000033,
+          "zone": "zone_ii_flat_left"
+        },
+        {
+          "t": 1.0,
+          "discount_factor": 0.9753099120283326,
+          "instantaneous_forward": 0.0325,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 1.25,
+          "discount_factor": 0.9662845963121292,
+          "instantaneous_forward": 0.04093749999999994,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 1.5,
+          "discount_factor": 0.9559974818330998,
+          "instantaneous_forward": 0.043749999999999935,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 1.75,
+          "discount_factor": 0.9458198844929224,
+          "instantaneous_forward": 0.04093749999999995,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 2.0,
+          "discount_factor": 0.9370674633774034,
+          "instantaneous_forward": 0.03249999999999997,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 2.25,
+          "discount_factor": 0.9311492342268588,
+          "instantaneous_forward": 0.02432111999999998,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 2.5,
+          "discount_factor": 0.9254792007575893,
+          "instantaneous_forward": 0.024580942222222207,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 2.75,
+          "discount_factor": 0.9197571425652536,
+          "instantaneous_forward": 0.02507390222222222,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 3.0,
+          "discount_factor": 0.9139311852712282,
+          "instantaneous_forward": 0.02580000000000001,
+          "zone": "zone_ii_flat_left"
+        },
+        {
+          "t": 3.3,
+          "discount_factor": 0.9068846631162859,
+          "instantaneous_forward": 0.02580000000000001,
+          "zone": "zone_ii_flat_left"
+        },
+        {
+          "t": 3.75,
+          "discount_factor": 0.8964166167704418,
+          "instantaneous_forward": 0.02580000000000001,
+          "zone": "zone_ii_flat_left"
+        },
+        {
+          "t": 4.2,
+          "discount_factor": 0.8859396315321304,
+          "instantaneous_forward": 0.027715333333333484,
+          "zone": "zone_ii_flat_left"
+        },
+        {
+          "t": 4.5,
+          "discount_factor": 0.8776564929487385,
+          "instantaneous_forward": 0.03599999999999998,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 5.0,
+          "discount_factor": 0.8602777300074131,
+          "instantaneous_forward": 0.043499999999999935,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 5.5,
+          "discount_factor": 0.8407171511618813,
+          "instantaneous_forward": 0.04799999999999991,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 6.0,
+          "discount_factor": 0.8203698531378311,
+          "instantaneous_forward": 0.049499999999999905,
+          "zone": "node"
+        }
+      ]
+    },
+    {
+      "name": "positivity_collar_extreme_jumps",
+      "quantlib_interior_verified": false,
+      "times": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        5.0
+      ],
+      "discount_factors": [
+        1.0,
+        0.9960079893439915,
+        0.9427067691570997,
+        0.9370674633774034,
+        0.8650222931107413
+      ],
+      "points": [
+        {
+          "t": 0.0,
+          "discount_factor": 1.0,
+          "instantaneous_forward": 0.001999999999999994,
+          "zone": "node"
+        },
+        {
+          "t": 0.1,
+          "discount_factor": 0.9997980204006264,
+          "instantaneous_forward": 0.0020599999999999937,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 0.25,
+          "discount_factor": 0.9994688910882957,
+          "instantaneous_forward": 0.0023749999999999926,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 0.5,
+          "discount_factor": 0.9987507809245809,
+          "instantaneous_forward": 0.0034999999999999892,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 0.75,
+          "discount_factor": 0.9976589944375207,
+          "instantaneous_forward": 0.005374999999999984,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 1.0,
+          "discount_factor": 0.9960079893439915,
+          "instantaneous_forward": 0.007999999999999972,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 1.25,
+          "discount_factor": 0.9865896991800455,
+          "instantaneous_forward": 0.061669348296376464,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 1.5,
+          "discount_factor": 0.9688306409733767,
+          "instantaneous_forward": 0.07733703033046636,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 1.75,
+          "discount_factor": 0.9517848247716922,
+          "instantaneous_forward": 0.05966936396559536,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 2.0,
+          "discount_factor": 0.9427067691570997,
+          "instantaneous_forward": 0.011999999999999941,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 2.25,
+          "discount_factor": 0.9407644401610308,
+          "instantaneous_forward": 0.005249999999999974,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 2.5,
+          "discount_factor": 0.9398828867910889,
+          "instantaneous_forward": 0.0029999999999999853,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 2.75,
+          "discount_factor": 0.939002159490151,
+          "instantaneous_forward": 0.005249999999999974,
+          "zone": "zone_iv_humped"
+        },
+        {
+          "t": 3.0,
+          "discount_factor": 0.9370674633774034,
+          "instantaneous_forward": 0.011999999999999941,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 3.5,
+          "discount_factor": 0.9269900008908215,
+          "instantaneous_forward": 0.030374999999999975,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 4.25,
+          "discount_factor": 0.8994457285881496,
+          "instantaneous_forward": 0.048093750000000005,
+          "zone": "zone_i_basic_quadratic"
+        },
+        {
+          "t": 5.0,
+          "discount_factor": 0.8650222931107413,
+          "instantaneous_forward": 0.05400000000000002,
+          "zone": "node"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HullWhiteWwrSpec",
+  "description": "Inputs for Hull–White (2012) hazard-exposure Wrong-Way-Risk (`WWR`) CVA (`AN04`).",
+  "type": "object",
+  "properties": {
+    "times": {
+      "description": "Strictly increasing horizon year fractions $0 < t_1 < \\dots < t_K$.",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "format": "double"
+      }
+    },
+    "exposures": {
+      "description": "Positive exposure trajectories `exposures[path][step]` (`P x K`, all `>= 0`).",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "discount_factors": {
+      "description": "Risk-free discount factors $D(0, t_k) \\in (0, 1]$ (`len == K`).",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "format": "double"
+      }
+    },
+    "market_survival_probabilities": {
+      "description": "Market CDS-calibrated marginal counterparty survival probabilities $S_{\\mathrm{mkt}}(t_k) \\in (0, 1]$ (`len == K`, non-increasing).",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "format": "double"
+      }
+    },
+    "lgd": {
+      "description": "Counterparty Loss Given Default $\\mathrm{LGD} = 1 - R \\in [0, 1]$.",
+      "type": "number",
+      "format": "double"
+    },
+    "wwr_slope_b": {
+      "description": "Hull–White (2012) wrong-way-risk slope parameter $b$ in $\\lambda_p(t_k) = \\exp(a(t_k) + b V_{p, k})$\n(`b > 0` wrong-way risk, `b == 0` independent credit, `b < 0` right-way risk).",
+      "type": "number",
+      "format": "double"
+    }
+  },
+  "required": [
+    "times",
+    "exposures",
+    "discount_factors",
+    "market_survival_probabilities",
+    "lgd",
+    "wwr_slope_b"
+  ]
+}

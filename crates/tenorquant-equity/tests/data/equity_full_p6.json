@@ -1,0 +1,127 @@
+{
+  "single_stock_parity": {
+    "spot": 225.0,
+    "r_usd": 0.045,
+    "borrow_rate": 0.004,
+    "div_ex_days": [
+      91,
+      182,
+      273,
+      364
+    ],
+    "div_pay_days": [
+      94,
+      185,
+      276,
+      365
+    ],
+    "div_cash": 0.25,
+    "forward_1y": 233.40392101044768,
+    "div_swap_sum": 1.0
+  },
+  "american_discrete_dividends": {
+    "put_case": {
+      "spot": 100.0,
+      "strike": 102.0,
+      "r": 0.04,
+      "q": 0.005,
+      "vol": 0.25,
+      "div_days": [
+        91,
+        273
+      ],
+      "div_cash": 1.5,
+      "ql_american_put": 10.853137301071456,
+      "ql_european_put": 10.556719843750061
+    },
+    "call_case": {
+      "spot": 100.0,
+      "strike": 90.0,
+      "r": 0.04,
+      "q": 0.0,
+      "vol": 0.25,
+      "div_days": [
+        182
+      ],
+      "div_cash": 6.0,
+      "ql_american_call": 14.966914688744492,
+      "ql_european_call": 13.589568694195338
+    }
+  },
+  "variance_swap_ssvi": {
+    "forward": 5800.0,
+    "r": 0.042,
+    "maturity": 1.0,
+    "theta": 0.04,
+    "rho": -0.45,
+    "phi": 0.5,
+    "fair_variance": 0.04030332672044526,
+    "fair_vol_strike": 0.2007568846153109
+  },
+  "merton76": {
+    "spot": 100.0,
+    "r": 0.04,
+    "q": 0.01,
+    "sigma": 0.2,
+    "lambda": 0.75,
+    "mu_j": -0.1,
+    "sigma_j": 0.15,
+    "maturity": 1.0,
+    "cases": [
+      {
+        "strike": 85.0,
+        "call": 20.323639246897564,
+        "put": 2.985758199928208
+      },
+      {
+        "strike": 100.0,
+        "call": 11.082546267653541,
+        "put": 8.156506807969043
+      },
+      {
+        "strike": 115.0,
+        "call": 5.28273814422497,
+        "put": 16.768540271825312
+      }
+    ]
+  },
+  "heston_equity": {
+    "spot": 100.0,
+    "r": 0.04,
+    "q": 0.015,
+    "v0": 0.04,
+    "kappa": 2.0,
+    "theta": 0.04,
+    "xi": 0.35,
+    "rho": -0.65,
+    "maturity": 1.0,
+    "cases": [
+      {
+        "strike": 90.0,
+        "call": 15.181970441847785
+      },
+      {
+        "strike": 100.0,
+        "call": 8.76225078905612
+      },
+      {
+        "strike": 110.0,
+        "call": 4.223704815415438
+      }
+    ]
+  },
+  "dispersion": {
+    "weights": [
+      0.4,
+      0.35,
+      0.25
+    ],
+    "stock_vols": [
+      0.28,
+      0.32,
+      0.25
+    ],
+    "index_vol": 0.22,
+    "implied_correlation": 0.36553929324894513
+  }
+}

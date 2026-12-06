@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "trade_id": "USD-OIS-5Y-DEMO",
+  "quantity": 1.0,
+  "metadata": {
+    "desk": "RATES",
+    "strategy": "CARRY",
+    "counterparty": "DEALER_A",
+    "csa": "CSA.ISDA.USD.EUR.VM"
+  },
+  "payload": {
+    "type": "ois",
+    "convention": "USD.SOFR.OIS",
+    "tenor": "5Y",
+    "notional": 10000000.0,
+    "fixed_rate": 0.0395,
+    "pay_fixed": true,
+    "clearing_profile": "LCH.USD.SOFR.OIS"
+  }
+}

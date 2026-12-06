@@ -1,0 +1,665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelTemplate",
+  "description": "Versioned, JSON-serializable stochastic model template (`AP02` & `AP03`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "id": {
+      "description": "Model identifier registered in [`ModelStore`].",
+      "$ref": "#/$defs/StrongId"
+    },
+    "spec": {
+      "description": "Concrete rates or FX model specification.",
+      "$ref": "#/$defs/ModelTemplateSpec"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "spec"
+  ],
+  "$defs": {
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "ModelTemplateSpec": {
+      "description": "Versioned stochastic-model parameter specification (`AP02`–`AP07`, `ADR-0021`).",
+      "oneOf": [
+        {
+          "description": "1-factor Gaussian Hull–White short-rate model (`RT07` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "hull_white1_f"
+            },
+            "currency": {
+              "description": "Discount curve currency (`collateral = currency` when `discount_curve` is omitted).",
+              "$ref": "#/$defs/Currency"
+            },
+            "discount_curve": {
+              "description": "Optional explicit discount [`CurveId`] override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mean_reversion": {
+              "description": "Mean-reversion speed `a > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "volatility": {
+              "description": "Short-rate normal volatility `sigma > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "terminal_horizon": {
+              "description": "Terminal forward-measure horizon $T^* > 0$ in years.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "mean_reversion",
+            "volatility",
+            "terminal_horizon"
+          ]
+        },
+        {
+          "description": "2-factor Gaussian additive short-rate model (`G2++`, `RT07` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "g2_plus_plus"
+            },
+            "currency": {
+              "description": "Discount curve currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "discount_curve": {
+              "description": "Optional explicit discount [`CurveId`] override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "a": {
+              "description": "Factor-1 mean reversion `a > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma": {
+              "description": "Factor-1 volatility `sigma > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "b": {
+              "description": "Factor-2 mean reversion `b > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "eta": {
+              "description": "Factor-2 volatility `eta > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho": {
+              "description": "Instantaneous correlation `rho in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "terminal_horizon": {
+              "description": "Terminal forward-measure horizon $T^* > 0$ in years.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "a",
+            "sigma",
+            "b",
+            "eta",
+            "rho",
+            "terminal_horizon"
+          ]
+        },
+        {
+          "description": "2D Markovian HJM Cheyette model with linear local-volatility skew (`RT07` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cheyette"
+            },
+            "currency": {
+              "description": "Discount curve currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "discount_curve": {
+              "description": "Optional explicit discount [`CurveId`] override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mean_reversion": {
+              "description": "Mean-reversion speed `a > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "base_volatility": {
+              "description": "Base short-rate volatility `sigma_0 > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "skew_slope": {
+              "description": "Linear local-volatility skew slope `b_skew`.",
+              "type": "number",
+              "format": "double"
+            },
+            "terminal_horizon": {
+              "description": "Terminal forward-measure horizon $T^* > 0$ in years.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "mean_reversion",
+            "base_volatility",
+            "skew_slope",
+            "terminal_horizon"
+          ]
+        },
+        {
+          "description": "3-factor Jarrow–Yildirim nominal/real/CPI inflation model (`RT05` / `AP02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "jarrow_yildirim"
+            },
+            "nominal_curve": {
+              "description": "Nominal curve ID.",
+              "$ref": "#/$defs/StrongId"
+            },
+            "real_curve": {
+              "description": "Real curve ID.",
+              "$ref": "#/$defs/StrongId"
+            },
+            "base_cpi": {
+              "description": "Base CPI level $I_0 > 0$.",
+              "type": "number",
+              "format": "double"
+            },
+            "a_n": {
+              "description": "Nominal mean reversion `a_n > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_n": {
+              "description": "Nominal volatility `sigma_n > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "a_r": {
+              "description": "Real mean reversion `a_r > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_r": {
+              "description": "Real volatility `sigma_r > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_i": {
+              "description": "CPI spot lognormal volatility `sigma_i > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_nr": {
+              "description": "Nominal–real correlation.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_ni": {
+              "description": "Nominal–CPI correlation.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_ri": {
+              "description": "Real–CPI correlation.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "nominal_curve",
+            "real_curve",
+            "base_cpi",
+            "a_n",
+            "sigma_n",
+            "a_r",
+            "sigma_r",
+            "sigma_i",
+            "rho_nr",
+            "rho_ni",
+            "rho_ri"
+          ]
+        },
+        {
+          "description": "Garman–Kohlhagen curve-aware lognormal FX model (`FX04` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "garman_kohlhagen"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "volatility": {
+              "description": "Flat annualised FX volatility `sigma > 0`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "volatility"
+          ]
+        },
+        {
+          "description": "Heston stochastic-volatility FX model with Little-Heston-Trap characteristic function (`FX04` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "heston"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "v0": {
+              "description": "Initial variance `v0 > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "kappa": {
+              "description": "Variance mean-reversion speed `kappa > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "theta": {
+              "description": "Long-run variance `theta > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "xi": {
+              "description": "Vol-of-vol `xi > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho": {
+              "description": "Spot-variance correlation `rho in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "v0",
+            "kappa",
+            "theta",
+            "xi",
+            "rho"
+          ]
+        },
+        {
+          "description": "Gatheral Dupire local-volatility FX model backed by an [`tenorquant_fx::FxVolatilitySurface`] (`FX04` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "dupire_local_vol"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "surface_id": {
+              "description": "Optional explicit [`VolatilityId`] override (`None` resolves the routed surface for `pair`).",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pair"
+          ]
+        },
+        {
+          "description": "FX Local-Stochastic Volatility (`LSV`) model blending Dupire leverage with Heston variance (`FX04` / `AP03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "local_stochastic_vol"
+            },
+            "pair": {
+              "description": "FX currency pair (`\"EURUSD\"` or `\"EUR/USD\"`).",
+              "type": "string"
+            },
+            "surface_id": {
+              "description": "Optional explicit [`VolatilityId`] override.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrongId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "v0": {
+              "description": "Initial variance `v0 > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "kappa": {
+              "description": "Mean reversion `kappa > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "theta": {
+              "description": "Long-run variance `theta > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "xi": {
+              "description": "Base vol-of-vol `xi >= 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho": {
+              "description": "Spot-variance correlation `rho in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "mixing_factor": {
+              "description": "Mixing factor `eta_mix in [0, 1]` (`0` = pure Dupire, `1` = full stochastic vol).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "v0",
+            "kappa",
+            "theta",
+            "xi",
+            "rho",
+            "mixing_factor"
+          ]
+        },
+        {
+          "description": "Equity Black–Scholes–Merton model (`EQ05` / `AP05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "equity_black_scholes"
+            },
+            "underlying": {
+              "description": "Underlying stock or equity index (`\"SPX\"`, `\"AAPL\"`, `\"HSI\"`).",
+              "$ref": "#/$defs/StrongId"
+            },
+            "currency": {
+              "description": "Settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "volatility": {
+              "description": "Annualised diffusive volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "dividend_plus_borrow_rate": {
+              "description": "Continuous dividend + borrow leakage rate (`q + b`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "currency",
+            "volatility"
+          ]
+        },
+        {
+          "description": "Equity Heston (1993) stochastic-volatility model (`EQ05` / `AP05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "equity_heston"
+            },
+            "underlying": {
+              "description": "Underlying stock or equity index.",
+              "$ref": "#/$defs/StrongId"
+            },
+            "currency": {
+              "description": "Settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "dividend_plus_borrow_rate": {
+              "description": "Continuous dividend + borrow leakage rate (`q + b`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "v0": {
+              "description": "Initial variance `v0 > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "kappa": {
+              "description": "Mean-reversion speed `kappa > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "theta": {
+              "description": "Long-run variance `theta > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "xi": {
+              "description": "Vol-of-vol `xi > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho": {
+              "description": "Spot-variance correlation `rho in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "currency",
+            "v0",
+            "kappa",
+            "theta",
+            "xi",
+            "rho"
+          ]
+        },
+        {
+          "description": "Joint three-factor Two-Currency Hull–White 1F + Spot FX model (`HY01` / `AP07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "two_currency_rates_fx"
+            },
+            "pair": {
+              "description": "FX pair `\"BASEQUOTE\"` (`BASE = FOR`, `QUOTE = DOM`, e.g. `\"USDJPY\"` or `\"EURUSD\"`).",
+              "type": "string"
+            },
+            "a_dom": {
+              "description": "Domestic Hull–White mean reversion `a_dom > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_dom": {
+              "description": "Domestic short-rate volatility `sigma_dom >= 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "a_for": {
+              "description": "Foreign Hull–White mean reversion `a_for > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_for": {
+              "description": "Foreign short-rate volatility `sigma_for >= 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_fx": {
+              "description": "Spot FX volatility `sigma_fx > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_df": {
+              "description": "Domestic–foreign rate correlation `rho_df in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_dx": {
+              "description": "Domestic rate–spot FX correlation `rho_dx in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_fx": {
+              "description": "Foreign rate–spot FX correlation `rho_fx in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "a_dom",
+            "sigma_dom",
+            "a_for",
+            "sigma_for",
+            "sigma_fx",
+            "rho_df",
+            "rho_dx",
+            "rho_fx"
+          ]
+        },
+        {
+          "description": "Joint Equity-or-Commodity + `HullWhite1F` Stochastic Domestic Interest-Rates model (`HY01` / `AP07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "asset_stochastic_rates"
+            },
+            "underlying": {
+              "description": "Equity or commodity index identifier (`\"SPX\"`, `\"WTI\"`).",
+              "$ref": "#/$defs/StrongId"
+            },
+            "currency": {
+              "description": "Domestic settlement currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "dividend_or_convenience_yield": {
+              "description": "Continuous dividend or convenience yield `q`.",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "sigma_asset": {
+              "description": "Asset diffusive volatility `sigma_asset > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "a_rate": {
+              "description": "Domestic Hull–White mean reversion `a_rate > 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "sigma_rate": {
+              "description": "Domestic short-rate volatility `sigma_rate >= 0`.",
+              "type": "number",
+              "format": "double"
+            },
+            "rho_asset_rate": {
+              "description": "Asset–short-rate correlation `rho_asset_rate in (-1, 1)`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "currency",
+            "sigma_asset",
+            "a_rate",
+            "sigma_rate",
+            "rho_asset_rate"
+          ]
+        }
+      ]
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    }
+  }
+}

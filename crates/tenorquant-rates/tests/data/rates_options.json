@@ -1,0 +1,499 @@
+{
+  "source": "QuantLib-Python 1.44 independent reference values for RT06 & MK04",
+  "valuation_date": "2026-11-20",
+  "flat_continuous_rate": 0.038,
+  "bachelier": [
+    {
+      "option_type": "call",
+      "forward": 0.0385,
+      "strike": 0.04,
+      "discount_factor": 0.962,
+      "normal_vol": 0.0085,
+      "time": 1.5,
+      "price": 0.0033152048655280928,
+      "implied_vol": 0.008499999999999999
+    },
+    {
+      "option_type": "call",
+      "forward": -0.0045,
+      "strike": -0.002,
+      "discount_factor": 1.003,
+      "normal_vol": 0.0065,
+      "time": 2.0,
+      "price": 0.0025596810689829806,
+      "implied_vol": 0.0065000000000000014
+    },
+    {
+      "option_type": "call",
+      "forward": 0.025,
+      "strike": 0.025,
+      "discount_factor": 0.92,
+      "normal_vol": 0.0095,
+      "time": 5.0,
+      "price": 0.00779662238758761,
+      "implied_vol": 0.0095
+    },
+    {
+      "option_type": "put",
+      "forward": 0.0385,
+      "strike": 0.04,
+      "discount_factor": 0.962,
+      "normal_vol": 0.0085,
+      "time": 1.5,
+      "price": 0.004758204865528095,
+      "implied_vol": 0.008499999999999999
+    },
+    {
+      "option_type": "put",
+      "forward": -0.0045,
+      "strike": -0.002,
+      "discount_factor": 1.003,
+      "normal_vol": 0.0065,
+      "time": 2.0,
+      "price": 0.0050671810689829795,
+      "implied_vol": 0.0065000000000000014
+    },
+    {
+      "option_type": "put",
+      "forward": 0.025,
+      "strike": 0.025,
+      "discount_factor": 0.92,
+      "normal_vol": 0.0095,
+      "time": 5.0,
+      "price": 0.00779662238758761,
+      "implied_vol": 0.0095
+    }
+  ],
+  "shifted_black": [
+    {
+      "option_type": "call",
+      "forward": -0.004,
+      "strike": -0.001,
+      "shift": 0.03,
+      "discount_factor": 0.995,
+      "volatility": 0.24,
+      "time": 1.5,
+      "price": 0.001920928087022961,
+      "implied_vol": 0.23999999999999996
+    },
+    {
+      "option_type": "call",
+      "forward": 0.0385,
+      "strike": 0.042,
+      "shift": 0.02,
+      "discount_factor": 0.95,
+      "volatility": 0.18,
+      "time": 2.5,
+      "price": 0.004948010292859546,
+      "implied_vol": 0.18000000000000005
+    },
+    {
+      "option_type": "put",
+      "forward": -0.004,
+      "strike": -0.001,
+      "shift": 0.03,
+      "discount_factor": 0.995,
+      "volatility": 0.24,
+      "time": 1.5,
+      "price": 0.00490592808702296,
+      "implied_vol": 0.23999999999999994
+    },
+    {
+      "option_type": "put",
+      "forward": 0.0385,
+      "strike": 0.042,
+      "shift": 0.02,
+      "discount_factor": 0.95,
+      "volatility": 0.18,
+      "time": 2.5,
+      "price": 0.008273010292859545,
+      "implied_vol": 0.17999999999999997
+    }
+  ],
+  "normal_sabr": [
+    {
+      "forward": -0.002,
+      "strike": -0.012,
+      "shift": 0.0,
+      "time": 2.0,
+      "alpha": 0.0075,
+      "beta": 0.0,
+      "rho": -0.25,
+      "nu": 0.45,
+      "normal_vol": 0.008637498652142086
+    },
+    {
+      "forward": -0.002,
+      "strike": -0.007,
+      "shift": 0.0,
+      "time": 2.0,
+      "alpha": 0.0075,
+      "beta": 0.0,
+      "rho": -0.25,
+      "nu": 0.45,
+      "normal_vol": 0.008113088202004275
+    },
+    {
+      "forward": -0.002,
+      "strike": -0.002,
+      "shift": 0.0,
+      "time": 2.0,
+      "alpha": 0.0075,
+      "beta": 0.0,
+      "rho": -0.25,
+      "nu": 0.45,
+      "normal_vol": 0.007729394531249999
+    },
+    {
+      "forward": -0.002,
+      "strike": 0.003,
+      "shift": 0.0,
+      "time": 2.0,
+      "alpha": 0.0075,
+      "beta": 0.0,
+      "rho": -0.25,
+      "nu": 0.45,
+      "normal_vol": 0.007552424451963135
+    },
+    {
+      "forward": -0.002,
+      "strike": 0.008,
+      "shift": 0.0,
+      "time": 2.0,
+      "alpha": 0.0075,
+      "beta": 0.0,
+      "rho": -0.25,
+      "nu": 0.45,
+      "normal_vol": 0.007609558381184361
+    },
+    {
+      "forward": 0.038,
+      "strike": 0.02,
+      "shift": 0.03,
+      "time": 2.5,
+      "alpha": 0.032,
+      "beta": 0.5,
+      "rho": -0.3,
+      "nu": 0.4,
+      "normal_vol": 0.009661513091695028
+    },
+    {
+      "forward": 0.038,
+      "strike": 0.03,
+      "shift": 0.03,
+      "time": 2.5,
+      "alpha": 0.032,
+      "beta": 0.5,
+      "rho": -0.3,
+      "nu": 0.4,
+      "normal_vol": 0.008923398688884886
+    },
+    {
+      "forward": 0.038,
+      "strike": 0.038,
+      "shift": 0.03,
+      "time": 2.5,
+      "alpha": 0.032,
+      "beta": 0.5,
+      "rho": -0.3,
+      "nu": 0.4,
+      "normal_vol": 0.00853696395690349
+    },
+    {
+      "forward": 0.038,
+      "strike": 0.045,
+      "shift": 0.03,
+      "time": 2.5,
+      "alpha": 0.032,
+      "beta": 0.5,
+      "rho": -0.3,
+      "nu": 0.4,
+      "normal_vol": 0.008472280723278415
+    },
+    {
+      "forward": 0.038,
+      "strike": 0.055,
+      "shift": 0.03,
+      "time": 2.5,
+      "alpha": 0.032,
+      "beta": 0.5,
+      "rho": -0.3,
+      "nu": 0.4,
+      "normal_vol": 0.00887966799865989
+    }
+  ],
+  "shifted_sabr": [
+    {
+      "forward": -0.002,
+      "strike": -0.008,
+      "shift": 0.03,
+      "time": 2.0,
+      "alpha": 0.06,
+      "beta": 0.5,
+      "rho": -0.2,
+      "nu": 0.35,
+      "volatility": 0.3978872948744626
+    },
+    {
+      "forward": -0.002,
+      "strike": -0.002,
+      "shift": 0.03,
+      "time": 2.0,
+      "alpha": 0.06,
+      "beta": 0.5,
+      "rho": -0.2,
+      "nu": 0.35,
+      "volatility": 0.36416056307963307
+    },
+    {
+      "forward": -0.002,
+      "strike": 0.005,
+      "shift": 0.03,
+      "time": 2.0,
+      "alpha": 0.06,
+      "beta": 0.5,
+      "rho": -0.2,
+      "nu": 0.35,
+      "volatility": 0.339303540183741
+    },
+    {
+      "forward": -0.002,
+      "strike": 0.015,
+      "shift": 0.03,
+      "time": 2.0,
+      "alpha": 0.06,
+      "beta": 0.5,
+      "rho": -0.2,
+      "nu": 0.35,
+      "volatility": 0.32041483809540955
+    }
+  ],
+  "swaptions": [
+    {
+      "direction": "payer",
+      "settlement": "physical",
+      "model": "normal",
+      "vol": 0.0085,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 11206.91733748416
+    },
+    {
+      "direction": "payer",
+      "settlement": "physical",
+      "model": "black76",
+      "vol": 0.22,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 11348.853087877691
+    },
+    {
+      "direction": "payer",
+      "settlement": "collateralized_cash_price",
+      "model": "normal",
+      "vol": 0.0085,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 11206.91733748416
+    },
+    {
+      "direction": "payer",
+      "settlement": "collateralized_cash_price",
+      "model": "black76",
+      "vol": 0.22,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 11348.853087877691
+    },
+    {
+      "direction": "payer",
+      "settlement": "par_yield_curve",
+      "model": "normal",
+      "vol": 0.0085,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 11206.57113208317
+    },
+    {
+      "direction": "payer",
+      "settlement": "par_yield_curve",
+      "model": "black76",
+      "vol": 0.22,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 11348.502497780903
+    },
+    {
+      "direction": "receiver",
+      "settlement": "physical",
+      "model": "normal",
+      "vol": 0.0085,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 19057.732498354577
+    },
+    {
+      "direction": "receiver",
+      "settlement": "physical",
+      "model": "black76",
+      "vol": 0.22,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 19199.668248748112
+    },
+    {
+      "direction": "receiver",
+      "settlement": "collateralized_cash_price",
+      "model": "normal",
+      "vol": 0.0085,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 19057.732498354577
+    },
+    {
+      "direction": "receiver",
+      "settlement": "collateralized_cash_price",
+      "model": "black76",
+      "vol": 0.22,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 19199.668248748112
+    },
+    {
+      "direction": "receiver",
+      "settlement": "par_yield_curve",
+      "model": "normal",
+      "vol": 0.0085,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 19057.143764653523
+    },
+    {
+      "direction": "receiver",
+      "settlement": "par_yield_curve",
+      "model": "black76",
+      "vol": 0.22,
+      "strike": 0.04,
+      "notional": 1000000.0,
+      "fair_rate": 0.03820147096783717,
+      "npv": 19199.075130351255
+    }
+  ],
+  "caps_floors": [
+    {
+      "kind": "cap",
+      "tenor_years": 2,
+      "strike": 0.039,
+      "normal_vol": 0.008,
+      "notional": 1000000.0,
+      "npv": 4132.884114877749
+    },
+    {
+      "kind": "floor",
+      "tenor_years": 2,
+      "strike": 0.039,
+      "normal_vol": 0.008,
+      "notional": 1000000.0,
+      "npv": 6404.4185391070505
+    },
+    {
+      "kind": "cap",
+      "tenor_years": 3,
+      "strike": 0.039,
+      "normal_vol": 0.008,
+      "notional": 1000000.0,
+      "npv": 8049.136687533272
+    },
+    {
+      "kind": "floor",
+      "tenor_years": 3,
+      "strike": 0.039,
+      "normal_vol": 0.008,
+      "notional": 1000000.0,
+      "npv": 11552.008322455138
+    },
+    {
+      "kind": "cap",
+      "tenor_years": 5,
+      "strike": 0.039,
+      "normal_vol": 0.008,
+      "notional": 1000000.0,
+      "npv": 17774.61877821466
+    },
+    {
+      "kind": "floor",
+      "tenor_years": 5,
+      "strike": 0.039,
+      "normal_vol": 0.008,
+      "notional": 1000000.0,
+      "npv": 23604.137963080622
+    }
+  ],
+  "cms": [
+    {
+      "kind": "swaplet",
+      "payment_timing": "in_arrears",
+      "strike": null,
+      "normal_vol": 0.009,
+      "adjusted_rate": 0.03885544498407596,
+      "amount": 39395.10394218813,
+      "pv": 35146.93559172925
+    },
+    {
+      "kind": "swaplet",
+      "payment_timing": "in_advance",
+      "strike": null,
+      "normal_vol": 0.009,
+      "adjusted_rate": 0.03901188080588219,
+      "amount": 39553.71248374167,
+      "pv": 36655.20540249503
+    },
+    {
+      "kind": "floorlet",
+      "payment_timing": "in_arrears",
+      "strike": 0.025,
+      "normal_vol": 0.009,
+      "adjusted_rate": 0.0008929349893071273,
+      "amount": 905.3368641586152,
+      "pv": 807.709925073334
+    },
+    {
+      "kind": "floorlet",
+      "payment_timing": "in_arrears",
+      "strike": 0.034,
+      "normal_vol": 0.009,
+      "adjusted_rate": 0.0030151276508772334,
+      "amount": 3057.0044238060837,
+      "pv": 2727.3525599733703
+    },
+    {
+      "kind": "caplet",
+      "payment_timing": "in_arrears",
+      "strike": 0.042,
+      "normal_vol": 0.009,
+      "adjusted_rate": 0.0036597443030903717,
+      "amount": 3710.574085077738,
+      "pv": 3310.444581335537
+    },
+    {
+      "kind": "caplet",
+      "payment_timing": "in_arrears",
+      "strike": 0.05,
+      "normal_vol": 0.009,
+      "adjusted_rate": 0.001336117624371115,
+      "amount": 1354.6748135984917,
+      "pv": 1208.5935473391585
+    }
+  ]
+}

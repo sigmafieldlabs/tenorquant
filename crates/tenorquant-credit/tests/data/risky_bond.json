@@ -1,0 +1,59 @@
+{
+  "source": "QuantLib-Python 1.44 RiskyBondEngine",
+  "valuation_date": "2026-01-02",
+  "maturity": "2029-01-02",
+  "notional": 1000000.0,
+  "coupon": 0.05,
+  "recovery_rate": 0.4,
+  "hazard_rate": 0.02,
+  "discount_continuous_rate": 0.03,
+  "discount_day_count": "Act/365F",
+  "premium_day_count": "Act/360",
+  "npv": 1020732.7473765274,
+  "npv_hazard_up": 1020555.4770308223,
+  "npv_hazard_down": 1020910.069516889,
+  "cs01": -177.29624303337187,
+  "npv_recovery_up": 1021290.3534812409,
+  "npv_recovery_down": 1020175.1412718139,
+  "recovery_risk": 55760.61047135154,
+  "jump_to_default_pnl": -620732.7473765274,
+  "clean_price": 102.07327473765274,
+  "dirty_price": 102.07327473765274,
+  "accrued_amount": 0.0,
+  "cashflows": [
+    {
+      "date": "2027-01-04",
+      "amount": 50972.2222222222
+    },
+    {
+      "date": "2028-01-03",
+      "amount": 50555.55555555547
+    },
+    {
+      "date": "2029-01-02",
+      "amount": 50694.44444444437
+    },
+    {
+      "date": "2029-01-02",
+      "amount": 1000000.0
+    }
+  ],
+  "survival": [
+    {
+      "date": "2026-01-02",
+      "value": 1.0
+    },
+    {
+      "date": "2027-01-04",
+      "value": 0.9800912601598235
+    },
+    {
+      "date": "2028-01-03",
+      "value": 0.960736794597987
+    },
+    {
+      "date": "2029-01-02",
+      "value": 0.9417129314619316
+    }
+  ]
+}

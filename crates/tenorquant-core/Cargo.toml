@@ -1,0 +1,45 @@
+[package]
+name = "tenorquant-core"
+description = "Foundational scalars, forward/adjoint automatic differentiation, dates, calendars, schedules, and numerical solvers for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/LICENSE-*"]
+
+[features]
+schema = ["dep:schemars"]
+parallel = ["dep:rayon"]
+
+[dependencies]
+thiserror.workspace = true
+libm.workspace = true
+serde.workspace = true
+schemars = { workspace = true, optional = true }
+rayon = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest.workspace = true
+serde_json.workspace = true
+criterion.workspace = true
+
+[[bench]]
+name = "foundations"
+harness = false
+
+[[bench]]
+name = "ad_representation"
+harness = false
+
+[[bench]]
+name = "d8_qr_vs_svd"
+harness = false
+
+[lints]
+workspace = true

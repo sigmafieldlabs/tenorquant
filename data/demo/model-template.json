@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "USD.HW1F",
+  "spec": {
+    "type": "hull_white1_f",
+    "currency": "USD",
+    "mean_reversion": 0.03,
+    "volatility": 0.0085,
+    "terminal_horizon": 5.0
+  }
+}

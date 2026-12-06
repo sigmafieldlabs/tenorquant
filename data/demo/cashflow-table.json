@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "valuation_date": "2026-11-20",
+  "reporting_currency": "USD",
+  "rows": [
+    {
+      "payment_date": "2027-11-22",
+      "accrual_start": "2026-11-20",
+      "accrual_end": "2027-11-22",
+      "fixing_date": null,
+      "currency": "USD",
+      "notional": 1000000.0,
+      "rate_or_factor": 0.045,
+      "amount": 45000.0,
+      "discount_factor": 0.9588,
+      "present_value": 43146.0,
+      "kind": "fixed_coupon",
+      "is_realized": false
+    }
+  ],
+  "total_pv": 43146.0
+}

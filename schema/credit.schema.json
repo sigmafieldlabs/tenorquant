@@ -1,0 +1,528 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CreditDocument",
+  "description": "Versioned JSON document bundling regional CDS legal conventions, entity facts, official index\nseries metadata, and auction records.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Format version, currently `1`.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "legal_conventions": {
+      "description": "Regional ISDA CDS legal conventions.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CdsLegalConvention"
+      }
+    },
+    "entities": {
+      "description": "Non-proprietary entity credit facts.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EntityCreditFact"
+      },
+      "default": []
+    },
+    "index_series": {
+      "description": "Official public CDS index series metadata.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CreditIndexSeriesSpec"
+      },
+      "default": []
+    },
+    "auctions": {
+      "description": "Credit-event auction calendar records.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CreditAuctionRecord"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "schema_version",
+    "legal_conventions"
+  ],
+  "$defs": {
+    "CdsLegalConvention": {
+      "description": "Regional ISDA Physical Settlement Matrix legal and trading convention for standard CDS.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable convention identifier (e.g. `CDS.NA.CORP`, `CDS.EU.CORP`, `CDS.JP.CORP`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "region": {
+          "description": "Human-readable transaction type / region name.",
+          "type": "string"
+        },
+        "currency": {
+          "description": "Primary settlement and quotation currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "calendar": {
+          "description": "Business-day calendar for coupon payment and upfront settlement adjustments.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "default_doc_clause": {
+          "description": "Default ISDA documentation clause code.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "restructuring": {
+          "description": "Restructuring clause rule.",
+          "$ref": "#/$defs/RestructuringClause"
+        },
+        "standard_coupons_bps": {
+          "description": "Standard running coupons in basis points (e.g. `[100, 500]`).",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "senior_recovery": {
+          "description": "Conventional senior unsecured ISDA standard-model recovery rate in `[0, 1)`.",
+          "type": "number",
+          "format": "double"
+        },
+        "subordinated_recovery": {
+          "description": "Conventional subordinated ISDA standard-model recovery rate in `[0, 1)`.",
+          "type": "number",
+          "format": "double"
+        },
+        "step_in_days": {
+          "description": "Calendar days from trade date to protection step-in (`1` under ISDA SNAC/STEC).",
+          "type": "integer",
+          "format": "int32"
+        },
+        "cash_settlement_days": {
+          "description": "Business days from trade date to upfront cash settlement (`3` under ISDA SNAC/STEC).",
+          "type": "integer",
+          "format": "int32"
+        },
+        "credit_event_lookback_days": {
+          "description": "Rolling calendar-day lookback window for credit events (`60` under ISDA 2014 Definitions).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "succession_lookback_days": {
+          "description": "Rolling calendar-day lookback window for succession events (`90` under ISDA 2014 Definitions).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "premium_day_count": {
+          "description": "Running premium accrual day count (`Act360`).",
+          "$ref": "#/$defs/DayCount"
+        },
+        "discount_day_count": {
+          "description": "ISDA standard-model curve day count (`Act365F`).",
+          "$ref": "#/$defs/DayCount"
+        },
+        "status": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Primary-source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "region",
+        "currency",
+        "calendar",
+        "default_doc_clause",
+        "restructuring",
+        "standard_coupons_bps",
+        "senior_recovery",
+        "subordinated_recovery",
+        "step_in_days",
+        "cash_settlement_days",
+        "credit_event_lookback_days",
+        "succession_lookback_days",
+        "premium_day_count",
+        "discount_day_count",
+        "provenance"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "RestructuringClause": {
+      "description": "ISDA 2014 restructuring clause classification.",
+      "oneOf": [
+        {
+          "description": "XR14 — No Restructuring (standard North America Corporate).",
+          "type": "string",
+          "const": "no_restructuring"
+        },
+        {
+          "description": "MM14 — Modified-Modified Restructuring 2014 (standard European Corporate).",
+          "type": "string",
+          "const": "mod_mod_r2014"
+        },
+        {
+          "description": "MR14 — Modified Restructuring 2014.",
+          "type": "string",
+          "const": "mod_r2014"
+        },
+        {
+          "description": "CR14 — Old/Full Restructuring 2014 (standard Japan Corporate, Asia ex-Japan, EM Sovereign).",
+          "type": "string",
+          "const": "full_restructuring2014"
+        }
+      ]
+    },
+    "DayCount": {
+      "description": "A supported accrual day-count convention.",
+      "oneOf": [
+        {
+          "description": "Actual days divided by 360.",
+          "type": "string",
+          "const": "act_360"
+        },
+        {
+          "description": "Actual days divided by 365, fixed.",
+          "type": "string",
+          "const": "act_365_f"
+        },
+        {
+          "description": "Actual days divided by 366 when the period contains 29 February, otherwise 365.",
+          "type": "string",
+          "const": "act_365_l"
+        },
+        {
+          "description": "Actual/actual, split at calendar-year boundaries.",
+          "type": "string",
+          "const": "act_act_isda"
+        },
+        {
+          "description": "Actual/actual using the notional regular ICMA reference periods.",
+          "type": "string",
+          "const": "act_act_icma"
+        },
+        {
+          "description": "US 30/360 bond basis.",
+          "type": "string",
+          "const": "thirty360_bond_basis"
+        },
+        {
+          "description": "30E/360 with both day-of-month values capped at 30.",
+          "type": "string",
+          "const": "thirty_e360"
+        },
+        {
+          "description": "Eurobond 30E/360 with both day-of-month values capped at 30, including February month end.",
+          "type": "string",
+          "const": "thirty360_eurobond"
+        },
+        {
+          "description": "30E/360 ISDA, including February month-end treatment.",
+          "type": "string",
+          "const": "thirty_e360_isda"
+        },
+        {
+          "description": "One whole year per accrual period.",
+          "type": "string",
+          "const": "one_one"
+        },
+        {
+          "description": "Business days divided by 252.",
+          "type": "string",
+          "const": "bus252"
+        }
+      ]
+    },
+    "ConventionVerification": {
+      "description": "Verification status of a reference-data convention.",
+      "oneOf": [
+        {
+          "description": "The convention has not been independently verified for production use.",
+          "type": "string",
+          "const": "provisional"
+        },
+        {
+          "description": "The convention has been independently checked against the cited market references.",
+          "type": "string",
+          "const": "verified"
+        }
+      ]
+    },
+    "Provenance": {
+      "description": "Source and review metadata attached to every built-in reference entry.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Document, administrator, exchange, or reference-generator URL.",
+          "type": "string"
+        },
+        "verified": {
+          "description": "The date on which the entry was generated or reviewed.",
+          "$ref": "#/$defs/Date"
+        },
+        "notes": {
+          "description": "Optional scope and maintenance notes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "verified"
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "EntityCreditFact": {
+      "description": "Non-proprietary reference-entity credit facts (excluding licensed RED identifiers).",
+      "type": "object",
+      "properties": {
+        "entity": {
+          "description": "Internal or open reference-entity identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "legal_name": {
+          "description": "Full legal or descriptive entity name.",
+          "type": "string"
+        },
+        "sector": {
+          "description": "Broad industry or sovereign sector.",
+          "type": "string"
+        },
+        "legal_convention": {
+          "description": "Applicable regional ISDA legal convention.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "preferred_tier": {
+          "description": "Preferred benchmark seniority tier (e.g. `SNRFOR`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "preferred_doc_clause": {
+          "description": "Preferred documentation clause (e.g. `XR14`, `MM14`, `CR14`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "primary_currency": {
+          "description": "Primary CDS trading currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "status": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Source and review metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "entity",
+        "legal_name",
+        "sector",
+        "legal_convention",
+        "preferred_tier",
+        "preferred_doc_clause",
+        "primary_currency",
+        "provenance"
+      ]
+    },
+    "CreditIndexSeriesSpec": {
+      "description": "Public methodology metadata for an official CDS index series (such as CDX or iTraxx),\ndeliberately omitting restricted constituent rosters and weights.",
+      "type": "object",
+      "properties": {
+        "family": {
+          "description": "Index family identifier (e.g. `CDX.NA.IG`, `CDX.NA.HY`, `ITRAXX.EUROPE`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "series": {
+          "description": "Positive integer series number (e.g. `42`, `43`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "effective_date": {
+          "description": "On-the-run roll effective date (typically March 20 or September 20).",
+          "$ref": "#/$defs/Date"
+        },
+        "maturity_5y": {
+          "description": "Standard 5-year scheduled maturity date (June 20 or December 20).",
+          "$ref": "#/$defs/Date"
+        },
+        "maturity_10y": {
+          "description": "Optional standard 10-year scheduled maturity date.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roll_months": {
+          "description": "Semi-annual roll months (`[3, 9]`).",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "initial_constituents": {
+          "description": "Initial number of equally weighted constituents at series launch (e.g. `125` or `100`).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "running_coupon": {
+          "description": "Fixed running coupon as a decimal (e.g. `0.01` for 100bp, `0.05` for 500bp).",
+          "type": "number",
+          "format": "double"
+        },
+        "conventional_recovery": {
+          "description": "Conventional index recovery rate in `[0, 1)`.",
+          "type": "number",
+          "format": "double"
+        },
+        "legal_convention": {
+          "description": "Regional legal convention governing index trades.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "currency": {
+          "description": "Index currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "status": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Public index-methodology provenance.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "family",
+        "series",
+        "effective_date",
+        "maturity_5y",
+        "roll_months",
+        "initial_constituents",
+        "running_coupon",
+        "conventional_recovery",
+        "legal_convention",
+        "currency",
+        "provenance"
+      ]
+    },
+    "CreditAuctionRecord": {
+      "description": "Scheduled or completed ISDA credit-event auction calendar entry.",
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "description": "Stable event/auction identifier.",
+          "type": "string"
+        },
+        "entity": {
+          "description": "Affected reference entity.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "legal_convention": {
+          "description": "Governing regional legal convention.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "trigger": {
+          "description": "Credit-event trigger classification.",
+          "$ref": "#/$defs/AuctionEventTrigger"
+        },
+        "determination_date": {
+          "description": "DC credit-event determination date.",
+          "$ref": "#/$defs/Date"
+        },
+        "auction_date": {
+          "description": "Scheduled or completed auction date (`>= determination_date`).",
+          "$ref": "#/$defs/Date"
+        },
+        "cash_settlement_date": {
+          "description": "Cash-settlement date (`>= auction_date`).",
+          "$ref": "#/$defs/Date"
+        },
+        "final_price": {
+          "description": "Final auction recovery price in `[0, 1)` once fixed (`None` while pending).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "status": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        },
+        "provenance": {
+          "description": "Auction administrator / DC statement provenance.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "event_id",
+        "entity",
+        "legal_convention",
+        "trigger",
+        "determination_date",
+        "auction_date",
+        "cash_settlement_date",
+        "provenance"
+      ]
+    },
+    "AuctionEventTrigger": {
+      "description": "Credit-event trigger category for an ISDA Determinations Committee auction record.",
+      "oneOf": [
+        {
+          "description": "Bankruptcy credit event.",
+          "type": "string",
+          "const": "bankruptcy"
+        },
+        {
+          "description": "Failure to Pay credit event.",
+          "type": "string",
+          "const": "failure_to_pay"
+        },
+        {
+          "description": "Restructuring credit event (`Mod-R` / `Mod-Mod-R` bucketed auction).",
+          "type": "string",
+          "const": "restructuring"
+        },
+        {
+          "description": "Governmental Intervention (financials).",
+          "type": "string",
+          "const": "governmental_intervention"
+        }
+      ]
+    }
+  }
+}

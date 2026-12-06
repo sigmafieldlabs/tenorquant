@@ -1,0 +1,814 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReferenceDataDocument",
+  "description": "The JSON representation of built-in reference data.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Format version, currently 1.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "version": {
+      "description": "Reference-data release version recorded by every snapshot.",
+      "type": "string"
+    },
+    "currencies": {
+      "description": "Built-in currency entries.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CurrencyInfo"
+      }
+    },
+    "calendars": {
+      "description": "Built-in calendar entries.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CalendarEntry"
+      }
+    },
+    "money_market": {
+      "description": "Built-in money-market conventions.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MoneyMarketConvention"
+      }
+    },
+    "currency_pairs": {
+      "description": "Currency-pair conventions.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CurrencyPairConvention"
+      },
+      "default": []
+    },
+    "fx_fixings": {
+      "description": "Published FX fixing indices.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FxFixingIndex"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "schema_version",
+    "version",
+    "currencies",
+    "calendars",
+    "money_market"
+  ],
+  "$defs": {
+    "CurrencyInfo": {
+      "description": "Currency facts held outside the compact currency code type.",
+      "type": "object",
+      "properties": {
+        "currency": {
+          "description": "The currency code.",
+          "$ref": "#/$defs/Currency"
+        },
+        "minor_units": {
+          "description": "Decimal places used for conventional minor-unit rounding.",
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "provenance": {
+          "description": "Source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "currency",
+        "minor_units",
+        "provenance"
+      ]
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "Provenance": {
+      "description": "Source and review metadata attached to every built-in reference entry.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Document, administrator, exchange, or reference-generator URL.",
+          "type": "string"
+        },
+        "verified": {
+          "description": "The date on which the entry was generated or reviewed.",
+          "$ref": "#/$defs/Date"
+        },
+        "notes": {
+          "description": "Optional scope and maintenance notes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "verified"
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "CalendarEntry": {
+      "description": "A calendar and its provenance.",
+      "type": "object",
+      "properties": {
+        "calendar": {
+          "description": "The immutable calendar.",
+          "$ref": "#/$defs/Calendar"
+        },
+        "provenance": {
+          "description": "Its source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "calendar",
+        "provenance"
+      ]
+    },
+    "Calendar": {
+      "description": "An immutable calendar built from weekend rules, recurring holidays, and explicit exceptions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/StrongId"
+        },
+        "weekend": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Weekday"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HolidayRule"
+          }
+        },
+        "rules_from_year": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "additions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Date"
+          }
+        },
+        "removals": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Date"
+          }
+        },
+        "joint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JointCalendar"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CalendarCoverage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "weekend",
+        "rules",
+        "additions",
+        "removals"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "Weekday": {
+      "description": "A day of the week.",
+      "oneOf": [
+        {
+          "description": "Monday.",
+          "type": "string",
+          "const": "monday"
+        },
+        {
+          "description": "Tuesday.",
+          "type": "string",
+          "const": "tuesday"
+        },
+        {
+          "description": "Wednesday.",
+          "type": "string",
+          "const": "wednesday"
+        },
+        {
+          "description": "Thursday.",
+          "type": "string",
+          "const": "thursday"
+        },
+        {
+          "description": "Friday.",
+          "type": "string",
+          "const": "friday"
+        },
+        {
+          "description": "Saturday.",
+          "type": "string",
+          "const": "saturday"
+        },
+        {
+          "description": "Sunday.",
+          "type": "string",
+          "const": "sunday"
+        }
+      ]
+    },
+    "HolidayRule": {
+      "description": "A recurring holiday rule.",
+      "oneOf": [
+        {
+          "description": "A fixed annual date with optional weekend observance.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "fixed"
+            },
+            "month": {
+              "description": "Month from 1 to 12.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "day": {
+              "description": "Day of month.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "substitution": {
+              "description": "Weekend observance rule.",
+              "$ref": "#/$defs/WeekendSubstitution"
+            }
+          },
+          "required": [
+            "kind",
+            "month",
+            "day",
+            "substitution"
+          ]
+        },
+        {
+          "description": "Two consecutive fixed dates (such as Christmas and Boxing Day) whose weekend collisions\nroll onto the following Monday and Tuesday.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "consecutive_fixed"
+            },
+            "month": {
+              "description": "Month from 1 to 12.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "first_day": {
+              "description": "First day of month.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "second_day": {
+              "description": "Immediately following day of month (`first_day + 1`).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "month",
+            "first_day",
+            "second_day"
+          ]
+        },
+        {
+          "description": "An ordinal weekday of a month.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "nth_weekday"
+            },
+            "month": {
+              "description": "Month from 1 to 12.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "weekday": {
+              "description": "Weekday to find.",
+              "$ref": "#/$defs/Weekday"
+            },
+            "nth": {
+              "description": "Its ordinal, including last.",
+              "$ref": "#/$defs/NthWeekday"
+            }
+          },
+          "required": [
+            "kind",
+            "month",
+            "weekday",
+            "nth"
+          ]
+        },
+        {
+          "description": "The final weekday of a month.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "last_weekday"
+            },
+            "month": {
+              "description": "Month from 1 to 12.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "weekday": {
+              "description": "Weekday to find.",
+              "$ref": "#/$defs/Weekday"
+            }
+          },
+          "required": [
+            "kind",
+            "month",
+            "weekday"
+          ]
+        },
+        {
+          "description": "The unique occurrence of `weekday` within an inclusive seven-day window `[start_day, end_day]`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "weekday_in_range"
+            },
+            "month": {
+              "description": "Month from 1 to 12.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "start_day": {
+              "description": "First candidate day of month.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "end_day": {
+              "description": "Last candidate day of month (`start_day <= end_day` and `end_day - start_day < 7`).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "weekday": {
+              "description": "Weekday to find.",
+              "$ref": "#/$defs/Weekday"
+            }
+          },
+          "required": [
+            "kind",
+            "month",
+            "start_day",
+            "end_day",
+            "weekday"
+          ]
+        },
+        {
+          "description": "A date relative to Easter Sunday.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "easter_relative"
+            },
+            "offset_days": {
+              "description": "Days before or after Easter Sunday.",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "required": [
+            "kind",
+            "offset_days"
+          ]
+        }
+      ]
+    },
+    "WeekendSubstitution": {
+      "description": "How a fixed-date holiday is observed at a weekend.",
+      "oneOf": [
+        {
+          "description": "The holiday remains on its calendar date.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Saturday and Sunday are observed on the following Monday.",
+          "type": "string",
+          "const": "following_monday"
+        },
+        {
+          "description": "Saturday is observed on Friday and Sunday on Monday.",
+          "type": "string",
+          "const": "friday_monday"
+        },
+        {
+          "description": "Saturday remains unadjusted and Sunday is observed on the following Monday.",
+          "type": "string",
+          "const": "sunday_to_monday"
+        }
+      ]
+    },
+    "NthWeekday": {
+      "description": "The ordinal of a weekday within a month.",
+      "oneOf": [
+        {
+          "description": "First occurrence.",
+          "type": "string",
+          "const": "first"
+        },
+        {
+          "description": "Second occurrence.",
+          "type": "string",
+          "const": "second"
+        },
+        {
+          "description": "Third occurrence.",
+          "type": "string",
+          "const": "third"
+        },
+        {
+          "description": "Fourth occurrence.",
+          "type": "string",
+          "const": "fourth"
+        },
+        {
+          "description": "Last occurrence.",
+          "type": "string",
+          "const": "last"
+        }
+      ]
+    },
+    "JointCalendar": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/JoinKind"
+        },
+        "calendars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Calendar"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "calendars"
+      ]
+    },
+    "JoinKind": {
+      "type": "string",
+      "enum": [
+        "union_holidays",
+        "intersection_holidays"
+      ]
+    },
+    "CalendarCoverage": {
+      "description": "Inclusive dates for which a generated calendar's holiday data is authoritative.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "First covered date.",
+          "$ref": "#/$defs/Date"
+        },
+        "end": {
+          "description": "Last covered date.",
+          "$ref": "#/$defs/Date"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "MoneyMarketConvention": {
+      "description": "Money-market conventions for a plain deposit in one currency.",
+      "type": "object",
+      "properties": {
+        "currency": {
+          "description": "The currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "day_count": {
+          "description": "Accrual day-count convention.",
+          "$ref": "#/$defs/DayCount"
+        },
+        "spot_lag": {
+          "description": "Business-day spot lag.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "calendar": {
+          "description": "Settlement calendar identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "provenance": {
+          "description": "Source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "currency",
+        "day_count",
+        "spot_lag",
+        "calendar",
+        "provenance"
+      ]
+    },
+    "DayCount": {
+      "description": "A supported accrual day-count convention.",
+      "oneOf": [
+        {
+          "description": "Actual days divided by 360.",
+          "type": "string",
+          "const": "act_360"
+        },
+        {
+          "description": "Actual days divided by 365, fixed.",
+          "type": "string",
+          "const": "act_365_f"
+        },
+        {
+          "description": "Actual days divided by 366 when the period contains 29 February, otherwise 365.",
+          "type": "string",
+          "const": "act_365_l"
+        },
+        {
+          "description": "Actual/actual, split at calendar-year boundaries.",
+          "type": "string",
+          "const": "act_act_isda"
+        },
+        {
+          "description": "Actual/actual using the notional regular ICMA reference periods.",
+          "type": "string",
+          "const": "act_act_icma"
+        },
+        {
+          "description": "US 30/360 bond basis.",
+          "type": "string",
+          "const": "thirty360_bond_basis"
+        },
+        {
+          "description": "30E/360 with both day-of-month values capped at 30.",
+          "type": "string",
+          "const": "thirty_e360"
+        },
+        {
+          "description": "Eurobond 30E/360 with both day-of-month values capped at 30, including February month end.",
+          "type": "string",
+          "const": "thirty360_eurobond"
+        },
+        {
+          "description": "30E/360 ISDA, including February month-end treatment.",
+          "type": "string",
+          "const": "thirty_e360_isda"
+        },
+        {
+          "description": "One whole year per accrual period.",
+          "type": "string",
+          "const": "one_one"
+        },
+        {
+          "description": "Business days divided by 252.",
+          "type": "string",
+          "const": "bus252"
+        }
+      ]
+    },
+    "CurrencyPairConvention": {
+      "description": "Settlement and quotation conventions for a currency pair.",
+      "type": "object",
+      "properties": {
+        "base": {
+          "description": "Base currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "quote": {
+          "description": "Quote currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "spot_lag": {
+          "description": "Business-day spot lag.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "settlement_calendars": {
+          "description": "Settlement calendars used by the pair.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StrongId"
+          }
+        },
+        "usd_holiday_rule": {
+          "description": "Whether USD holidays affect settlement.",
+          "$ref": "#/$defs/UsdHolidayRule"
+        },
+        "pip_size": {
+          "description": "Pip size in quote-currency units.",
+          "type": "number",
+          "format": "double"
+        },
+        "forward_point_scale": {
+          "description": "Scaling applied to forward points in quote-currency units.",
+          "type": "number",
+          "format": "double"
+        },
+        "provenance": {
+          "description": "Source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        },
+        "status": {
+          "description": "Whether the convention has been independently verified.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        }
+      },
+      "required": [
+        "base",
+        "quote",
+        "spot_lag",
+        "settlement_calendars",
+        "usd_holiday_rule",
+        "pip_size",
+        "forward_point_scale",
+        "provenance"
+      ]
+    },
+    "UsdHolidayRule": {
+      "description": "Whether USD holidays affect a pair's settlement calendar.",
+      "oneOf": [
+        {
+          "description": "Ignore USD holidays when adjusting FX settlement.",
+          "type": "string",
+          "const": "ignore"
+        },
+        {
+          "description": "Include USD holidays when adjusting FX settlement.",
+          "type": "string",
+          "const": "include"
+        }
+      ]
+    },
+    "ConventionVerification": {
+      "description": "Verification status of a reference-data convention.",
+      "oneOf": [
+        {
+          "description": "The convention has not been independently verified for production use.",
+          "type": "string",
+          "const": "provisional"
+        },
+        {
+          "description": "The convention has been independently checked against the cited market references.",
+          "type": "string",
+          "const": "verified"
+        }
+      ]
+    },
+    "FxFixingIndex": {
+      "description": "A published FX fixing index and its fixing calendar/time.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Fixing index identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "pair": {
+          "description": "Currency pair fixed by the index.",
+          "$ref": "#/$defs/CurrencyPair"
+        },
+        "fixing_time": {
+          "description": "Fixing time in the administrator's named local time zone.",
+          "type": "string"
+        },
+        "calendar": {
+          "description": "Fixing calendar.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "adjustment": {
+          "description": "Administrator-specific adjustment of the requested fixing date.",
+          "$ref": "#/$defs/BusinessDayConvention",
+          "default": "unadjusted"
+        },
+        "provenance": {
+          "description": "Source and verification metadata.",
+          "$ref": "#/$defs/Provenance"
+        },
+        "status": {
+          "description": "Whether the fixing convention has been independently verified.",
+          "$ref": "#/$defs/ConventionVerification",
+          "default": "provisional"
+        }
+      },
+      "required": [
+        "id",
+        "pair",
+        "fixing_time",
+        "calendar",
+        "provenance"
+      ]
+    },
+    "CurrencyPair": {
+      "description": "A currency pair with an unambiguous base and quote currency.",
+      "type": "object",
+      "properties": {
+        "base": {
+          "description": "Base currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "quote": {
+          "description": "Quote currency.",
+          "$ref": "#/$defs/Currency"
+        }
+      },
+      "required": [
+        "base",
+        "quote"
+      ]
+    },
+    "BusinessDayConvention": {
+      "description": "How a date is moved when it is not a business day.",
+      "oneOf": [
+        {
+          "description": "Leave the date unchanged.",
+          "type": "string",
+          "const": "unadjusted"
+        },
+        {
+          "description": "Move to the next business day.",
+          "type": "string",
+          "const": "following"
+        },
+        {
+          "description": "Move forward unless that crosses a month boundary; otherwise move backward.",
+          "type": "string",
+          "const": "modified_following"
+        },
+        {
+          "description": "Move to the previous business day.",
+          "type": "string",
+          "const": "preceding"
+        },
+        {
+          "description": "Move backward unless that crosses a month boundary; otherwise move forward.",
+          "type": "string",
+          "const": "modified_preceding"
+        }
+      ]
+    }
+  }
+}

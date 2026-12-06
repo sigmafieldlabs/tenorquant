@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "indices": [
+    {
+      "id": "SPX",
+      "currency": "USD",
+      "calendar": "US.NYSE",
+      "publisher": "S&P Dow Jones Indices",
+      "total_return": false,
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.spglobal.com/spdji/en/indices/equity/sp-500/",
+        "verified": "2026-11-28",
+        "notes": "S&P 500 Price Return Index on NYSE trading calendar."
+      }
+    },
+    {
+      "id": "HSI",
+      "currency": "HKD",
+      "calendar": "HK.HKEX",
+      "publisher": "Hang Seng Indexes Company Limited",
+      "total_return": false,
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.hsi.com.hk/eng/indexes/all-indexes/hsi",
+        "verified": "2026-11-28",
+        "notes": "Hang Seng Index Price Return on HKEX trading calendar."
+      }
+    },
+    {
+      "id": "SX5E",
+      "currency": "EUR",
+      "calendar": "EUR.TARGET",
+      "publisher": "STOXX Ltd.",
+      "total_return": false,
+      "status": "provisional",
+      "provenance": {
+        "source": "https://stoxx.com/index/sx5e/",
+        "verified": "2026-11-28",
+        "notes": "Provisional EURO STOXX 50 entry; Eurex exchange-holiday overlay pending review."
+      }
+    }
+  ],
+  "stocks": [
+    {
+      "id": "AAPL",
+      "ticker": "AAPL",
+      "exchange_mic": "XNAS",
+      "currency": "USD",
+      "calendar": "US.NYSE",
+      "settlement_lag_days": 1,
+      "lot_size": 100,
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.theocc.com/Market-Data/Market-Data-Reports/Series-and-Trading-Data/Directory-of-Listed-Products",
+        "verified": "2026-12-06",
+        "notes": "US T+1 SEC Rule 15c6-1 single-stock convention on US.NYSE trading calendar."
+      }
+    },
+    {
+      "id": "MSFT",
+      "ticker": "MSFT",
+      "exchange_mic": "XNAS",
+      "currency": "USD",
+      "calendar": "US.NYSE",
+      "settlement_lag_days": 1,
+      "lot_size": 100,
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.theocc.com/Market-Data/Market-Data-Reports/Series-and-Trading-Data/Directory-of-Listed-Products",
+        "verified": "2026-12-06",
+        "notes": "US T+1 single-stock convention on US.NYSE trading calendar."
+      }
+    },
+    {
+      "id": "NVDA",
+      "ticker": "NVDA",
+      "exchange_mic": "XNAS",
+      "currency": "USD",
+      "calendar": "US.NYSE",
+      "settlement_lag_days": 1,
+      "lot_size": 100,
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.theocc.com/Market-Data/Market-Data-Reports/Series-and-Trading-Data/Directory-of-Listed-Products",
+        "verified": "2026-12-06",
+        "notes": "US T+1 single-stock convention on US.NYSE trading calendar."
+      }
+    },
+    {
+      "id": "0700.HK",
+      "ticker": "0700",
+      "exchange_mic": "XHKG",
+      "currency": "HKD",
+      "calendar": "HK.HKEX",
+      "settlement_lag_days": 2,
+      "lot_size": 100,
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=700&sc_lang=en",
+        "verified": "2026-12-06",
+        "notes": "HKEX T+2 CCASS settlement single-stock convention (100-share board lot)."
+      }
+    }
+  ],
+  "constituent_baskets": [
+    {
+      "index_id": "SPX",
+      "divisor": 1.0,
+      "constituents": [
+        { "stock_id": "AAPL", "weight": 0.40 },
+        { "stock_id": "MSFT", "weight": 0.35 },
+        { "stock_id": "NVDA", "weight": 0.25 }
+      ]
+    }
+  ],
+  "option_contracts": [
+    {
+      "id": "OCC.AAPL.OPT",
+      "underlying": "AAPL",
+      "currency": "USD",
+      "calendar": "US.NYSE",
+      "multiplier": 100.0,
+      "exercise_style": "american",
+      "settlement": "physical",
+      "expiry_rule": "third_friday",
+      "session": "pm_close",
+      "settlement_price_rule": {
+        "kind": "single_print_close"
+      },
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.theocc.com/Clearance-and-Settlement/Clearing/Equity-Options-Product-Specifications",
+        "verified": "2026-12-06",
+        "notes": "OCC standard US single-stock American physical option (100 shares, 3rd Friday)."
+      }
+    },
+    {
+      "id": "CBOE.SPX.OPT",
+      "underlying": "SPX",
+      "currency": "USD",
+      "calendar": "US.NYSE",
+      "multiplier": 100.0,
+      "exercise_style": "european",
+      "settlement": "cash",
+      "expiry_rule": "third_friday",
+      "session": "am_open",
+      "settlement_price_rule": {
+        "kind": "special_opening_quotation"
+      },
+      "status": "verified",
+      "provenance": {
+        "source": "https://cdn.cboe.com/resources/spx/spx-fact-sheet.pdf",
+        "verified": "2026-11-28",
+        "notes": "Standard AM-settled monthly Cboe SPX option settled to Friday morning SOQ."
+      }
+    },
+    {
+      "id": "CBOE.SPXW.PM.OPT",
+      "underlying": "SPX",
+      "currency": "USD",
+      "calendar": "US.NYSE",
+      "multiplier": 100.0,
+      "exercise_style": "european",
+      "settlement": "cash",
+      "expiry_rule": "third_friday",
+      "session": "pm_close",
+      "settlement_price_rule": {
+        "kind": "single_print_close"
+      },
+      "status": "verified",
+      "provenance": {
+        "source": "https://cdn.cboe.com/resources/spx/spx-fact-sheet.pdf",
+        "verified": "2026-11-28",
+        "notes": "PM-settled Cboe SPXW option settled to 16:00 ET official S&P 500 closing value."
+      }
+    },
+    {
+      "id": "HKEX.HSI.OPT",
+      "underlying": "HSI",
+      "currency": "HKD",
+      "calendar": "HK.HKEX",
+      "multiplier": 50.0,
+      "exercise_style": "european",
+      "settlement": "cash",
+      "expiry_rule": "business_day_before_last_business_day",
+      "session": "pm_close",
+      "settlement_price_rule": {
+        "kind": "arithmetic_interval_average",
+        "observation_seconds": 300,
+        "rounding_increment": 1.0
+      },
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.hkex.com.hk/Products/Listed-Derivatives/Equity-Index/Hang-Seng-Index-(HSI)/Hang-Seng-Index-Options?sc_lang=en",
+        "verified": "2026-11-28",
+        "notes": "HKEX HSI option settled to 5-minute full-day arithmetic EAS rounded to nearest whole index point."
+      }
+    },
+    {
+      "id": "EUREX.OESX.OPT",
+      "underlying": "SX5E",
+      "currency": "EUR",
+      "calendar": "EUR.TARGET",
+      "multiplier": 10.0,
+      "exercise_style": "european",
+      "settlement": "cash",
+      "expiry_rule": "third_friday",
+      "session": "pm_close",
+      "settlement_price_rule": {
+        "kind": "arithmetic_interval_average",
+        "observation_seconds": 15
+      },
+      "status": "provisional",
+      "provenance": {
+        "source": "https://www.eurex.com/ex-en/markets/idx/stx/blc/EURO-STOXX-50-Index-Options-46548",
+        "verified": "2026-11-28",
+        "notes": "Provisional Eurex EURO STOXX 50 option entry."
+      }
+    }
+  ],
+  "future_contracts": [
+    {
+      "id": "CME.ES.FUT",
+      "underlying": "SPX",
+      "currency": "USD",
+      "calendar": "US.NYSE",
+      "multiplier": 50.0,
+      "tick_size": 0.25,
+      "expiry_rule": "third_friday",
+      "session": "am_open",
+      "settlement_price_rule": {
+        "kind": "special_opening_quotation"
+      },
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.cmegroup.com/markets/equities/sp/e-mini-sandp500.contractSpecs.html",
+        "verified": "2026-11-28",
+        "notes": "CME E-mini S&P 500 futures contract ($50 multiplier, 0.25 index-point tick, Friday AM SOQ)."
+      }
+    },
+    {
+      "id": "HKEX.HSI.FUT",
+      "underlying": "HSI",
+      "currency": "HKD",
+      "calendar": "HK.HKEX",
+      "multiplier": 50.0,
+      "tick_size": 1.0,
+      "expiry_rule": "business_day_before_last_business_day",
+      "session": "pm_close",
+      "settlement_price_rule": {
+        "kind": "arithmetic_interval_average",
+        "observation_seconds": 300,
+        "rounding_increment": 1.0
+      },
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.hkex.com.hk/Products/Listed-Derivatives/Equity-Index/Hang-Seng-Index-(HSI)/Hang-Seng-Index-Futures?sc_lang=en",
+        "verified": "2026-11-28",
+        "notes": "HKEX Hang Seng Index futures contract (HKD 50 multiplier, 1-point tick, 5-minute EAS)."
+      }
+    }
+  ]
+}

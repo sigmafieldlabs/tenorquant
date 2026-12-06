@@ -1,0 +1,32 @@
+[package]
+name = "tenorquant-data"
+description = "Reference-data catalogues, content-hashed market snapshots, fixing history, and versioned data schemas for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/LICENSE-*"]
+
+[features]
+schema = ["dep:schemars", "tenorquant-core/schema"]
+
+[dependencies]
+tenorquant-core.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars = { workspace = true, optional = true }
+sha2.workspace = true
+csv.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

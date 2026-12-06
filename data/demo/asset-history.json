@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "dataset_id": "DEMO.P6.ASSET_HISTORY",
+  "provenance": {
+    "source": "Synthetic P6 demonstration dataset",
+    "verified": "2026-11-20"
+  },
+  "dividends": [
+    {
+      "underlying": "AAPL",
+      "ex_date": "2026-11-06",
+      "payment_date": "2026-11-12",
+      "cash_amount": 0.25,
+      "proportional_yield": 0.0,
+      "currency": "USD",
+      "is_special": false
+    }
+  ],
+  "borrow_rates": [
+    {
+      "underlying": "AAPL",
+      "date": "2026-11-20",
+      "borrow_rate": 0.004
+    }
+  ],
+  "commodity_prices": [
+    {
+      "commodity_id": "NYMEX.CL.FUT",
+      "observation_date": "2026-11-20",
+      "contract_month": {
+        "year": 2027,
+        "month": 4
+      },
+      "prompt_date": "2027-03-22",
+      "settlement_price": 73.2,
+      "unit": "barrel",
+      "currency": "USD",
+      "volume": 185000.0,
+      "open_interest": 320000.0
+    }
+  ],
+  "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+}

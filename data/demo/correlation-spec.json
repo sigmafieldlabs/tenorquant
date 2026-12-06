@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "USD.RATES.FX.CORR",
+  "factors": [
+    "USD.SOFR.2Y",
+    "USD.SOFR.10Y",
+    "FX.EURUSD"
+  ],
+  "upper_triangle": [
+    0.78,
+    -0.22,
+    -0.14
+  ],
+  "route_pairs": true
+}

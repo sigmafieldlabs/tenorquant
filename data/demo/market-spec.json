@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "allow_provisional": false,
+  "stages": [
+    {
+      "type": "rate_curve",
+      "convention": "USD.SOFR.OIS",
+      "tenors": ["1Y", "2Y", "5Y"]
+    },
+    {
+      "type": "rate_curve",
+      "convention": "EUR.ESTR.OIS",
+      "tenors": ["1Y", "2Y", "5Y"]
+    },
+    {
+      "type": "fx_spot",
+      "pair": "EURUSD"
+    }
+  ]
+}

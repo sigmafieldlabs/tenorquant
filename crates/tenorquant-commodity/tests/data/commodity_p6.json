@@ -1,0 +1,103 @@
+{
+  "wti_cma_swap": {
+    "j27_expiry": "2027-03-22",
+    "march_2027_bday_count": 22,
+    "j27_days": 16,
+    "k27_days": 6,
+    "f_j27": 73.2,
+    "f_k27": 72.4,
+    "r_usd": 0.045,
+    "payment_date": "2027-04-05",
+    "quantity_bbl": 10000.0,
+    "fixed_strike": 72.8,
+    "unseasoned_fair_price": 72.98181818181818,
+    "unseasoned_payer_pv": 1787.9502955722564,
+    "seasoned_val_date": "2027-03-08",
+    "realised_first_5": [
+      74.1,
+      73.85,
+      74.5,
+      73.9,
+      73.65
+    ],
+    "seasoned_fair_price": 73.16363636363637,
+    "seasoned_payer_pv": 3623.832351623271
+  },
+  "commodity_options": {
+    "f0": 72.5,
+    "r_usd": 0.045,
+    "vol": 0.3,
+    "strike": 73.0,
+    "apo_dates": [
+      "2026-12-20",
+      "2026-12-27",
+      "2027-01-03",
+      "2027-01-10",
+      "2027-01-17",
+      "2027-01-24",
+      "2027-01-31",
+      "2027-02-07",
+      "2027-02-14",
+      "2027-02-21",
+      "2027-02-28",
+      "2027-03-07"
+    ],
+    "ql_apo_unseasoned_call": 3.0820281341264035,
+    "ql_apo_unseasoned_put": 3.575475558808823,
+    "apo_future_8_dates": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-18",
+      "2026-12-25",
+      "2027-01-01",
+      "2027-01-08",
+      "2027-01-15",
+      "2027-01-22"
+    ],
+    "past_count": 4,
+    "past_running_sum": 298.0,
+    "ql_apo_seasoned_call": 1.707938859853445,
+    "ql_american_futures_put_180d_k75": 7.386556681560396,
+    "kirk_brent_wti_spread_call": 3.6638903333666986
+  },
+  "schwartz_smith": {
+    "params": {
+      "chi0": 0.08,
+      "xi0": 4.22,
+      "kappa": 1.6,
+      "sigma_chi": 0.32,
+      "sigma_xi": 0.16,
+      "rho": 0.25,
+      "lambda_chi": 0.04,
+      "mu_xi_rn": -0.01
+    },
+    "tenors": [
+      {
+        "maturity": 0.25,
+        "futures_price": 72.06235465082658,
+        "log_variance": 0.02929635241167868,
+        "implied_vol": 0.34232354527072006
+      },
+      {
+        "maturity": 0.5,
+        "futures_price": 70.86343436939609,
+        "log_variance": 0.04715004799829548,
+        "implied_vol": 0.30708320695959745
+      },
+      {
+        "maturity": 1.0,
+        "futures_price": 69.45866080090353,
+        "log_variance": 0.06906526518477779,
+        "implied_vol": 0.262802711524782
+      },
+      {
+        "maturity": 2.0,
+        "futures_price": 68.61611014121603,
+        "log_variance": 0.09849463490360458,
+        "implied_vol": 0.22191736626907388
+      }
+    ],
+    "opt_6m_on_1y_k75_vol": 0.20935719326778487,
+    "opt_6m_on_1y_k75_call": 2.0045893176633305
+  }
+}

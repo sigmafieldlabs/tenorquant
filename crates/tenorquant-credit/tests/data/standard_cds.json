@@ -1,0 +1,51 @@
+{
+  "source": "QuantLib-Python 1.44 IsdaCdsEngine",
+  "trade_date": "2026-02-10",
+  "maturity": "2029-06-20",
+  "notional": 1000000.0,
+  "coupon": 0.01,
+  "recovery_rate": 0.4,
+  "hazard_rate": 0.02,
+  "discount_continuous_rate": 0.03,
+  "discount_day_count": "Act/365F",
+  "premium_day_count": "Act/360",
+  "payment_convention": "Following",
+  "protection_start": "2025-12-22",
+  "cash_settlement_days": 3,
+  "schedule": [
+    "2025-12-22",
+    "2026-03-20",
+    "2026-06-22",
+    "2026-09-21",
+    "2026-12-21",
+    "2027-03-22",
+    "2027-06-21",
+    "2027-09-20",
+    "2027-12-20",
+    "2028-03-20",
+    "2028-06-20",
+    "2028-09-20",
+    "2028-12-20",
+    "2029-03-20",
+    "2029-06-20"
+  ],
+  "npv": 5898.941421164335,
+  "cs01": 184.5483077983572,
+  "recovery_risk": -61839.93731527626,
+  "jump_to_default_pnl": 594101.0585788357,
+  "coupon_leg_npv": -32621.338362662424,
+  "default_leg_npv": 37103.96238916593,
+  "coupon_leg_bps": -326.21338362662425,
+  "accrual_rebate_npv": 1416.3173946608306,
+  "accrual_rebate": {
+    "date": "2026-02-13",
+    "amount": 1416.6666666666217
+  },
+  "upfront_npv": -0.0,
+  "upfront_payment": {
+    "date": "2026-02-13",
+    "amount": 0.0
+  },
+  "fair_upfront": 0.005900396134006232,
+  "fair_spread": 0.01189038213664822
+}

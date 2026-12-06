@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MarketSpec",
+  "description": "Versioned `\"type\"`-tagged market calibration recipe (`schema/market-spec.schema.json`, `ADR-0021`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "allow_provisional": {
+      "description": "Whether `Provisional` conventions are explicitly admitted (`default = false`).",
+      "type": "boolean",
+      "default": false
+    },
+    "stages": {
+      "description": "Ordered or unordered calibration stage requests (topologically staged by [`MarketCalibrator`]).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MarketStageSpec"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "stages"
+  ],
+  "$defs": {
+    "MarketStageSpec": {
+      "description": "One `\"type\"`-tagged calibration stage entry inside [`MarketSpec`] (`ADR-0021`).",
+      "oneOf": [
+        {
+          "description": "Single-currency OIS discount/forecast curve (`\"USD.SOFR.OIS\"`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "rate_curve"
+            },
+            "convention": {
+              "description": "OIS convention ID.",
+              "type": "string"
+            },
+            "tenors": {
+              "description": "Pillar tenors (`[\"1Y\", \"2Y\", \"5Y\"]`).",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "tenors"
+          ]
+        },
+        {
+          "description": "FX spot rate (`\"EURUSD\"`, `\"USDJPY\"`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_spot"
+            },
+            "pair": {
+              "description": "Currency pair code.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "pair"
+          ]
+        },
+        {
+          "description": "Cross-currency basis discount curve (`\"GBP.SONIA.OIS\"`, `\"USD.SOFR.OIS\"`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "xcs_curve"
+            },
+            "base_ois_convention": {
+              "description": "Base OIS convention.",
+              "type": "string"
+            },
+            "quote_ois_convention": {
+              "description": "Quote OIS convention.",
+              "type": "string"
+            },
+            "tenors": {
+              "description": "Pillar tenors.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "base_ois_convention",
+            "quote_ois_convention",
+            "tenors"
+          ]
+        },
+        {
+          "description": "ISDA standard-CDS survival curve (`\"ACME.SNRFOR.USD.XR14\"`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cds_curve"
+            },
+            "credit_id": {
+              "description": "Canonical credit curve ID.",
+              "type": "string"
+            },
+            "terms": {
+              "description": "Pillar terms (`[\"1Y\", \"3Y\", \"5Y\"]`).",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "running_coupon": {
+              "description": "Standard running coupon (`0.01` = 100bp).",
+              "type": "number",
+              "format": "double"
+            },
+            "recovery_rate": {
+              "description": "Recovery rate in `[0, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "use_upfront": {
+              "description": "Whether quotes are upfront fractions (`true`) or par spreads (`false`).",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "required": [
+            "type",
+            "credit_id",
+            "terms",
+            "running_coupon",
+            "recovery_rate"
+          ]
+        },
+        {
+          "description": "ATM swaption volatility cube.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "swaption_atm_cube"
+            },
+            "convention": {
+              "description": "Underlying OIS convention.",
+              "type": "string"
+            },
+            "expiries": {
+              "description": "Option expiries (`[\"1Y\", \"2Y\"]`).",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "swap_tenors": {
+              "description": "Underlying swap tenors (`[\"2Y\", \"5Y\"]`).",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "model": {
+              "description": "Quotation model (`lognormal`, `normal`, `shifted_lognormal`).",
+              "$ref": "#/$defs/VolatilityModel"
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "expiries",
+            "swap_tenors",
+            "model"
+          ]
+        },
+        {
+          "description": "Stripped caplet volatility curve.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "caplet_surface"
+            },
+            "convention": {
+              "description": "Underlying rate convention.",
+              "type": "string"
+            },
+            "tenors": {
+              "description": "Term cap tenors.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strike": {
+              "description": "Cap strike.",
+              "type": "number",
+              "format": "double"
+            },
+            "model": {
+              "description": "Quotation model.",
+              "$ref": "#/$defs/VolatilityModel"
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "tenors",
+            "strike",
+            "model"
+          ]
+        },
+        {
+          "description": "3-pillar SABR FX volatility smile surface (`ATM`, `25RR`, `25BF`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_vol_surface"
+            },
+            "pair": {
+              "description": "Currency pair code.",
+              "type": "string"
+            },
+            "expiries": {
+              "description": "Expiry tenors (`[\"3M\", \"6M\", \"1Y\"]`).",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "expiries"
+          ]
+        },
+        {
+          "description": "Equity index or single-stock spot (`\"SPX\"`, `\"AAPL\"`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "equity_spot"
+            },
+            "index": {
+              "description": "Underlying identifier.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "index"
+          ]
+        },
+        {
+          "description": "Continuous dividend-discount curve from forward quotes (`\"EQ.FWD:<INDEX>:<TENOR>\"`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "equity_dividend_curve"
+            },
+            "index": {
+              "description": "Underlying identifier.",
+              "type": "string"
+            },
+            "tenors": {
+              "description": "Pillar tenors.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "index",
+            "tenors"
+          ]
+        },
+        {
+          "description": "Listed equity option SSVI surface (`\"CBOE.SPX.OPT\"`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "equity_ssvi_surface"
+            },
+            "contract_id": {
+              "description": "Listed option contract ID.",
+              "type": "string"
+            },
+            "expiries": {
+              "description": "Option expiries.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strikes": {
+              "description": "Ascending positive strikes (`>= 3`).",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "contract_id",
+            "expiries",
+            "strikes"
+          ]
+        }
+      ]
+    },
+    "VolatilityModel": {
+      "description": "Volatility quotation convention used by forward option models, surfaces, and cubes.",
+      "oneOf": [
+        {
+          "description": "Normal (Bachelier) annualised rate volatility, supporting signed forwards and strikes.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "normal"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Standard lognormal Black-76 annualised volatility (`F > 0, K > 0`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "black76"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Displaced lognormal Black-76 annualised volatility (`F + shift > 0, K + shift > 0`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "shifted_black76"
+            },
+            "shift": {
+              "description": "Non-negative rate/price displacement added to both forward and strike.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "shift"
+          ]
+        }
+      ]
+    }
+  }
+}

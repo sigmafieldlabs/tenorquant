@@ -1,0 +1,284 @@
+/// <reference lib="esnext.disposable" />
+
+import type {
+  BookEnvelope,
+  CrifDocument,
+  HullWhiteWwrSpec,
+  MarketSpec,
+  MarketStageSpec,
+  ModelTemplate,
+  Payoff,
+  StructuredTemplate,
+  TradeEnvelope,
+} from './types.js';
+import type { InitInput, InitOutput, SyncInitInput } from './tenorquant.js';
+
+export type { InitInput, InitOutput, SyncInitInput };
+
+export interface OutcomeDisplay {
+  readonly reportText: string;
+  readonly reportHtml: string;
+  toString(): string;
+  show(element?: unknown): boolean | string;
+}
+
+export interface TradeValuationOutcome extends OutcomeDisplay {
+  readonly tradeId: string;
+  readonly pv: number;
+  readonly currency: string;
+  readonly parRateOrSpread: number | null;
+}
+
+export interface RiskOutcome extends OutcomeDisplay {
+  readonly tradeId?: string;
+  readonly pv: number;
+  readonly currency: string;
+  readonly quoteKeys: string[];
+  readonly delta: Float64Array;
+  readonly gamma?: Float64Array;
+  readonly totalCs01?: number;
+  readonly totalJumpToDefault?: number;
+}
+
+export interface BookPositionPv {
+  readonly tradeId: string;
+  readonly nativePv: number;
+  readonly pv: number;
+}
+
+export interface BookValuationOutcome extends OutcomeDisplay {
+  readonly totalPv: number;
+  readonly currency: string;
+  readonly positions: BookPositionPv[];
+}
+
+export interface ExplainOutcome extends OutcomeDisplay {
+  readonly totalPnl: number;
+  readonly carry: number;
+  readonly unexplained: number;
+}
+
+export interface VarOutcome {
+  readonly confidence: number;
+  readonly var: number;
+  readonly expectedShortfall: number;
+}
+
+export interface CommonTradeOptions {
+  quantity?: number;
+  conversionPair?: string;
+  desk?: string;
+  strategy?: string;
+  counterparty?: string;
+  csa?: string;
+  tradeDate?: string;
+}
+
+export declare class Report {
+  private constructor();
+  readonly title: string;
+  readonly subtitle: string;
+  toText(): string;
+  toString(): string;
+  toHtml(): string;
+  show(element?: unknown): boolean | string;
+  free(): void;
+  [Symbol.dispose](): void;
+}
+
+export declare class Quotes {
+  private constructor();
+  static fromPairs(asOf: string, pairs: Record<string, number> | Array<[string, number]> | string): Quotes;
+  static fromPairsJson(asOf: string, pairsJson: string): Quotes;
+  static fromCsv(asOf: string, csvText: string): Quotes;
+  static fromSnapshotJson(snapshotJson: string): Quotes;
+  toSnapshotJson(): string;
+  asOfDate(): string;
+  hash(): string;
+  len(): number;
+  isEmpty(): boolean;
+  free(): void;
+  [Symbol.dispose](): void;
+}
+
+export declare class Market {
+  private constructor();
+  static calibrate(
+    quotes: Quotes,
+    specOrStages:
+      | string
+      | MarketStageSpec[]
+      | { stages: MarketStageSpec[]; allowProvisional?: boolean; allow_provisional?: boolean; schema_version?: number }
+      | MarketSpec,
+  ): Market;
+  asOfDate(): string;
+  discountFactor(currency: string, date: string): number;
+  discountFactorsBatch(currency: string, datesCsv: string): Float64Array;
+  zeroRate(currency: string, date: string): number;
+  report(): Report;
+  free(): void;
+  [Symbol.dispose](): void;
+}
+
+export declare class Trade {
+  private constructor();
+  static fromJson(trade: string | TradeEnvelope | Record<string, unknown>): Trade;
+  static structured(
+    template: string | StructuredTemplate | Record<string, unknown>,
+    models?: string | Array<ModelTemplate | Record<string, unknown>>,
+  ): Trade;
+  static ois(
+    tradeId: string,
+    convention: string,
+    tenor: string,
+    options: CommonTradeOptions & {
+      notional: number;
+      fixedRate?: number;
+      payFixed?: boolean;
+      clearingProfile?: string;
+    },
+  ): Trade;
+  static fxForward(
+    tradeId: string,
+    pair: string,
+    settlementOrTenor: string,
+    options: CommonTradeOptions & { baseNotional: number; fixedForward?: number },
+  ): Trade;
+  static rfrXcs(
+    tradeId: string,
+    baseOisConvention: string,
+    quoteOisConvention: string,
+    tenor: string,
+    options: CommonTradeOptions & {
+      baseNotional: number;
+      baseSpread?: number;
+      initialFxRate?: number;
+      payBase?: boolean;
+      clearingProfile?: string;
+    },
+  ): Trade;
+  static cds(
+    tradeId: string,
+    creditId: string,
+    maturityOrTenor: string,
+    options: CommonTradeOptions & {
+      notional: number;
+      coupon?: number;
+      recoveryRate?: number;
+      protectionBuyer?: boolean;
+    },
+  ): Trade;
+  static swaption(
+    tradeId: string,
+    convention: string,
+    expiryTenor: string,
+    swapTenor: string,
+    options: CommonTradeOptions & {
+      notional: number;
+      strike?: number;
+      payer?: boolean;
+      long?: boolean;
+      settlement?: 'physical' | 'collateralized_cash_price' | 'par_yield_curve';
+    },
+  ): Trade;
+  static fxOption(
+    tradeId: string,
+    pair: string,
+    expiryOrTenor: string,
+    options: CommonTradeOptions & {
+      strike: number;
+      baseNotional: number;
+      call?: boolean;
+      settlementCurrency?: string;
+      volatility?: number;
+    },
+  ): Trade;
+  toJson(): string;
+  id(): string;
+  valuation(market: Market): TradeValuationOutcome;
+  risk(market: Market, optionsOrGamma?: boolean | { gamma?: boolean }): RiskOutcome;
+  free(): void;
+  [Symbol.dispose](): void;
+}
+
+export declare class Book {
+  private constructor();
+  static fromTrades(trades: Iterable<Trade>): Book;
+  static fromJson(book: string | BookEnvelope | Record<string, unknown>): Book;
+  toJson(): string;
+  len(): number;
+  isEmpty(): boolean;
+  valuation(
+    market: Market,
+    reportingCurrency?: string | { reportingCurrency?: string },
+  ): BookValuationOutcome;
+  risk(
+    market: Market,
+    currencyOrOptions?: string | { reportingCurrency?: string; gamma?: boolean },
+    gamma?: boolean,
+  ): RiskOutcome;
+  historicalVar(pnl: Float64Array | number[], confidence?: number): VarOutcome;
+  explain(
+    previousMarket: Market,
+    currentMarket: Market,
+    currencyOrOptions?: string | { reportingCurrency?: string; secondOrder?: boolean },
+    secondOrder?: boolean,
+  ): ExplainOutcome;
+  free(): void;
+  [Symbol.dispose](): void;
+}
+
+export declare const datasets: {
+  usdRatesQuotes(): Quotes;
+  g10CrossCurrencyQuotes(): Quotes;
+  g10CrossCurrencyNextQuotes(): Quotes;
+  calibrateG10Market(quotes: Quotes): Market;
+  sampleBook(): Book;
+  equityAndSingleStockQuotes(): Quotes;
+  hybridCrossAssetQuotes(): Quotes;
+};
+
+export declare function setShowHandler(
+  handler?: ((html: string, element?: unknown) => void) | null,
+): void;
+export declare function validatePayoffDsl(script: string): Payoff;
+export declare function computeSimm(crif: CrifDocument | Record<string, unknown> | string): number;
+export declare function computeWwrCva(
+  spec: HullWhiteWwrSpec | Record<string, unknown> | string,
+): { cva: number; alpha: number; b: number; epe_wwr: number[] };
+export declare function validateTradeImport(
+  formatName: string,
+  payload: Record<string, unknown> | string,
+): TradeEnvelope;
+export declare function priceStructuredTemplate(
+  template: StructuredTemplate | Record<string, unknown> | string,
+  models: Array<ModelTemplate | Record<string, unknown>> | string,
+  market: Market,
+): number;
+
+export {
+  compute_hull_white_wwr_cva_json,
+  compute_simm_public_json,
+  covered_interest_forward,
+  dataset_calibrate_g10_market,
+  dataset_equity_and_single_stock_quotes,
+  dataset_g10_cross_currency_next_quotes,
+  dataset_g10_cross_currency_quotes,
+  dataset_hybrid_cross_asset_quotes,
+  dataset_sample_book,
+  dataset_usd_rates_quotes,
+  date_add_days,
+  discount_factor,
+  expand_structured_payoff_json,
+  initSync,
+  price_structured_template_json,
+  set_show_handler,
+  snapshot_hash,
+  validate_payoff_dsl,
+  validate_trade_import_json,
+  version,
+} from './tenorquant.js';
+
+export default function init(
+  module_or_path?: { module_or_path: InitInput | Promise<InitInput> } | InitInput | Promise<InitInput>,
+): Promise<InitOutput>;

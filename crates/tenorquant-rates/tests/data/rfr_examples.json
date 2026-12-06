@@ -1,0 +1,122 @@
+{
+  "source": "QuantLib-Python 1.44 OvernightIndexedCoupon, ARRC SOFR In-Arrears Conventions, ISDA 2021 Definitions, and Bank of England SONIA Index",
+  "valuation_date": "2026-12-01",
+  "nominal": 1000000.0,
+  "sofr_fixings": [
+    {
+      "date": "2026-11-18",
+      "rate": 0.045
+    },
+    {
+      "date": "2026-11-19",
+      "rate": 0.0452
+    },
+    {
+      "date": "2026-11-20",
+      "rate": 0.0455
+    },
+    {
+      "date": "2026-11-23",
+      "rate": 0.0458
+    },
+    {
+      "date": "2026-11-24",
+      "rate": 0.046
+    },
+    {
+      "date": "2026-11-25",
+      "rate": 0.0463
+    },
+    {
+      "date": "2026-11-27",
+      "rate": 0.0467
+    },
+    {
+      "date": "2026-11-30",
+      "rate": 0.047
+    }
+  ],
+  "sonia_fixings": [
+    {
+      "date": "2026-08-19",
+      "rate": 0.047012
+    },
+    {
+      "date": "2026-08-20",
+      "rate": 0.047025
+    },
+    {
+      "date": "2026-08-21",
+      "rate": 0.04705
+    },
+    {
+      "date": "2026-08-24",
+      "rate": 0.0471
+    },
+    {
+      "date": "2026-08-25",
+      "rate": 0.047125
+    },
+    {
+      "date": "2026-08-26",
+      "rate": 0.04715
+    },
+    {
+      "date": "2026-08-27",
+      "rate": 0.047175
+    },
+    {
+      "date": "2026-08-28",
+      "rate": 0.0472
+    },
+    {
+      "date": "2026-09-01",
+      "rate": 0.047225
+    }
+  ],
+  "sofr_in_arrears": {
+    "accrual_start": "2026-11-23",
+    "accrual_end": "2026-12-01",
+    "rate": 0.046455452377943685,
+    "amount": 1032.3433861765263
+  },
+  "sofr_lookback_no_shift": {
+    "accrual_start": "2026-11-23",
+    "accrual_end": "2026-12-01",
+    "lookback_days": 2,
+    "rate": 0.04584248648463074,
+    "rate_rounded_7dp": 0.0458425,
+    "daily_rounded_3dp_rate": 0.045892524685313685,
+    "amount": 1018.7219218806831
+  },
+  "sofr_observation_shift": {
+    "accrual_start": "2026-11-23",
+    "accrual_end": "2026-11-30",
+    "lookback_days": 2,
+    "observation_start": "2026-11-19",
+    "observation_end": "2026-11-25",
+    "rate": 0.04559488856329175,
+    "sofr_index_rate": 0.04559488856329175,
+    "amount": 886.5672776195618
+  },
+  "sofr_lockout_2d": {
+    "accrual_start": "2026-11-23",
+    "accrual_end": "2026-12-01",
+    "lockout_days": 2,
+    "rate": 0.04621777733465726,
+    "amount": 1027.061718547939
+  },
+  "sofr_simple_averaging": {
+    "accrual_start": "2026-11-23",
+    "accrual_end": "2026-12-01",
+    "rate": 0.0464375
+  },
+  "sonia_observation_shift_5d": {
+    "accrual_start": "2026-08-26",
+    "accrual_end": "2026-09-03",
+    "lookback_days": 5,
+    "rate": 0.04707446200675948,
+    "rate_rounded_6dp": 0.047074,
+    "amount": 1031.7690302851393
+  }
+}

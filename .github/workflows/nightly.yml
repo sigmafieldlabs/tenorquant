@@ -1,0 +1,38 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  fuzz:
+    name: Parser fuzzing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz
+      - run: cargo fuzz run snapshot_json -- -max_total_time=60
+      - run: cargo fuzz run reference_json -- -max_total_time=60
+      - run: cargo fuzz run rates_json -- -max_total_time=60
+      - run: cargo fuzz run snapshot_csv -- -max_total_time=60
+
+  benchmarks:
+    name: Numerical benchmark baselines
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo bench -p tenorquant-core
+      - run: cargo bench -p tenorquant-market

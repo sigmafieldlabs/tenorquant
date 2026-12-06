@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CorrelationSpec",
+  "description": "Versioned persistence specification for a [`CorrelationMatrix`].",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Format version, currently `1`.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "id": {
+      "description": "Matrix identifier.",
+      "$ref": "#/$defs/StrongId"
+    },
+    "factors": {
+      "description": "Ordered factor identifiers (`n >= 1`).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/StrongId"
+      }
+    },
+    "upper_triangle": {
+      "description": "Strict upper-triangular correlation entries (`n * (n - 1) / 2` values in `[-1, 1]`).",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "format": "double"
+      }
+    },
+    "route_pairs": {
+      "description": "Whether loading into a [`CorrelationStore`] registers all factor-pair routes.",
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "factors",
+    "upper_triangle"
+  ],
+  "$defs": {
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

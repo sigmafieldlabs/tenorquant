@@ -1,0 +1,29 @@
+[package]
+name = "tenorquant-wasm"
+description = "JavaScript and TypeScript bindings for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+js-sys.workspace = true
+serde_json.workspace = true
+tenorquant = { workspace = true, default-features = false }
+wasm-bindgen.workspace = true
+
+[dev-dependencies]
+wasm-bindgen-test.workspace = true
+tenorquant-data.workspace = true
+tenorquant-market.workspace = true
+tenorquant-rates.workspace = true
+
+[lints]
+workspace = true

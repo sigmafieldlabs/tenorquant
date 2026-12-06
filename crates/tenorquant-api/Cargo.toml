@@ -1,0 +1,59 @@
+[package]
+name = "tenorquant-api"
+description = "Practitioner front-door workflows, observable registration, text/HTML reports, and trade interoperability for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/data", "/LICENSE-*"]
+
+[features]
+default = []
+schema = [
+    "dep:schemars",
+    "tenorquant-analytics/schema",
+    "tenorquant-commodity/schema",
+    "tenorquant-core/schema",
+    "tenorquant-credit/schema",
+    "tenorquant-data/schema",
+    "tenorquant-equity/schema",
+    "tenorquant-fx/schema",
+    "tenorquant-hybrids/schema",
+    "tenorquant-market/schema",
+    "tenorquant-pricing/schema",
+    "tenorquant-rates/schema",
+]
+
+[dependencies]
+csv.workspace = true
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+tenorquant-analytics.workspace = true
+tenorquant-commodity.workspace = true
+tenorquant-core.workspace = true
+tenorquant-credit.workspace = true
+tenorquant-data.workspace = true
+tenorquant-equity.workspace = true
+tenorquant-fx.workspace = true
+tenorquant-hybrids.workspace = true
+tenorquant-market.workspace = true
+tenorquant-pricing.workspace = true
+tenorquant-rates.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "desk_workloads"
+harness = false
+
+[lints]
+workspace = true

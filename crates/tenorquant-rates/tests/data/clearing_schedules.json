@@ -1,0 +1,241 @@
+{
+  "source": "QuantLib-Python 1.44 OvernightIndexedSwap and JointCalendar",
+  "trade_date": "2026-11-20",
+  "curve_nodes": [
+    {
+      "date": "2026-11-20",
+      "discount_factor": 1.0
+    },
+    {
+      "date": "2027-11-20",
+      "discount_factor": 0.97
+    },
+    {
+      "date": "2028-11-20",
+      "discount_factor": 0.925
+    },
+    {
+      "date": "2029-11-20",
+      "discount_factor": 0.875
+    }
+  ],
+  "ois_cases": [
+    {
+      "convention": "USD.SOFR.OIS",
+      "profile": null,
+      "effective_date": "2026-11-24",
+      "unadjusted_termination": "2028-11-24",
+      "spot_lag": 2,
+      "payment_lag": 2,
+      "fair_rate": 0.03912497130335936,
+      "periods": [
+        {
+          "accrual_start": "2026-11-24",
+          "accrual_end": "2027-11-24",
+          "payment": "2027-11-29"
+        },
+        {
+          "accrual_start": "2027-11-24",
+          "accrual_end": "2028-11-24",
+          "payment": "2028-11-28"
+        }
+      ]
+    },
+    {
+      "convention": "EUR.ESTR.OIS",
+      "profile": null,
+      "effective_date": "2026-11-24",
+      "unadjusted_termination": "2028-11-24",
+      "spot_lag": 2,
+      "payment_lag": 1,
+      "fair_rate": 0.039123389721381095,
+      "periods": [
+        {
+          "accrual_start": "2026-11-24",
+          "accrual_end": "2027-11-24",
+          "payment": "2027-11-25"
+        },
+        {
+          "accrual_start": "2027-11-24",
+          "accrual_end": "2028-11-24",
+          "payment": "2028-11-27"
+        }
+      ]
+    },
+    {
+      "convention": "GBP.SONIA.OIS",
+      "profile": null,
+      "effective_date": "2026-11-20",
+      "unadjusted_termination": "2028-11-20",
+      "spot_lag": 0,
+      "payment_lag": 0,
+      "fair_rate": 0.03952511498113587,
+      "periods": [
+        {
+          "accrual_start": "2026-11-20",
+          "accrual_end": "2027-11-22",
+          "payment": "2027-11-22"
+        },
+        {
+          "accrual_start": "2027-11-22",
+          "accrual_end": "2028-11-20",
+          "payment": "2028-11-20"
+        }
+      ]
+    },
+    {
+      "convention": "JPY.TONA.OIS",
+      "profile": null,
+      "effective_date": "2026-11-25",
+      "unadjusted_termination": "2028-11-25",
+      "spot_lag": 2,
+      "payment_lag": 2,
+      "fair_rate": 0.03975312140538218,
+      "periods": [
+        {
+          "accrual_start": "2026-11-25",
+          "accrual_end": "2027-11-25",
+          "payment": "2027-11-29"
+        },
+        {
+          "accrual_start": "2027-11-25",
+          "accrual_end": "2028-11-27",
+          "payment": "2028-11-29"
+        }
+      ]
+    },
+    {
+      "convention": "CHF.SARON.OIS",
+      "profile": null,
+      "effective_date": "2026-11-24",
+      "unadjusted_termination": "2028-11-24",
+      "spot_lag": 2,
+      "payment_lag": 2,
+      "fair_rate": 0.039123292912684515,
+      "periods": [
+        {
+          "accrual_start": "2026-11-24",
+          "accrual_end": "2027-11-24",
+          "payment": "2027-11-26"
+        },
+        {
+          "accrual_start": "2027-11-24",
+          "accrual_end": "2028-11-24",
+          "payment": "2028-11-28"
+        }
+      ]
+    },
+    {
+      "convention": "CHF.SARON.OIS",
+      "profile": "EUREX.CHF.SARON.OIS.0D",
+      "effective_date": "2026-11-24",
+      "unadjusted_termination": "2028-11-24",
+      "spot_lag": 2,
+      "payment_lag": 0,
+      "fair_rate": 0.039124799075511654,
+      "periods": [
+        {
+          "accrual_start": "2026-11-24",
+          "accrual_end": "2027-11-24",
+          "payment": "2027-11-24"
+        },
+        {
+          "accrual_start": "2027-11-24",
+          "accrual_end": "2028-11-24",
+          "payment": "2028-11-24"
+        }
+      ]
+    },
+    {
+      "convention": "CAD.CORRA.OIS",
+      "profile": null,
+      "effective_date": "2026-11-23",
+      "unadjusted_termination": "2028-11-23",
+      "spot_lag": 1,
+      "payment_lag": 1,
+      "fair_rate": 0.0396322930989515,
+      "periods": [
+        {
+          "accrual_start": "2026-11-23",
+          "accrual_end": "2027-11-23",
+          "payment": "2027-11-24"
+        },
+        {
+          "accrual_start": "2027-11-23",
+          "accrual_end": "2028-11-23",
+          "payment": "2028-11-24"
+        }
+      ]
+    },
+    {
+      "convention": "AUD.AONIA.OIS",
+      "profile": null,
+      "effective_date": "2026-11-23",
+      "unadjusted_termination": "2028-11-23",
+      "spot_lag": 1,
+      "payment_lag": 1,
+      "fair_rate": 0.0396322930989515,
+      "periods": [
+        {
+          "accrual_start": "2026-11-23",
+          "accrual_end": "2027-11-23",
+          "payment": "2027-11-24"
+        },
+        {
+          "accrual_start": "2027-11-23",
+          "accrual_end": "2028-11-23",
+          "payment": "2028-11-24"
+        }
+      ]
+    },
+    {
+      "convention": "SGD.SORA.OIS",
+      "profile": null,
+      "effective_date": "2026-11-24",
+      "unadjusted_termination": "2028-11-24",
+      "spot_lag": 2,
+      "payment_lag": 2,
+      "fair_rate": 0.0396666719809163,
+      "periods": [
+        {
+          "accrual_start": "2026-11-24",
+          "accrual_end": "2027-11-24",
+          "payment": "2027-11-26"
+        },
+        {
+          "accrual_start": "2027-11-24",
+          "accrual_end": "2028-11-24",
+          "payment": "2028-11-28"
+        }
+      ]
+    }
+  ],
+  "gbpusd_xcs": {
+    "pair": "GBPUSD",
+    "profile": "INTERDEALER.RFR.XCS.2D",
+    "effective_date": "2026-11-24",
+    "unadjusted_termination": "2027-11-24",
+    "periods": [
+      {
+        "accrual_start": "2026-11-24",
+        "accrual_end": "2027-02-24",
+        "payment": "2027-02-26"
+      },
+      {
+        "accrual_start": "2027-02-24",
+        "accrual_end": "2027-05-24",
+        "payment": "2027-05-26"
+      },
+      {
+        "accrual_start": "2027-05-24",
+        "accrual_end": "2027-08-24",
+        "payment": "2027-08-26"
+      },
+      {
+        "accrual_start": "2027-08-24",
+        "accrual_end": "2027-11-24",
+        "payment": "2027-11-29"
+      }
+    ]
+  }
+}

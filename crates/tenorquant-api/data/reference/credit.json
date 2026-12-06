@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "legal_conventions": [
+    {
+      "id": "CDS.NA.CORP",
+      "region": "North America Corporate",
+      "currency": "USD",
+      "calendar": "US.SETTLEMENT",
+      "default_doc_clause": "XR14",
+      "restructuring": "no_restructuring",
+      "standard_coupons_bps": [100, 500],
+      "senior_recovery": 0.4,
+      "subordinated_recovery": 0.2,
+      "step_in_days": 1,
+      "cash_settlement_days": 3,
+      "credit_event_lookback_days": 60,
+      "succession_lookback_days": 90,
+      "premium_day_count": "act_360",
+      "discount_day_count": "act_365_f",
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.isda.org/book/credit-derivatives-physical-settlement-matrix/",
+        "verified": "2026-11-28",
+        "notes": "ISDA 2014 Credit Derivatives Physical Settlement Matrix (Standard North American Corporate, SNAC) and ICE Clear Credit clearing rules."
+      }
+    },
+    {
+      "id": "CDS.EU.CORP",
+      "region": "European Corporate",
+      "currency": "EUR",
+      "calendar": "EUR.TARGET",
+      "default_doc_clause": "MM14",
+      "restructuring": "mod_mod_r2014",
+      "standard_coupons_bps": [25, 100, 500, 1000],
+      "senior_recovery": 0.4,
+      "subordinated_recovery": 0.2,
+      "step_in_days": 1,
+      "cash_settlement_days": 3,
+      "credit_event_lookback_days": 60,
+      "succession_lookback_days": 90,
+      "premium_day_count": "act_360",
+      "discount_day_count": "act_365_f",
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.isda.org/book/credit-derivatives-physical-settlement-matrix/",
+        "verified": "2026-11-28",
+        "notes": "ISDA 2014 Credit Derivatives Physical Settlement Matrix (Standard European Corporate, STEC) and LCH CDSClear rulebook."
+      }
+    },
+    {
+      "id": "CDS.JP.CORP",
+      "region": "Japan Corporate",
+      "currency": "JPY",
+      "calendar": "JP.TOKYO",
+      "default_doc_clause": "CR14",
+      "restructuring": "full_restructuring2014",
+      "standard_coupons_bps": [25, 100, 500],
+      "senior_recovery": 0.35,
+      "subordinated_recovery": 0.2,
+      "step_in_days": 1,
+      "cash_settlement_days": 3,
+      "credit_event_lookback_days": 60,
+      "succession_lookback_days": 90,
+      "premium_day_count": "act_360",
+      "discount_day_count": "act_365_f",
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.isda.org/book/credit-derivatives-physical-settlement-matrix/",
+        "verified": "2026-11-28",
+        "notes": "ISDA 2014 Credit Derivatives Physical Settlement Matrix (Standard Japan Corporate) and JSCC CDS clearing specifications."
+      }
+    },
+    {
+      "id": "CDS.ASIA.EXJP.CORP",
+      "region": "Asia ex-Japan Corporate",
+      "currency": "USD",
+      "calendar": "US.SETTLEMENT",
+      "default_doc_clause": "CR14",
+      "restructuring": "full_restructuring2014",
+      "standard_coupons_bps": [100, 500],
+      "senior_recovery": 0.4,
+      "subordinated_recovery": 0.2,
+      "step_in_days": 1,
+      "cash_settlement_days": 3,
+      "credit_event_lookback_days": 60,
+      "succession_lookback_days": 90,
+      "premium_day_count": "act_360",
+      "discount_day_count": "act_365_f",
+      "status": "provisional",
+      "provenance": {
+        "source": "https://www.isda.org/book/credit-derivatives-physical-settlement-matrix/",
+        "verified": "2026-11-28",
+        "notes": "Provisional Asia ex-Japan Corporate USD convention; local settlement sub-matrices require desk review."
+      }
+    },
+    {
+      "id": "CDS.EM.SOV",
+      "region": "Emerging Markets Sovereign",
+      "currency": "USD",
+      "calendar": "US.SETTLEMENT",
+      "default_doc_clause": "CR14",
+      "restructuring": "full_restructuring2014",
+      "standard_coupons_bps": [100, 500],
+      "senior_recovery": 0.25,
+      "subordinated_recovery": 0.15,
+      "step_in_days": 1,
+      "cash_settlement_days": 3,
+      "credit_event_lookback_days": 60,
+      "succession_lookback_days": 90,
+      "premium_day_count": "act_360",
+      "discount_day_count": "act_365_f",
+      "status": "provisional",
+      "provenance": {
+        "source": "https://www.isda.org/book/credit-derivatives-physical-settlement-matrix/",
+        "verified": "2026-11-28",
+        "notes": "Provisional Standard Latin America / Emerging European & Middle Eastern Sovereign convention (25% standard-model recovery)."
+      }
+    }
+  ],
+  "entities": [
+    {
+      "entity": "ACME",
+      "legal_name": "Acme Industrials Corp. (Exemplar)",
+      "sector": "Industrials",
+      "legal_convention": "CDS.NA.CORP",
+      "preferred_tier": "SNRFOR",
+      "preferred_doc_clause": "XR14",
+      "primary_currency": "USD",
+      "status": "verified",
+      "provenance": {
+        "source": "https://tenorquant.dev/reference/exemplar-entities",
+        "verified": "2026-11-28",
+        "notes": "Open exemplar North American corporate reference entity; contains no proprietary RED codes."
+      }
+    },
+    {
+      "entity": "EUROTECH",
+      "legal_name": "EuroTech Systems SE (Exemplar)",
+      "sector": "Technology",
+      "legal_convention": "CDS.EU.CORP",
+      "preferred_tier": "SNRFOR",
+      "preferred_doc_clause": "MM14",
+      "primary_currency": "EUR",
+      "status": "verified",
+      "provenance": {
+        "source": "https://tenorquant.dev/reference/exemplar-entities",
+        "verified": "2026-11-28",
+        "notes": "Open exemplar European corporate reference entity; contains no proprietary RED codes."
+      }
+    },
+    {
+      "entity": "NIPPONMFG",
+      "legal_name": "Nippon Manufacturing KK (Exemplar)",
+      "sector": "Consumer Cyclical",
+      "legal_convention": "CDS.JP.CORP",
+      "preferred_tier": "SNRFOR",
+      "preferred_doc_clause": "CR14",
+      "primary_currency": "JPY",
+      "status": "verified",
+      "provenance": {
+        "source": "https://tenorquant.dev/reference/exemplar-entities",
+        "verified": "2026-11-28",
+        "notes": "Open exemplar Japanese corporate reference entity; contains no proprietary RED codes."
+      }
+    }
+  ],
+  "index_series": [
+    {
+      "family": "CDX.NA.IG",
+      "series": 42,
+      "effective_date": "2024-03-20",
+      "maturity_5y": "2029-06-20",
+      "maturity_10y": "2034-06-20",
+      "roll_months": [3, 9],
+      "initial_constituents": 125,
+      "running_coupon": 0.01,
+      "conventional_recovery": 0.4,
+      "legal_convention": "CDS.NA.CORP",
+      "currency": "USD",
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-cdx-indices.pdf",
+        "verified": "2026-11-28",
+        "notes": "Public CDX North American Investment Grade series roll calendar and contract parameters; constituent lists omitted."
+      }
+    },
+    {
+      "family": "CDX.NA.IG",
+      "series": 43,
+      "effective_date": "2024-09-20",
+      "maturity_5y": "2029-12-20",
+      "maturity_10y": "2034-12-20",
+      "roll_months": [3, 9],
+      "initial_constituents": 125,
+      "running_coupon": 0.01,
+      "conventional_recovery": 0.4,
+      "legal_convention": "CDS.NA.CORP",
+      "currency": "USD",
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-cdx-indices.pdf",
+        "verified": "2026-11-28",
+        "notes": "Public CDX North American Investment Grade series roll calendar and contract parameters; constituent lists omitted."
+      }
+    },
+    {
+      "family": "CDX.NA.HY",
+      "series": 43,
+      "effective_date": "2024-09-27",
+      "maturity_5y": "2029-12-20",
+      "roll_months": [3, 9],
+      "initial_constituents": 100,
+      "running_coupon": 0.05,
+      "conventional_recovery": 0.3,
+      "legal_convention": "CDS.NA.CORP",
+      "currency": "USD",
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-cdx-indices.pdf",
+        "verified": "2026-11-28",
+        "notes": "Public CDX North American High Yield series roll calendar and contract parameters; constituent lists omitted."
+      }
+    },
+    {
+      "family": "ITRAXX.EUROPE",
+      "series": 41,
+      "effective_date": "2024-03-20",
+      "maturity_5y": "2029-06-20",
+      "maturity_10y": "2034-06-20",
+      "roll_months": [3, 9],
+      "initial_constituents": 125,
+      "running_coupon": 0.01,
+      "conventional_recovery": 0.4,
+      "legal_convention": "CDS.EU.CORP",
+      "currency": "EUR",
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-itraxx-europe.pdf",
+        "verified": "2026-11-28",
+        "notes": "Public iTraxx Europe Main series roll calendar and contract parameters; constituent lists omitted."
+      }
+    },
+    {
+      "family": "ITRAXX.EUROPE",
+      "series": 42,
+      "effective_date": "2024-09-20",
+      "maturity_5y": "2029-12-20",
+      "maturity_10y": "2034-12-20",
+      "roll_months": [3, 9],
+      "initial_constituents": 125,
+      "running_coupon": 0.01,
+      "conventional_recovery": 0.4,
+      "legal_convention": "CDS.EU.CORP",
+      "currency": "EUR",
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-itraxx-europe.pdf",
+        "verified": "2026-11-28",
+        "notes": "Public iTraxx Europe Main series roll calendar and contract parameters; constituent lists omitted."
+      }
+    },
+    {
+      "family": "ITRAXX.XOVER",
+      "series": 42,
+      "effective_date": "2024-09-20",
+      "maturity_5y": "2029-12-20",
+      "roll_months": [3, 9],
+      "initial_constituents": 75,
+      "running_coupon": 0.05,
+      "conventional_recovery": 0.4,
+      "legal_convention": "CDS.EU.CORP",
+      "currency": "EUR",
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-itraxx-europe.pdf",
+        "verified": "2026-11-28",
+        "notes": "Public iTraxx Europe Crossover series roll calendar and contract parameters; constituent lists omitted."
+      }
+    }
+  ],
+  "auctions": [
+    {
+      "event_id": "DC-EXEMPLAR-ACME-2026",
+      "entity": "ACME",
+      "legal_convention": "CDS.NA.CORP",
+      "trigger": "failure_to_pay",
+      "determination_date": "2026-10-15",
+      "auction_date": "2026-11-10",
+      "cash_settlement_date": "2026-11-16",
+      "final_price": 0.3625,
+      "status": "verified",
+      "provenance": {
+        "source": "https://www.cdsdeterminationscommittees.org/",
+        "verified": "2026-11-28",
+        "notes": "Open exemplar ISDA Determinations Committee auction settlement record following standard Creditex/Markit settlement timeline."
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[package]
+name = "tenorquant-fuzz"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "fuzz_targets/lib.rs"
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_json = "1"
+tenorquant-analytics = { path = "../crates/tenorquant-analytics" }
+tenorquant-api = { path = "../crates/tenorquant-api" }
+tenorquant-commodity = { path = "../crates/tenorquant-commodity" }
+tenorquant-core = { path = "../crates/tenorquant-core" }
+tenorquant-data = { path = "../crates/tenorquant-data" }
+tenorquant-equity = { path = "../crates/tenorquant-equity" }
+tenorquant-hybrids = { path = "../crates/tenorquant-hybrids" }
+tenorquant-market = { path = "../crates/tenorquant-market" }
+tenorquant-pricing = { path = "../crates/tenorquant-pricing" }
+tenorquant-rates = { path = "../crates/tenorquant-rates" }

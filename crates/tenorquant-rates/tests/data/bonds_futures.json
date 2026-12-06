@@ -1,0 +1,50 @@
+{
+  "generator": "scripts/reference/bonds_futures.py (QuantLib 1.44 + CME Treasury CF)",
+  "valuation_date": "2026-11-20",
+  "flat_continuous_rate": 0.0425,
+  "bill": {
+    "settlement": "2026-11-23",
+    "maturity": "2027-02-22",
+    "clean_price": 98.94600482880679,
+    "discount_rate": 0.04169651226698404,
+    "money_market_yield": 0.042140672924718896,
+    "bond_equivalent_yield": 0.04272596004867333,
+    "npv_per_100": 98.91144753439612
+  },
+  "ust_note": {
+    "effective": "2025-05-15",
+    "maturity": "2035-05-15",
+    "coupon": 0.045,
+    "clean_price": 101.4333109871393,
+    "dirty_price": 101.49546568327189,
+    "accrued_per_100": 0.06215469613259916,
+    "street_yield": 0.04295477813257377,
+    "icma_yield": 0.04296563202345029,
+    "target_clean_for_z": 99.9333109871393,
+    "z_spread": 0.002082464411029292
+  },
+  "uk_gilt_ex_div": {
+    "settlement": "2026-12-01",
+    "accrued_per_100": -0.06557377049181135
+  },
+  "cme_conversion_factors": [
+    {
+      "coupon": 0.04,
+      "first_delivery": "2027-03-01",
+      "maturity": "2034-02-15",
+      "conversion_factor": 0.8902
+    },
+    {
+      "coupon": 0.045,
+      "first_delivery": "2027-03-01",
+      "maturity": "2035-05-15",
+      "conversion_factor": 0.9058
+    },
+    {
+      "coupon": 0.06,
+      "first_delivery": "2027-03-01",
+      "maturity": "2036-03-15",
+      "conversion_factor": 1.0
+    }
+  ]
+}

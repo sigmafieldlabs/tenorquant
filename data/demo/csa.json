@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "CSA.ISDA.USD.EUR.VM",
+  "base_currency": "USD",
+  "eligible_currencies": ["USD", "EUR"],
+  "collateral_spreads": {
+    "USD": 0.0,
+    "EUR": 0.0005
+  },
+  "threshold_cpty": 0.0,
+  "threshold_own": 0.0,
+  "mta_cpty": 100000.0,
+  "mta_own": 100000.0,
+  "independent_amount": 0.0,
+  "mpor_days": 10,
+  "rehypothecable": true
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "name": "p4-desk-setup",
+  "category_assignments": {
+    "rates_bermudan": {
+      "model_id": "USD.HW1F",
+      "engine": {
+        "engine": "trinomial_tree",
+        "steps": 100
+      }
+    },
+    "fx_tarf": {
+      "model_id": "EURUSD.GK",
+      "engine": {
+        "engine": "monte_carlo",
+        "paths": 1024,
+        "seed": 42,
+        "quasi_random": true,
+        "antithetic": true,
+        "brownian_bridge": true,
+        "smoothing_half_width": 0.005
+      }
+    }
+  },
+  "trade_overrides": {}
+}

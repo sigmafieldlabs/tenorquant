@@ -1,0 +1,3405 @@
+{
+  "schema_version": 1,
+  "version": "2026.11.28",
+  "currencies": [
+    {
+      "currency": "USD",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "EUR",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "GBP",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "JPY",
+      "minor_units": 0,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "CHF",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "CAD",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "AUD",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "NZD",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "SEK",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "NOK",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "HKD",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "CNY",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "CNH",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "SGD",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "KRW",
+      "minor_units": 0,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "INR",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "THB",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "TWD",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "IDR",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "MYR",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "PHP",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    },
+    {
+      "currency": "BRL",
+      "minor_units": 2,
+      "provenance": {
+        "source": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+        "verified": "2026-11-28",
+        "notes": "ISO 4217 code and minor units."
+      }
+    }
+  ],
+  "calendars": [
+    {
+      "calendar": {
+        "id": "US.SETTLEMENT",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1,
+            "substitution": "friday_monday"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 1,
+            "weekday": "monday",
+            "nth": "third"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 2,
+            "weekday": "monday",
+            "nth": "third"
+          },
+          {
+            "kind": "last_weekday",
+            "month": 5,
+            "weekday": "monday"
+          },
+          {
+            "kind": "fixed",
+            "month": 6,
+            "day": 19,
+            "substitution": "friday_monday"
+          },
+          {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4,
+            "substitution": "friday_monday"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 9,
+            "weekday": "monday",
+            "nth": "first"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 10,
+            "weekday": "monday",
+            "nth": "second"
+          },
+          {
+            "kind": "fixed",
+            "month": 11,
+            "day": 11,
+            "substitution": "friday_monday"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "nth": "fourth"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25,
+            "substitution": "friday_monday"
+          }
+        ],
+        "rules_from_year": 2024,
+        "additions": [],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Statutory recurrence rules cross-checked against QuantLib-Python 1.44 (UnitedStates.Settlement) across 2024-2060; 2024-2030 ad hoc exception window reviewed. Official source: https://www.newyorkfed.org/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "EUR.TARGET",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1,
+            "substitution": "none"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": -2
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 1
+          },
+          {
+            "kind": "fixed",
+            "month": 5,
+            "day": 1,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26,
+            "substitution": "none"
+          }
+        ],
+        "rules_from_year": 2024,
+        "additions": [],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Statutory recurrence rules cross-checked against QuantLib-Python 1.44 (TARGET) across 2024-2060; 2024-2030 ad hoc exception window reviewed. Official source: https://www.ecb.europa.eu/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "GB.LONDON",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1,
+            "substitution": "following_monday"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": -2
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 1
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 5,
+            "weekday": "monday",
+            "nth": "first"
+          },
+          {
+            "kind": "last_weekday",
+            "month": 5,
+            "weekday": "monday"
+          },
+          {
+            "kind": "last_weekday",
+            "month": 8,
+            "weekday": "monday"
+          },
+          {
+            "kind": "consecutive_fixed",
+            "month": 12,
+            "first_day": 25,
+            "second_day": 26
+          }
+        ],
+        "rules_from_year": 2024,
+        "additions": [],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Statutory recurrence rules cross-checked against QuantLib-Python 1.44 (UnitedKingdom) across 2024-2060; 2024-2030 ad hoc exception window reviewed. Official source: https://www.bankofengland.co.uk/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "JP.TOKYO",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-08",
+          "2024-02-12",
+          "2024-02-23",
+          "2024-03-20",
+          "2024-04-29",
+          "2024-05-03",
+          "2024-05-06",
+          "2024-07-15",
+          "2024-08-12",
+          "2024-09-16",
+          "2024-09-23",
+          "2024-10-14",
+          "2024-11-04",
+          "2024-12-31",
+          "2025-01-01",
+          "2025-01-02",
+          "2025-01-03",
+          "2025-01-13",
+          "2025-02-11",
+          "2025-02-24",
+          "2025-03-20",
+          "2025-04-29",
+          "2025-05-05",
+          "2025-05-06",
+          "2025-07-21",
+          "2025-08-11",
+          "2025-09-15",
+          "2025-09-23",
+          "2025-10-13",
+          "2025-11-03",
+          "2025-11-24",
+          "2025-12-31",
+          "2026-01-01",
+          "2026-01-02",
+          "2026-01-12",
+          "2026-02-11",
+          "2026-02-23",
+          "2026-03-20",
+          "2026-04-29",
+          "2026-05-04",
+          "2026-05-05",
+          "2026-05-06",
+          "2026-07-20",
+          "2026-08-11",
+          "2026-09-21",
+          "2026-09-22",
+          "2026-09-23",
+          "2026-10-12",
+          "2026-11-03",
+          "2026-11-23",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-11",
+          "2027-02-11",
+          "2027-02-23",
+          "2027-03-22",
+          "2027-04-29",
+          "2027-05-03",
+          "2027-05-04",
+          "2027-05-05",
+          "2027-07-19",
+          "2027-08-11",
+          "2027-09-20",
+          "2027-09-23",
+          "2027-10-11",
+          "2027-11-03",
+          "2027-11-23",
+          "2027-12-31",
+          "2028-01-03",
+          "2028-01-10",
+          "2028-02-11",
+          "2028-02-23",
+          "2028-03-20",
+          "2028-05-03",
+          "2028-05-04",
+          "2028-05-05",
+          "2028-07-17",
+          "2028-08-11",
+          "2028-09-18",
+          "2028-09-22",
+          "2028-10-09",
+          "2028-11-03",
+          "2028-11-23",
+          "2029-01-01",
+          "2029-01-02",
+          "2029-01-03",
+          "2029-01-08",
+          "2029-02-12",
+          "2029-02-23",
+          "2029-03-20",
+          "2029-04-30",
+          "2029-05-03",
+          "2029-05-04",
+          "2029-07-16",
+          "2029-09-17",
+          "2029-09-24",
+          "2029-10-08",
+          "2029-11-23",
+          "2029-12-31",
+          "2030-01-01",
+          "2030-01-02",
+          "2030-01-03",
+          "2030-01-14",
+          "2030-02-11",
+          "2030-03-20",
+          "2030-04-29",
+          "2030-05-03",
+          "2030-05-06",
+          "2030-07-15",
+          "2030-08-12",
+          "2030-09-16",
+          "2030-09-23",
+          "2030-10-14",
+          "2030-11-04",
+          "2030-12-31"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Japan; 2024-2030 holiday list. Production review source: https://www.boj.or.jp/en/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "CH.ZURICH",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 2,
+            "substitution": "none"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": -2
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 1
+          },
+          {
+            "kind": "fixed",
+            "month": 5,
+            "day": 1,
+            "substitution": "none"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 39
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 50
+          },
+          {
+            "kind": "fixed",
+            "month": 8,
+            "day": 1,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26,
+            "substitution": "none"
+          }
+        ],
+        "rules_from_year": 2024,
+        "additions": [],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Statutory recurrence rules cross-checked against QuantLib-Python 1.44 (Switzerland) across 2024-2060; 2024-2030 ad hoc exception window reviewed. Official source: https://www.snb.ch/en/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "CANADA.SETTLEMENT",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-19",
+          "2024-03-29",
+          "2024-05-20",
+          "2024-07-01",
+          "2024-08-05",
+          "2024-09-02",
+          "2024-09-30",
+          "2024-10-14",
+          "2024-11-11",
+          "2024-12-25",
+          "2024-12-26",
+          "2025-01-01",
+          "2025-02-17",
+          "2025-04-18",
+          "2025-05-19",
+          "2025-07-01",
+          "2025-08-04",
+          "2025-09-01",
+          "2025-09-30",
+          "2025-10-13",
+          "2025-11-11",
+          "2025-12-25",
+          "2025-12-26",
+          "2026-01-01",
+          "2026-02-16",
+          "2026-04-03",
+          "2026-05-18",
+          "2026-07-01",
+          "2026-08-03",
+          "2026-09-07",
+          "2026-09-30",
+          "2026-10-12",
+          "2026-11-11",
+          "2026-12-25",
+          "2026-12-28",
+          "2027-01-01",
+          "2027-02-15",
+          "2027-03-26",
+          "2027-05-24",
+          "2027-07-01",
+          "2027-08-02",
+          "2027-09-06",
+          "2027-09-30",
+          "2027-10-11",
+          "2027-11-11",
+          "2027-12-27",
+          "2027-12-28",
+          "2028-01-03",
+          "2028-02-21",
+          "2028-04-14",
+          "2028-05-22",
+          "2028-07-03",
+          "2028-08-07",
+          "2028-09-04",
+          "2028-10-02",
+          "2028-10-09",
+          "2028-11-13",
+          "2028-12-25",
+          "2028-12-26",
+          "2029-01-01",
+          "2029-02-19",
+          "2029-03-30",
+          "2029-05-21",
+          "2029-07-02",
+          "2029-08-06",
+          "2029-09-03",
+          "2029-10-01",
+          "2029-10-08",
+          "2029-11-12",
+          "2029-12-25",
+          "2029-12-26",
+          "2030-01-01",
+          "2030-02-18",
+          "2030-04-19",
+          "2030-05-20",
+          "2030-07-01",
+          "2030-08-05",
+          "2030-09-02",
+          "2030-09-30",
+          "2030-10-14",
+          "2030-11-11",
+          "2030-12-25",
+          "2030-12-26"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Canada; 2024-2030 holiday list. Production review source: https://www.bankofcanada.ca/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "AUSTRALIA.SETTLEMENT",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-01-26",
+          "2024-03-29",
+          "2024-04-01",
+          "2024-04-25",
+          "2024-06-10",
+          "2024-08-05",
+          "2024-10-07",
+          "2024-12-25",
+          "2024-12-26",
+          "2025-01-01",
+          "2025-01-27",
+          "2025-04-18",
+          "2025-04-21",
+          "2025-04-25",
+          "2025-06-09",
+          "2025-08-04",
+          "2025-10-06",
+          "2025-12-25",
+          "2025-12-26",
+          "2026-01-01",
+          "2026-01-26",
+          "2026-04-03",
+          "2026-04-06",
+          "2026-06-08",
+          "2026-08-03",
+          "2026-10-05",
+          "2026-12-25",
+          "2026-12-28",
+          "2027-01-01",
+          "2027-01-26",
+          "2027-03-26",
+          "2027-03-29",
+          "2027-06-14",
+          "2027-08-02",
+          "2027-10-04",
+          "2027-12-27",
+          "2027-12-28",
+          "2028-01-03",
+          "2028-01-26",
+          "2028-04-14",
+          "2028-04-17",
+          "2028-04-25",
+          "2028-06-12",
+          "2028-08-07",
+          "2028-10-02",
+          "2028-12-25",
+          "2028-12-26",
+          "2029-01-01",
+          "2029-01-26",
+          "2029-03-30",
+          "2029-04-02",
+          "2029-04-25",
+          "2029-06-11",
+          "2029-08-06",
+          "2029-10-01",
+          "2029-12-25",
+          "2029-12-26",
+          "2030-01-01",
+          "2030-01-28",
+          "2030-04-19",
+          "2030-04-22",
+          "2030-04-25",
+          "2030-06-10",
+          "2030-08-05",
+          "2030-10-07",
+          "2030-12-25",
+          "2030-12-26"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Australia; 2024-2030 holiday list. Production review source: https://www.rba.gov.au/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "NEWZEALAND.SETTLEMENT",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-22",
+          "2024-02-06",
+          "2024-03-29",
+          "2024-04-01",
+          "2024-04-25",
+          "2024-06-03",
+          "2024-06-28",
+          "2024-10-28",
+          "2024-12-25",
+          "2024-12-26",
+          "2025-01-01",
+          "2025-01-02",
+          "2025-01-20",
+          "2025-02-06",
+          "2025-04-18",
+          "2025-04-21",
+          "2025-04-25",
+          "2025-06-02",
+          "2025-06-20",
+          "2025-10-27",
+          "2025-12-25",
+          "2025-12-26",
+          "2026-01-01",
+          "2026-01-02",
+          "2026-01-19",
+          "2026-02-06",
+          "2026-04-03",
+          "2026-04-06",
+          "2026-04-27",
+          "2026-06-01",
+          "2026-07-10",
+          "2026-10-26",
+          "2026-12-25",
+          "2026-12-28",
+          "2027-01-01",
+          "2027-01-04",
+          "2027-01-25",
+          "2027-02-08",
+          "2027-03-26",
+          "2027-03-29",
+          "2027-04-26",
+          "2027-06-07",
+          "2027-06-25",
+          "2027-10-25",
+          "2027-12-27",
+          "2027-12-28",
+          "2028-01-03",
+          "2028-01-04",
+          "2028-01-24",
+          "2028-02-07",
+          "2028-04-14",
+          "2028-04-17",
+          "2028-04-25",
+          "2028-06-05",
+          "2028-07-14",
+          "2028-10-23",
+          "2028-12-25",
+          "2028-12-26",
+          "2029-01-01",
+          "2029-01-02",
+          "2029-01-22",
+          "2029-02-06",
+          "2029-03-30",
+          "2029-04-02",
+          "2029-04-25",
+          "2029-06-04",
+          "2029-07-06",
+          "2029-10-22",
+          "2029-12-25",
+          "2029-12-26",
+          "2030-01-01",
+          "2030-01-02",
+          "2030-01-21",
+          "2030-02-06",
+          "2030-04-19",
+          "2030-04-22",
+          "2030-04-25",
+          "2030-06-03",
+          "2030-06-21",
+          "2030-10-28",
+          "2030-12-25",
+          "2030-12-26"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using NewZealand; 2024-2030 holiday list. Production review source: https://www.rbnz.govt.nz/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "SE.STOCKHOLM",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 6,
+            "substitution": "none"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": -2
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 1
+          },
+          {
+            "kind": "fixed",
+            "month": 5,
+            "day": 1,
+            "substitution": "none"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 39
+          },
+          {
+            "kind": "fixed",
+            "month": 6,
+            "day": 6,
+            "substitution": "none"
+          },
+          {
+            "kind": "weekday_in_range",
+            "month": 6,
+            "start_day": 19,
+            "end_day": 25,
+            "weekday": "friday"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 24,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 31,
+            "substitution": "none"
+          }
+        ],
+        "rules_from_year": 2024,
+        "additions": [],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Statutory recurrence rules cross-checked against QuantLib-Python 1.44 (Sweden) across 2024-2060; 2024-2030 ad hoc exception window reviewed. Official source: https://www.riksbank.se/en-gb/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "NO.OSLO",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1,
+            "substitution": "none"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": -3
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": -2
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 1
+          },
+          {
+            "kind": "fixed",
+            "month": 5,
+            "day": 1,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 5,
+            "day": 17,
+            "substitution": "none"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 39
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 50
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 24,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25,
+            "substitution": "none"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 26,
+            "substitution": "none"
+          }
+        ],
+        "rules_from_year": 2024,
+        "additions": [],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Statutory recurrence rules cross-checked against QuantLib-Python 1.44 (Norway) across 2024-2060; 2024-2030 ad hoc exception window reviewed. Official source: https://www.norges-bank.no/en/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "HK.HONGKONG",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-03-29",
+          "2024-04-01",
+          "2024-04-04",
+          "2024-05-01",
+          "2024-05-15",
+          "2024-06-10",
+          "2024-07-01",
+          "2024-09-18",
+          "2024-10-01",
+          "2024-10-11",
+          "2024-12-25",
+          "2024-12-26",
+          "2025-01-01",
+          "2025-01-29",
+          "2025-01-30",
+          "2025-01-31",
+          "2025-04-04",
+          "2025-04-18",
+          "2025-04-21",
+          "2025-05-01",
+          "2025-05-05",
+          "2025-07-01",
+          "2025-10-01",
+          "2025-10-07",
+          "2025-10-29",
+          "2025-12-25",
+          "2025-12-26",
+          "2026-01-01",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-02-19",
+          "2026-04-03",
+          "2026-04-06",
+          "2026-04-07",
+          "2026-05-01",
+          "2026-05-25",
+          "2026-06-19",
+          "2026-07-01",
+          "2026-10-01",
+          "2026-10-19",
+          "2026-12-25",
+          "2027-01-01",
+          "2027-03-26",
+          "2027-03-29",
+          "2027-07-01",
+          "2027-10-01",
+          "2028-04-14",
+          "2028-04-17",
+          "2028-05-01",
+          "2028-10-02",
+          "2028-12-25",
+          "2028-12-26",
+          "2029-01-01",
+          "2029-03-30",
+          "2029-04-02",
+          "2029-05-01",
+          "2029-07-02",
+          "2029-10-01",
+          "2029-12-25",
+          "2029-12-26",
+          "2030-01-01",
+          "2030-04-19",
+          "2030-04-22",
+          "2030-05-01",
+          "2030-07-01",
+          "2030-10-01",
+          "2030-12-25",
+          "2030-12-26"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using HongKong; 2024-2030 holiday list. Production review source: https://www.hkma.gov.hk/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "CN.CHINA",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-09",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-02-14",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-04-04",
+          "2024-04-05",
+          "2024-05-01",
+          "2024-05-02",
+          "2024-05-03",
+          "2024-06-10",
+          "2024-09-16",
+          "2024-09-17",
+          "2024-10-01",
+          "2024-10-02",
+          "2024-10-03",
+          "2024-10-04",
+          "2024-10-07",
+          "2025-01-01",
+          "2025-01-28",
+          "2025-01-29",
+          "2025-01-30",
+          "2025-01-31",
+          "2025-02-03",
+          "2025-02-04",
+          "2025-04-04",
+          "2025-05-01",
+          "2025-05-02",
+          "2025-05-05",
+          "2025-06-02",
+          "2025-10-01",
+          "2025-10-02",
+          "2025-10-03",
+          "2025-10-06",
+          "2025-10-07",
+          "2025-10-08",
+          "2026-01-01",
+          "2026-01-02",
+          "2026-02-16",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-02-19",
+          "2026-02-20",
+          "2026-02-23",
+          "2026-04-06",
+          "2026-05-01",
+          "2026-05-04",
+          "2026-05-05",
+          "2026-06-19",
+          "2026-09-25",
+          "2026-10-01",
+          "2026-10-02",
+          "2026-10-05",
+          "2026-10-06",
+          "2026-10-07",
+          "2027-01-01",
+          "2029-01-01",
+          "2030-01-01"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using China; 2024-2030 holiday list. Production review source: http://www.pbc.gov.cn/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "SG.SINGAPORE",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-12",
+          "2024-03-29",
+          "2024-04-10",
+          "2024-05-01",
+          "2024-05-22",
+          "2024-06-17",
+          "2024-08-09",
+          "2024-10-31",
+          "2024-12-25",
+          "2025-01-01",
+          "2025-01-29",
+          "2025-01-30",
+          "2025-03-31",
+          "2025-04-18",
+          "2025-05-01",
+          "2025-05-12",
+          "2025-10-20",
+          "2025-12-25",
+          "2026-01-01",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-03-20",
+          "2026-04-03",
+          "2026-05-01",
+          "2026-05-27",
+          "2026-06-01",
+          "2026-08-10",
+          "2026-11-09",
+          "2026-12-25",
+          "2027-01-01",
+          "2027-02-08",
+          "2027-03-10",
+          "2027-03-26",
+          "2027-05-17",
+          "2027-05-20",
+          "2027-08-09",
+          "2027-10-28",
+          "2028-04-14",
+          "2028-05-01",
+          "2028-08-09",
+          "2028-12-25",
+          "2029-01-01",
+          "2029-03-30",
+          "2029-05-01",
+          "2029-08-09",
+          "2029-12-25",
+          "2030-01-01",
+          "2030-04-19",
+          "2030-05-01",
+          "2030-08-09",
+          "2030-12-25"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Singapore; 2024-2030 holiday list. Production review source: https://www.mas.gov.sg/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "KR.KOREA",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-09",
+          "2024-02-12",
+          "2024-03-01",
+          "2024-04-10",
+          "2024-05-01",
+          "2024-05-06",
+          "2024-05-15",
+          "2024-06-06",
+          "2024-08-15",
+          "2024-09-16",
+          "2024-09-17",
+          "2024-09-18",
+          "2024-10-01",
+          "2024-10-03",
+          "2024-10-09",
+          "2024-12-25",
+          "2024-12-31",
+          "2025-01-01",
+          "2025-01-27",
+          "2025-01-28",
+          "2025-01-29",
+          "2025-01-30",
+          "2025-03-03",
+          "2025-05-01",
+          "2025-05-05",
+          "2025-05-06",
+          "2025-06-06",
+          "2025-08-15",
+          "2025-10-03",
+          "2025-10-06",
+          "2025-10-07",
+          "2025-10-08",
+          "2025-10-09",
+          "2025-12-25",
+          "2025-12-31",
+          "2026-01-01",
+          "2026-02-16",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-03-02",
+          "2026-05-01",
+          "2026-05-05",
+          "2026-05-25",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09",
+          "2026-12-25",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-02-08",
+          "2027-02-09",
+          "2027-03-01",
+          "2027-05-05",
+          "2027-05-13",
+          "2027-08-16",
+          "2027-09-14",
+          "2027-09-15",
+          "2027-09-16",
+          "2027-10-04",
+          "2027-10-11",
+          "2027-12-27",
+          "2027-12-31",
+          "2028-01-26",
+          "2028-01-27",
+          "2028-01-28",
+          "2028-03-01",
+          "2028-05-01",
+          "2028-05-02",
+          "2028-05-05",
+          "2028-06-06",
+          "2028-08-15",
+          "2028-10-02",
+          "2028-10-03",
+          "2028-10-04",
+          "2028-10-05",
+          "2028-10-09",
+          "2028-12-25",
+          "2028-12-29",
+          "2029-01-01",
+          "2029-02-12",
+          "2029-02-13",
+          "2029-02-14",
+          "2029-03-01",
+          "2029-05-01",
+          "2029-05-07",
+          "2029-05-21",
+          "2029-06-06",
+          "2029-08-15",
+          "2029-09-21",
+          "2029-09-24",
+          "2029-10-03",
+          "2029-10-09",
+          "2029-12-25",
+          "2029-12-31",
+          "2030-01-01",
+          "2030-02-04",
+          "2030-02-05",
+          "2030-03-01",
+          "2030-05-01",
+          "2030-05-06",
+          "2030-05-09",
+          "2030-06-06",
+          "2030-08-15",
+          "2030-09-11",
+          "2030-09-12",
+          "2030-09-13",
+          "2030-10-03",
+          "2030-10-09",
+          "2030-12-25",
+          "2030-12-31"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using SouthKorea; 2024-2030 holiday list. Production review source: https://www.bok.or.kr/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "IN.INDIA",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-22",
+          "2024-01-26",
+          "2024-02-19",
+          "2024-03-08",
+          "2024-03-25",
+          "2024-03-29",
+          "2024-04-01",
+          "2024-04-09",
+          "2024-04-11",
+          "2024-04-17",
+          "2024-05-01",
+          "2024-05-20",
+          "2024-05-23",
+          "2024-06-17",
+          "2024-07-17",
+          "2024-08-15",
+          "2024-09-16",
+          "2024-10-02",
+          "2024-11-01",
+          "2024-11-15",
+          "2024-12-25",
+          "2025-02-19",
+          "2025-02-26",
+          "2025-03-14",
+          "2025-03-31",
+          "2025-04-10",
+          "2025-04-14",
+          "2025-04-18",
+          "2025-05-01",
+          "2025-05-12",
+          "2025-08-15",
+          "2025-09-05",
+          "2025-10-02",
+          "2025-10-22",
+          "2025-11-05",
+          "2025-12-25",
+          "2026-01-15",
+          "2026-01-26",
+          "2026-02-19",
+          "2026-03-03",
+          "2026-03-19",
+          "2026-03-26",
+          "2026-03-31",
+          "2026-04-01",
+          "2026-04-03",
+          "2026-04-14",
+          "2026-05-01",
+          "2026-05-28",
+          "2026-06-26",
+          "2026-08-26",
+          "2026-09-14",
+          "2026-10-02",
+          "2026-10-20",
+          "2026-11-10",
+          "2026-11-24",
+          "2026-12-25",
+          "2027-01-26",
+          "2027-03-26",
+          "2027-04-14",
+          "2028-01-26",
+          "2028-04-14",
+          "2028-05-01",
+          "2028-08-15",
+          "2028-10-02",
+          "2028-12-25",
+          "2029-01-26",
+          "2029-03-30",
+          "2029-05-01",
+          "2029-08-15",
+          "2029-10-02",
+          "2029-12-25",
+          "2030-04-19",
+          "2030-05-01",
+          "2030-08-15",
+          "2030-10-02",
+          "2030-12-25"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using India; 2024-2030 holiday list. Production review source: https://www.rbi.org.in/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "TH.THAILAND",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-26",
+          "2024-04-08",
+          "2024-04-12",
+          "2024-04-15",
+          "2024-04-16",
+          "2024-05-01",
+          "2024-05-06",
+          "2024-05-22",
+          "2024-06-03",
+          "2024-07-22",
+          "2024-07-29",
+          "2024-08-12",
+          "2024-10-14",
+          "2024-10-23",
+          "2024-12-05",
+          "2024-12-10",
+          "2024-12-31",
+          "2025-01-01",
+          "2025-02-12",
+          "2025-04-07",
+          "2025-04-14",
+          "2025-04-15",
+          "2025-05-01",
+          "2025-05-05",
+          "2025-05-12",
+          "2025-06-03",
+          "2025-07-10",
+          "2025-07-28",
+          "2025-08-12",
+          "2025-10-13",
+          "2025-10-23",
+          "2025-12-05",
+          "2025-12-10",
+          "2025-12-31",
+          "2026-01-01",
+          "2026-04-06",
+          "2026-04-13",
+          "2026-04-14",
+          "2026-04-15",
+          "2026-05-01",
+          "2026-05-04",
+          "2026-06-03",
+          "2026-07-28",
+          "2026-08-12",
+          "2026-10-13",
+          "2026-10-23",
+          "2026-12-07",
+          "2026-12-10",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-04-06",
+          "2027-04-13",
+          "2027-04-14",
+          "2027-04-15",
+          "2027-05-03",
+          "2027-05-04",
+          "2027-06-03",
+          "2027-07-28",
+          "2027-08-12",
+          "2027-10-13",
+          "2027-10-25",
+          "2027-12-06",
+          "2027-12-10",
+          "2027-12-31",
+          "2028-01-03",
+          "2028-04-06",
+          "2028-04-13",
+          "2028-04-14",
+          "2028-05-01",
+          "2028-05-04",
+          "2028-06-05",
+          "2028-07-28",
+          "2028-08-14",
+          "2028-10-13",
+          "2028-10-23",
+          "2028-12-05",
+          "2028-12-11",
+          "2029-01-01",
+          "2029-04-06",
+          "2029-04-13",
+          "2029-04-16",
+          "2029-05-01",
+          "2029-05-04",
+          "2029-06-04",
+          "2029-07-30",
+          "2029-08-13",
+          "2029-10-15",
+          "2029-10-23",
+          "2029-12-05",
+          "2029-12-10",
+          "2029-12-31",
+          "2030-01-01",
+          "2030-04-08",
+          "2030-04-15",
+          "2030-04-16",
+          "2030-05-01",
+          "2030-05-06",
+          "2030-06-03",
+          "2030-07-29",
+          "2030-08-12",
+          "2030-10-14",
+          "2030-10-23",
+          "2030-12-05",
+          "2030-12-10",
+          "2030-12-31"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Thailand; 2024-2030 holiday list. Production review source: https://www.bot.or.th/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "TW.TAIWAN",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-08",
+          "2024-02-09",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-02-14",
+          "2024-02-28",
+          "2024-04-04",
+          "2024-04-05",
+          "2024-05-01",
+          "2024-06-10",
+          "2024-09-17",
+          "2024-10-10",
+          "2025-01-01",
+          "2025-01-23",
+          "2025-01-24",
+          "2025-01-27",
+          "2025-01-28",
+          "2025-01-29",
+          "2025-01-30",
+          "2025-01-31",
+          "2025-02-28",
+          "2025-04-03",
+          "2025-04-04",
+          "2025-05-01",
+          "2025-05-30",
+          "2025-10-06",
+          "2025-10-10",
+          "2026-01-01",
+          "2026-02-12",
+          "2026-02-13",
+          "2026-02-16",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-02-19",
+          "2026-02-20",
+          "2026-02-27",
+          "2026-04-03",
+          "2026-04-06",
+          "2026-05-01",
+          "2026-06-19",
+          "2026-09-25",
+          "2026-10-09",
+          "2027-01-01",
+          "2028-02-28",
+          "2028-05-01",
+          "2028-10-10",
+          "2029-01-01",
+          "2029-02-28",
+          "2029-05-01",
+          "2029-10-10",
+          "2030-01-01",
+          "2030-02-28",
+          "2030-05-01",
+          "2030-10-10"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Taiwan; 2024-2030 holiday list. Production review source: https://www.cbc.gov.tw/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "ID.INDONESIA",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-08",
+          "2024-02-09",
+          "2024-02-14",
+          "2024-03-11",
+          "2024-03-12",
+          "2024-03-29",
+          "2024-04-08",
+          "2024-04-09",
+          "2024-04-10",
+          "2024-04-11",
+          "2024-04-12",
+          "2024-04-15",
+          "2024-05-01",
+          "2024-05-09",
+          "2024-05-10",
+          "2024-05-23",
+          "2024-05-24",
+          "2024-06-17",
+          "2024-06-18",
+          "2024-09-16",
+          "2024-11-27",
+          "2024-12-25",
+          "2024-12-26",
+          "2024-12-31",
+          "2025-01-01",
+          "2025-01-27",
+          "2025-01-28",
+          "2025-01-29",
+          "2025-03-28",
+          "2025-03-31",
+          "2025-04-01",
+          "2025-04-02",
+          "2025-04-03",
+          "2025-04-04",
+          "2025-04-07",
+          "2025-04-18",
+          "2025-05-01",
+          "2025-05-12",
+          "2025-05-13",
+          "2025-05-29",
+          "2025-05-30",
+          "2025-06-06",
+          "2025-06-09",
+          "2025-06-27",
+          "2025-09-05",
+          "2025-12-25",
+          "2025-12-26",
+          "2025-12-31",
+          "2026-01-01",
+          "2026-01-16",
+          "2026-02-16",
+          "2026-02-17",
+          "2026-03-18",
+          "2026-03-19",
+          "2026-03-20",
+          "2026-03-23",
+          "2026-03-24",
+          "2026-04-03",
+          "2026-05-01",
+          "2026-05-14",
+          "2026-05-15",
+          "2026-05-27",
+          "2026-05-28",
+          "2026-06-01",
+          "2026-06-16",
+          "2026-08-17",
+          "2026-08-25",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-03-26",
+          "2027-05-06",
+          "2027-06-01",
+          "2027-08-17",
+          "2028-04-14",
+          "2028-05-01",
+          "2028-05-25",
+          "2028-06-01",
+          "2028-08-17",
+          "2028-12-25",
+          "2029-01-01",
+          "2029-03-30",
+          "2029-05-01",
+          "2029-05-10",
+          "2029-06-01",
+          "2029-08-17",
+          "2029-12-25",
+          "2030-01-01",
+          "2030-04-19",
+          "2030-05-01",
+          "2030-05-30",
+          "2030-12-25"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Indonesia; 2024-2030 holiday list. Production review source: https://www.bi.go.id/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "MY.MALAYSIA",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-01-25",
+          "2024-02-01",
+          "2024-02-12",
+          "2024-03-28",
+          "2024-04-10",
+          "2024-04-11",
+          "2024-05-01",
+          "2024-05-22",
+          "2024-06-03",
+          "2024-06-17",
+          "2024-07-08",
+          "2024-09-16",
+          "2024-10-31",
+          "2024-12-25",
+          "2025-01-01",
+          "2025-01-29",
+          "2025-01-30",
+          "2025-02-11",
+          "2025-03-18",
+          "2025-03-31",
+          "2025-04-01",
+          "2025-05-01",
+          "2025-05-12",
+          "2025-06-02",
+          "2025-06-27",
+          "2025-09-01",
+          "2025-09-05",
+          "2025-09-15",
+          "2025-09-16",
+          "2025-10-20",
+          "2025-12-25",
+          "2026-01-01",
+          "2026-02-02",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-03-20",
+          "2026-03-23",
+          "2026-05-01",
+          "2026-05-27",
+          "2026-06-01",
+          "2026-06-17",
+          "2026-08-25",
+          "2026-08-31",
+          "2026-09-16",
+          "2026-11-09",
+          "2026-12-25",
+          "2027-01-01",
+          "2027-01-22",
+          "2027-02-01",
+          "2027-02-24",
+          "2027-03-10",
+          "2027-03-11",
+          "2027-05-17",
+          "2027-05-20",
+          "2027-08-31",
+          "2027-09-16",
+          "2028-02-01",
+          "2028-05-01",
+          "2028-08-31",
+          "2028-12-25",
+          "2029-01-01",
+          "2029-02-01",
+          "2029-05-01",
+          "2029-08-31",
+          "2029-12-25",
+          "2030-01-01",
+          "2030-02-01",
+          "2030-05-01",
+          "2030-09-16",
+          "2030-12-25"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Malaysia; 2024-2030 holiday list. Production review source: https://www.bnm.gov.my/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "PH.PHILIPPINES",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-09",
+          "2024-03-28",
+          "2024-03-29",
+          "2024-04-09",
+          "2024-04-10",
+          "2024-05-01",
+          "2024-06-12",
+          "2024-06-17",
+          "2024-07-24",
+          "2024-08-23",
+          "2024-08-26",
+          "2024-11-01",
+          "2024-12-24",
+          "2024-12-25",
+          "2024-12-30",
+          "2024-12-31",
+          "2025-01-01",
+          "2025-01-29",
+          "2025-04-01",
+          "2025-04-09",
+          "2025-04-17",
+          "2025-04-18",
+          "2025-05-01",
+          "2025-05-12",
+          "2025-06-06",
+          "2025-06-12",
+          "2025-08-21",
+          "2025-08-25",
+          "2025-10-31",
+          "2025-12-08",
+          "2025-12-24",
+          "2025-12-25",
+          "2025-12-30",
+          "2025-12-31",
+          "2026-01-01",
+          "2026-02-17",
+          "2026-03-20",
+          "2026-04-02",
+          "2026-04-03",
+          "2026-04-09",
+          "2026-05-01",
+          "2026-05-27",
+          "2026-06-12",
+          "2026-08-21",
+          "2026-08-31",
+          "2026-11-02",
+          "2026-11-30",
+          "2026-12-08",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-03-10",
+          "2027-03-25",
+          "2027-03-26",
+          "2027-04-09",
+          "2027-05-17",
+          "2027-08-30",
+          "2027-11-01",
+          "2027-11-30",
+          "2027-12-08",
+          "2027-12-30",
+          "2027-12-31",
+          "2028-04-13",
+          "2028-04-14",
+          "2028-05-01",
+          "2028-06-12",
+          "2028-08-21",
+          "2028-08-28",
+          "2028-11-01",
+          "2028-11-30",
+          "2028-12-08",
+          "2028-12-25",
+          "2029-01-01",
+          "2029-03-29",
+          "2029-03-30",
+          "2029-04-09",
+          "2029-05-01",
+          "2029-06-12",
+          "2029-08-21",
+          "2029-08-27",
+          "2029-11-01",
+          "2029-11-30",
+          "2029-12-25",
+          "2029-12-31",
+          "2030-01-01",
+          "2030-04-09",
+          "2030-04-18",
+          "2030-04-19",
+          "2030-05-01",
+          "2030-06-12",
+          "2030-08-21",
+          "2030-08-26",
+          "2030-11-01",
+          "2030-12-25",
+          "2030-12-30",
+          "2030-12-31"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Philippines; 2024-2030 holiday list. Production review source: https://www.bsp.gov.ph/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "BR.BRAZIL",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-03-29",
+          "2024-05-01",
+          "2024-05-30",
+          "2024-11-15",
+          "2024-11-20",
+          "2024-12-25",
+          "2025-01-01",
+          "2025-03-03",
+          "2025-03-04",
+          "2025-04-18",
+          "2025-04-21",
+          "2025-05-01",
+          "2025-06-19",
+          "2025-11-20",
+          "2025-12-25",
+          "2026-01-01",
+          "2026-02-16",
+          "2026-02-17",
+          "2026-04-03",
+          "2026-04-21",
+          "2026-05-01",
+          "2026-06-04",
+          "2026-09-07",
+          "2026-10-12",
+          "2026-11-02",
+          "2026-11-20",
+          "2026-12-25",
+          "2027-01-01",
+          "2027-02-08",
+          "2027-02-09",
+          "2027-03-26",
+          "2027-04-21",
+          "2027-05-27",
+          "2027-09-07",
+          "2027-10-12",
+          "2027-11-02",
+          "2027-11-15",
+          "2028-02-28",
+          "2028-02-29",
+          "2028-04-14",
+          "2028-04-21",
+          "2028-05-01",
+          "2028-06-15",
+          "2028-09-07",
+          "2028-10-12",
+          "2028-11-02",
+          "2028-11-15",
+          "2028-11-20",
+          "2028-12-25",
+          "2029-01-01",
+          "2029-02-12",
+          "2029-02-13",
+          "2029-03-30",
+          "2029-05-01",
+          "2029-05-31",
+          "2029-09-07",
+          "2029-10-12",
+          "2029-11-02",
+          "2029-11-15",
+          "2029-11-20",
+          "2029-12-25",
+          "2030-01-01",
+          "2030-03-04",
+          "2030-03-05",
+          "2030-04-19",
+          "2030-05-01",
+          "2030-06-20",
+          "2030-11-15",
+          "2030-11-20",
+          "2030-12-25"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using Brazil; 2024-2030 holiday list. Production review source: https://www.bcb.gov.br/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "US.NYSE",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1,
+            "substitution": "sunday_to_monday"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 1,
+            "weekday": "monday",
+            "nth": "third"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 2,
+            "weekday": "monday",
+            "nth": "third"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": -2
+          },
+          {
+            "kind": "last_weekday",
+            "month": 5,
+            "weekday": "monday"
+          },
+          {
+            "kind": "fixed",
+            "month": 6,
+            "day": 19,
+            "substitution": "friday_monday"
+          },
+          {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4,
+            "substitution": "friday_monday"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 9,
+            "weekday": "monday",
+            "nth": "first"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "nth": "fourth"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25,
+            "substitution": "friday_monday"
+          }
+        ],
+        "rules_from_year": 2024,
+        "additions": [
+          "2025-01-09"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Statutory recurrence rules cross-checked against QuantLib-Python 1.44 (UnitedStates.NYSE) across 2024-2060; 2024-2030 ad hoc exception window reviewed. Official source: https://www.nyse.com/markets/hours-calendars"
+      }
+    },
+    {
+      "calendar": {
+        "id": "HK.HKEX",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [],
+        "additions": [
+          "2024-01-01",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-03-29",
+          "2024-04-01",
+          "2024-04-04",
+          "2024-05-01",
+          "2024-05-15",
+          "2024-06-10",
+          "2024-07-01",
+          "2024-09-18",
+          "2024-10-01",
+          "2024-10-11",
+          "2024-12-25",
+          "2024-12-26",
+          "2025-01-01",
+          "2025-01-29",
+          "2025-01-30",
+          "2025-01-31",
+          "2025-04-04",
+          "2025-04-18",
+          "2025-04-21",
+          "2025-05-01",
+          "2025-05-05",
+          "2025-07-01",
+          "2025-10-01",
+          "2025-10-07",
+          "2025-10-29",
+          "2025-12-25",
+          "2025-12-26",
+          "2026-01-01",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-02-19",
+          "2026-04-03",
+          "2026-04-06",
+          "2026-04-07",
+          "2026-05-01",
+          "2026-05-25",
+          "2026-06-19",
+          "2026-07-01",
+          "2026-10-01",
+          "2026-10-19",
+          "2026-12-25",
+          "2027-01-01",
+          "2027-03-26",
+          "2027-03-29",
+          "2027-07-01",
+          "2027-10-01",
+          "2028-04-14",
+          "2028-04-17",
+          "2028-05-01",
+          "2028-10-02",
+          "2028-12-25",
+          "2028-12-26",
+          "2029-01-01",
+          "2029-03-30",
+          "2029-04-02",
+          "2029-05-01",
+          "2029-07-02",
+          "2029-10-01",
+          "2029-12-25",
+          "2029-12-26",
+          "2030-01-01",
+          "2030-04-19",
+          "2030-04-22",
+          "2030-05-01",
+          "2030-07-01",
+          "2030-10-01",
+          "2030-12-25",
+          "2030-12-26"
+        ],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Generated with QuantLib-Python 1.44 using HongKong.HKEx; 2024-2030 holiday list. Production review source: https://www.hkex.com.hk/Services/Trading-hours-and-Severe-Weather-Arrangements/Trading-Calendar?sc_lang=en"
+      }
+    },
+    {
+      "calendar": {
+        "id": "US.NERC",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1,
+            "substitution": "sunday_to_monday"
+          },
+          {
+            "kind": "last_weekday",
+            "month": 5,
+            "weekday": "monday"
+          },
+          {
+            "kind": "fixed",
+            "month": 7,
+            "day": 4,
+            "substitution": "sunday_to_monday"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 9,
+            "weekday": "monday",
+            "nth": "first"
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 11,
+            "weekday": "thursday",
+            "nth": "fourth"
+          },
+          {
+            "kind": "fixed",
+            "month": 12,
+            "day": 25,
+            "substitution": "sunday_to_monday"
+          }
+        ],
+        "rules_from_year": 2024,
+        "additions": [],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Statutory recurrence rules cross-checked against QuantLib-Python 1.44 (UnitedStates.NERC) across 2024-2060; 2024-2030 ad hoc exception window reviewed. Official source: https://www.nerc.com/"
+      }
+    },
+    {
+      "calendar": {
+        "id": "UK.LME",
+        "weekend": [
+          "saturday",
+          "sunday"
+        ],
+        "rules": [
+          {
+            "kind": "fixed",
+            "month": 1,
+            "day": 1,
+            "substitution": "following_monday"
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": -2
+          },
+          {
+            "kind": "easter_relative",
+            "offset_days": 1
+          },
+          {
+            "kind": "nth_weekday",
+            "month": 5,
+            "weekday": "monday",
+            "nth": "first"
+          },
+          {
+            "kind": "last_weekday",
+            "month": 5,
+            "weekday": "monday"
+          },
+          {
+            "kind": "last_weekday",
+            "month": 8,
+            "weekday": "monday"
+          },
+          {
+            "kind": "consecutive_fixed",
+            "month": 12,
+            "first_day": 25,
+            "second_day": 26
+          }
+        ],
+        "rules_from_year": 2024,
+        "additions": [],
+        "removals": [],
+        "joint": null,
+        "coverage": {
+          "start": "2024-01-01",
+          "end": "2030-12-31"
+        }
+      },
+      "provenance": {
+        "source": "https://github.com/lballabio/QuantLib",
+        "verified": "2026-11-28",
+        "notes": "Statutory recurrence rules cross-checked against QuantLib-Python 1.44 (UnitedKingdom.Metals) across 2024-2060; 2024-2030 ad hoc exception window reviewed. Official source: https://www.lme.com/en/Trading/Trading-venues/Trading-times-and-calendars"
+      }
+    }
+  ],
+  "money_market": [
+    {
+      "currency": "USD",
+      "day_count": "act_360",
+      "spot_lag": 2,
+      "calendar": "US.SETTLEMENT",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "EUR",
+      "day_count": "act_360",
+      "spot_lag": 2,
+      "calendar": "EUR.TARGET",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "GBP",
+      "day_count": "act_365_f",
+      "spot_lag": 0,
+      "calendar": "GB.LONDON",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "JPY",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "JP.TOKYO",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "CHF",
+      "day_count": "act_360",
+      "spot_lag": 2,
+      "calendar": "CH.ZURICH",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "CAD",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "CANADA.SETTLEMENT",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "AUD",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "AUSTRALIA.SETTLEMENT",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "NZD",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "NEWZEALAND.SETTLEMENT",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "SEK",
+      "day_count": "act_360",
+      "spot_lag": 2,
+      "calendar": "SE.STOCKHOLM",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "NOK",
+      "day_count": "act_360",
+      "spot_lag": 2,
+      "calendar": "NO.OSLO",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "HKD",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "HK.HONGKONG",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "CNY",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "CN.CHINA",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "CNH",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "CN.CHINA",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "SGD",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "SG.SINGAPORE",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "KRW",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "KR.KOREA",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "INR",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "IN.INDIA",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "THB",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "TH.THAILAND",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "TWD",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "TW.TAIWAN",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "IDR",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "ID.INDONESIA",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "MYR",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "MY.MALAYSIA",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "PHP",
+      "day_count": "act_365_f",
+      "spot_lag": 2,
+      "calendar": "PH.PHILIPPINES",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    },
+    {
+      "currency": "BRL",
+      "day_count": "bus252",
+      "spot_lag": 0,
+      "calendar": "BR.BRAZIL",
+      "provenance": {
+        "source": "https://www.opengamma.com/sites/default/files/interest-rate-instruments-and-market-conventions-guide.pdf",
+        "verified": "2026-11-28",
+        "notes": "Plain-deposit convention; production desk review required."
+      }
+    }
+  ],
+  "currency_pairs": [
+    {
+      "base": "EUR",
+      "quote": "USD",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "EUR.TARGET",
+        "US.SETTLEMENT"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "USD",
+      "quote": "JPY",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "JP.TOKYO"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.01,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "GBP",
+      "quote": "USD",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "GB.LONDON",
+        "US.SETTLEMENT"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "AUD",
+      "quote": "USD",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "AUSTRALIA.SETTLEMENT",
+        "US.SETTLEMENT"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "NZD",
+      "quote": "USD",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "NEWZEALAND.SETTLEMENT",
+        "US.SETTLEMENT"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "USD",
+      "quote": "CAD",
+      "spot_lag": 1,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "CANADA.SETTLEMENT"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "USD",
+      "quote": "CHF",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "CH.ZURICH"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "EUR",
+      "quote": "GBP",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "EUR.TARGET",
+        "GB.LONDON"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "EUR",
+      "quote": "JPY",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "EUR.TARGET",
+        "JP.TOKYO"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.01,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "USD",
+      "quote": "HKD",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "HK.HONGKONG"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "USD",
+      "quote": "CNH",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "HK.HONGKONG"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "USD",
+      "quote": "CNY",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "CN.CHINA"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "USD",
+      "quote": "SGD",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "SG.SINGAPORE"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "USD",
+      "quote": "KRW",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "KR.KOREA"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.01,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Independently cross-checked settlement and quotation conventions."
+      },
+      "status": "verified"
+    },
+    {
+      "base": "USD",
+      "quote": "INR",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "IN.INDIA"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Provisional settlement convention; venue review required."
+      },
+      "status": "provisional"
+    },
+    {
+      "base": "USD",
+      "quote": "THB",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "TH.THAILAND"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Provisional settlement convention; venue review required."
+      },
+      "status": "provisional"
+    },
+    {
+      "base": "USD",
+      "quote": "TWD",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "TW.TAIWAN"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Provisional settlement convention; venue review required."
+      },
+      "status": "provisional"
+    },
+    {
+      "base": "USD",
+      "quote": "IDR",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "ID.INDONESIA"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Provisional settlement convention; venue review required."
+      },
+      "status": "provisional"
+    },
+    {
+      "base": "USD",
+      "quote": "MYR",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "MY.MALAYSIA"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Provisional settlement convention; venue review required."
+      },
+      "status": "provisional"
+    },
+    {
+      "base": "USD",
+      "quote": "PHP",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "PH.PHILIPPINES"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Provisional settlement convention; venue review required."
+      },
+      "status": "provisional"
+    },
+    {
+      "base": "USD",
+      "quote": "BRL",
+      "spot_lag": 2,
+      "settlement_calendars": [
+        "US.SETTLEMENT",
+        "BR.BRAZIL"
+      ],
+      "usd_holiday_rule": "include",
+      "pip_size": 0.0001,
+      "forward_point_scale": 1.0,
+      "provenance": {
+        "source": "https://www.cmegroup.com/content/dam/cmegroup/documents/ebs_value-date-calendar.pdf",
+        "verified": "2026-11-28",
+        "notes": "Provisional settlement convention; venue review required."
+      },
+      "status": "provisional"
+    }
+  ],
+  "fx_fixings": [
+    {
+      "id": "WMR.EURUSD.1600.LDN",
+      "pair": {
+        "base": "EUR",
+        "quote": "USD"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "WMR.USDJPY.1600.LDN",
+      "pair": {
+        "base": "USD",
+        "quote": "JPY"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "WMR.GBPUSD.1600.LDN",
+      "pair": {
+        "base": "GBP",
+        "quote": "USD"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "WMR.AUDUSD.1600.LDN",
+      "pair": {
+        "base": "AUD",
+        "quote": "USD"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "WMR.NZDUSD.1600.LDN",
+      "pair": {
+        "base": "NZD",
+        "quote": "USD"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "WMR.USDCAD.1600.LDN",
+      "pair": {
+        "base": "USD",
+        "quote": "CAD"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "WMR.USDCHF.1600.LDN",
+      "pair": {
+        "base": "USD",
+        "quote": "CHF"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "WMR.EURGBP.1600.LDN",
+      "pair": {
+        "base": "EUR",
+        "quote": "GBP"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "WMR.EURJPY.1600.LDN",
+      "pair": {
+        "base": "EUR",
+        "quote": "JPY"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "WMR.USDHKD.1600.LDN",
+      "pair": {
+        "base": "USD",
+        "quote": "HKD"
+      },
+      "fixing_time": "16:00 London",
+      "calendar": "GB.LONDON",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.lseg.com/en/data-analytics/financial-data/fx-rates",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "ECB.EURUSD.1410.CET",
+      "pair": {
+        "base": "EUR",
+        "quote": "USD"
+      },
+      "fixing_time": "14:10 CET",
+      "calendar": "EUR.TARGET",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "TMA.USDCNH.1100.HKG",
+      "pair": {
+        "base": "USD",
+        "quote": "CNH"
+      },
+      "fixing_time": "11:00 Hong Kong",
+      "calendar": "HK.HONGKONG",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://www.tma.org.hk/information/news-press-releases/press-release-launch-of-spot-usdcny-hk-fixing-186",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "SAEC.USDCNY.0915.BEJ",
+      "pair": {
+        "base": "USD",
+        "quote": "CNY"
+      },
+      "fixing_time": "09:15 Beijing",
+      "calendar": "CN.CHINA",
+      "adjustment": "preceding",
+      "provenance": {
+        "source": "https://www.chinamoney.com.cn/english/bmkcpr/",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "KFTC.USDKRW.1530.SEL",
+      "pair": {
+        "base": "USD",
+        "quote": "KRW"
+      },
+      "fixing_time": "15:30 Seoul",
+      "calendar": "KR.KOREA",
+      "adjustment": "preceding",
+      "provenance": {
+        "source": "http://www.smbs.biz/Eng/ExRate/TodayExRate.jsp",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "ABS.USDSGD.1130.SGP",
+      "pair": {
+        "base": "USD",
+        "quote": "SGD"
+      },
+      "fixing_time": "11:30 Singapore",
+      "calendar": "SG.SINGAPORE",
+      "adjustment": "unadjusted",
+      "provenance": {
+        "source": "https://abs.org.sg/rates-sibor",
+        "verified": "2026-11-28",
+        "notes": "Independently verified FX fixing index and calendar."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "PTAX.USDBRL.1600.SAO",
+      "pair": {
+        "base": "USD",
+        "quote": "BRL"
+      },
+      "fixing_time": "16:00 Sao Paulo",
+      "calendar": "BR.BRAZIL",
+      "adjustment": "preceding",
+      "provenance": {
+        "source": "https://www.bcb.gov.br/en/currencyconversion",
+        "verified": "2026-11-28",
+        "notes": "Provisional FX fixing convention; administrator review required."
+      },
+      "status": "provisional"
+    }
+  ]
+}

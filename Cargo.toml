@@ -1,0 +1,71 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "bindings/wasm", "bindings/python", "tools/codegen"]
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["Nnamdi Olisaeloka <nnamdi@sigmafieldlabs.com>"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sigmafieldlabs/tenorquant"
+homepage = "https://sigmafield.app/libraries/tenorquant"
+keywords = ["finance", "derivatives", "risk", "pricing", "wasm"]
+categories = ["finance", "mathematics", "science", "wasm"]
+
+[workspace.dependencies]
+tenorquant-core = { path = "crates/tenorquant-core", version = "0.1.0" }
+tenorquant-market = { path = "crates/tenorquant-market", version = "0.1.0" }
+tenorquant-pricing = { path = "crates/tenorquant-pricing", version = "0.1.0" }
+tenorquant-data = { path = "crates/tenorquant-data", version = "0.1.0" }
+tenorquant-rates = { path = "crates/tenorquant-rates", version = "0.1.0" }
+tenorquant-fx = { path = "crates/tenorquant-fx", version = "0.1.0" }
+tenorquant-credit = { path = "crates/tenorquant-credit", version = "0.1.0" }
+tenorquant-equity = { path = "crates/tenorquant-equity", version = "0.1.0" }
+tenorquant-commodity = { path = "crates/tenorquant-commodity", version = "0.1.0" }
+tenorquant-hybrids = { path = "crates/tenorquant-hybrids", version = "0.1.0" }
+tenorquant-analytics = { path = "crates/tenorquant-analytics", version = "0.1.0" }
+tenorquant-api = { path = "crates/tenorquant-api", version = "0.1.0" }
+tenorquant = { path = "crates/tenorquant", version = "0.1.0", default-features = false }
+
+thiserror = "2.0.12"
+libm = "0.2.16"
+serde = { version = "1.0.228", features = ["derive", "rc"] }
+serde_json = { version = "1.0.140", features = ["float_roundtrip"] }
+schemars = { version = "1.2.3", features = ["preserve_order"] }
+sha2 = { version = "0.11.1", default-features = false }
+csv = "1.3"
+rayon = "1.12"
+proptest = "1.7"
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+wasm-bindgen = "0.2.130"
+js-sys = "0.3.107"
+wasm-bindgen-test = "0.3.80"
+pyo3 = "0.30"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+unreachable_pub = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+dbg_macro = "deny"
+expect_used = "deny"
+panic = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "s"
+lto = true
+panic = "abort"

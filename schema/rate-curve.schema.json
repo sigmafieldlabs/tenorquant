@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RateCurveSpec",
+  "description": "A rates curve specification with optional turn and meeting-step data.",
+  "type": "object",
+  "properties": {
+    "curve": {
+      "description": "Base curve specification.",
+      "$ref": "#/$defs/CurveSpec"
+    },
+    "index": {
+      "description": "Index forecast route.",
+      "$ref": "#/$defs/StrongId"
+    },
+    "turns": {
+      "description": "Optional turn bumps.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Turn"
+      }
+    },
+    "meeting_dates": {
+      "description": "Meeting dates for a step curve.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Date"
+      }
+    }
+  },
+  "required": [
+    "curve",
+    "index",
+    "turns",
+    "meeting_dates"
+  ],
+  "$defs": {
+    "CurveSpec": {
+      "description": "A versioned node-curve specification.",
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "description": "Format version, currently 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "id": {
+          "description": "Curve identifier.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "currency": {
+          "description": "Optional curve currency.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Currency"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valuation_date": {
+          "description": "Valuation date used to convert node dates to times.",
+          "$ref": "#/$defs/Date"
+        },
+        "nodes": {
+          "description": "Node dates in strictly increasing order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Date"
+          }
+        },
+        "interpolation": {
+          "description": "Interpolation method and configuration.",
+          "$ref": "#/$defs/InterpolationMethod"
+        },
+        "extrapolation": {
+          "description": "Extrapolation behaviour.",
+          "$ref": "#/$defs/Extrapolation"
+        },
+        "day_count": {
+          "description": "Day count used to convert dates to year fractions.",
+          "$ref": "#/$defs/DayCount"
+        },
+        "kind": {
+          "description": "Meaning of node values.",
+          "$ref": "#/$defs/CurveValueKind"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "valuation_date",
+        "nodes",
+        "interpolation",
+        "extrapolation",
+        "day_count",
+        "kind"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "InterpolationMethod": {
+      "description": "Interpolation configuration held by a curve specification.",
+      "oneOf": [
+        {
+          "description": "Piecewise linear values.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "linear"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Log-linear discount factors.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "log_linear"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Linear continuously compounded zero rates.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "linear_zero_rate"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Piecewise-flat instantaneous forwards.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "flat_forward"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Hagan–West monotone convex.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "monotone_convex"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Natural cubic spline.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "natural_cubic"
+            }
+          },
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "description": "Clamped cubic spline with endpoint slopes.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "clamped_cubic"
+            },
+            "start_slope": {
+              "description": "Slope at the first node.",
+              "type": "number",
+              "format": "double"
+            },
+            "end_slope": {
+              "description": "Slope at the last node.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "method",
+            "start_slope",
+            "end_slope"
+          ]
+        },
+        {
+          "description": "Least-squares B-spline.",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "b_spline"
+            },
+            "degree": {
+              "description": "Polynomial degree.",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "basis_count": {
+              "description": "Number of basis functions.",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "method",
+            "degree",
+            "basis_count"
+          ]
+        }
+      ]
+    },
+    "Extrapolation": {
+      "description": "Behaviour outside the first or last interpolation node.",
+      "oneOf": [
+        {
+          "description": "Return an error.",
+          "type": "string",
+          "const": "error"
+        },
+        {
+          "description": "Use the endpoint value.",
+          "type": "string",
+          "const": "flat"
+        },
+        {
+          "description": "Use the first or last discrete continuously compounded forward rate.",
+          "type": "string",
+          "const": "flat_forward"
+        }
+      ]
+    },
+    "DayCount": {
+      "description": "A supported accrual day-count convention.",
+      "oneOf": [
+        {
+          "description": "Actual days divided by 360.",
+          "type": "string",
+          "const": "act_360"
+        },
+        {
+          "description": "Actual days divided by 365, fixed.",
+          "type": "string",
+          "const": "act_365_f"
+        },
+        {
+          "description": "Actual days divided by 366 when the period contains 29 February, otherwise 365.",
+          "type": "string",
+          "const": "act_365_l"
+        },
+        {
+          "description": "Actual/actual, split at calendar-year boundaries.",
+          "type": "string",
+          "const": "act_act_isda"
+        },
+        {
+          "description": "Actual/actual using the notional regular ICMA reference periods.",
+          "type": "string",
+          "const": "act_act_icma"
+        },
+        {
+          "description": "US 30/360 bond basis.",
+          "type": "string",
+          "const": "thirty360_bond_basis"
+        },
+        {
+          "description": "30E/360 with both day-of-month values capped at 30.",
+          "type": "string",
+          "const": "thirty_e360"
+        },
+        {
+          "description": "Eurobond 30E/360 with both day-of-month values capped at 30, including February month end.",
+          "type": "string",
+          "const": "thirty360_eurobond"
+        },
+        {
+          "description": "30E/360 ISDA, including February month-end treatment.",
+          "type": "string",
+          "const": "thirty_e360_isda"
+        },
+        {
+          "description": "One whole year per accrual period.",
+          "type": "string",
+          "const": "one_one"
+        },
+        {
+          "description": "Business days divided by 252.",
+          "type": "string",
+          "const": "bus252"
+        }
+      ]
+    },
+    "CurveValueKind": {
+      "description": "The meaning of values returned by a curve.",
+      "oneOf": [
+        {
+          "description": "Discount factors.",
+          "type": "string",
+          "const": "discount_factor"
+        },
+        {
+          "description": "Survival probabilities.",
+          "type": "string",
+          "const": "survival_probability"
+        },
+        {
+          "description": "Arbitrary line values such as spreads.",
+          "type": "string",
+          "const": "line"
+        }
+      ]
+    },
+    "Turn": {
+      "description": "An additive overnight-forward bump applied on one date.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "description": "Turn date.",
+          "$ref": "#/$defs/Date"
+        },
+        "forward_bump": {
+          "description": "Forward-rate bump as a decimal.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "date",
+        "forward_bump"
+      ]
+    }
+  }
+}

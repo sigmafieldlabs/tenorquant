@@ -1,0 +1,38 @@
+{
+  "source": "QuantLib-Python 1.44 Thirty360 and FixedRateCoupon",
+  "cases": [
+    {
+      "name": "non_leap_february",
+      "start": "2026-02-28",
+      "end": "2027-02-28",
+      "isda_default": 1.0,
+      "isda_termination": 0.9944444444444445,
+      "eurobond": 1.0
+    },
+    {
+      "name": "leap_february",
+      "start": "2024-02-29",
+      "end": "2025-02-28",
+      "isda_default": 1.0,
+      "isda_termination": 0.9944444444444445,
+      "eurobond": 0.9972222222222222
+    },
+    {
+      "name": "day_31",
+      "start": "2026-01-31",
+      "end": "2026-03-31",
+      "isda_default": 0.16666666666666666,
+      "isda_termination": 0.16666666666666666,
+      "eurobond": 0.16666666666666666
+    }
+  ],
+  "bond": {
+    "start": "2026-02-28",
+    "end": "2027-02-28",
+    "notional": 1000000.0,
+    "coupon_rate": 0.036,
+    "isda_default": 36000.00000000003,
+    "isda_termination": 35800.00000000005,
+    "eurobond": 36000.00000000003
+  }
+}

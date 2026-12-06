@@ -1,0 +1,51 @@
+[package]
+name = "tenorquant"
+description = "Derivatives pricing, calibration, risk, and analytics for Rust, Python, and WebAssembly."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/examples", "/LICENSE-*"]
+
+[features]
+default = ["parallel", "io"]
+io = []
+parallel = ["tenorquant-core/parallel"]
+schema = [
+    "tenorquant-analytics/schema",
+    "tenorquant-api/schema",
+    "tenorquant-commodity/schema",
+    "tenorquant-core/schema",
+    "tenorquant-data/schema",
+    "tenorquant-equity/schema",
+    "tenorquant-hybrids/schema",
+    "tenorquant-market/schema",
+    "tenorquant-pricing/schema",
+    "tenorquant-rates/schema",
+]
+
+[dependencies]
+tenorquant-core.workspace = true
+tenorquant-market.workspace = true
+tenorquant-pricing.workspace = true
+tenorquant-data.workspace = true
+tenorquant-rates.workspace = true
+tenorquant-fx.workspace = true
+tenorquant-credit.workspace = true
+tenorquant-equity.workspace = true
+tenorquant-commodity.workspace = true
+tenorquant-hybrids.workspace = true
+tenorquant-analytics.workspace = true
+tenorquant-api.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

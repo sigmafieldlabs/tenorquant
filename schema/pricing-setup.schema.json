@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PricingSetup",
+  "description": "Versioned pricing setup mapping product categories and optional trade-level overrides to explicit\n(`ModelId`, `EngineSpec`) choices (`PR01`).\n\nPrevents silent model or engine fallbacks: if neither a trade override nor a category rule\nexists, [`PricingSetup::resolve`] returns a structured [`Error::MissingData`] error.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "name": {
+      "description": "Human-readable setup label (e.g. `\"rates-hw1f-tree\"`, `\"fx-heston-pde2d\"`).",
+      "type": "string"
+    },
+    "category_assignments": {
+      "description": "Category-level `(ModelId, EngineSpec)` assignments keyed by canonical product category.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/ProductModelAssignment"
+      }
+    },
+    "trade_overrides": {
+      "description": "Optional per-trade `(ModelId, EngineSpec)` overrides keyed by trade ID.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/ProductModelAssignment"
+      },
+      "default": {}
+    }
+  },
+  "required": [
+    "schema_version",
+    "name",
+    "category_assignments"
+  ],
+  "$defs": {
+    "ProductModelAssignment": {
+      "description": "Pair of (`ModelId`, `EngineSpec`) assigned to a product category or specific trade (`PR01`).",
+      "type": "object",
+      "properties": {
+        "model_id": {
+          "description": "Identifier of the calibrated model in [`crate::ModelStore`].",
+          "$ref": "#/$defs/StrongId"
+        },
+        "engine": {
+          "description": "Numerical engine specification.",
+          "$ref": "#/$defs/EngineSpec"
+        }
+      },
+      "required": [
+        "model_id",
+        "engine"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "EngineSpec": {
+      "description": "Explicit numerical engine configuration (`PR01` / `PR03`).",
+      "oneOf": [
+        {
+          "description": "Exact closed-form or semi-analytic formula (e.g. Black, Bachelier, Jamshidian, Reiner–Rubinstein).",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "closed_form"
+            }
+          },
+          "required": [
+            "engine"
+          ]
+        },
+        {
+          "description": "Fang & Oosterlee (2008) Fourier-cosine expansion engine.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "cos"
+            },
+            "expansion_terms": {
+              "description": "Number of cosine series terms `N >= 16` (default `128`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "truncation_std_devs": {
+              "description": "Cumulant truncation range multiple `L > 0` (default `10.0`).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "engine",
+            "expansion_terms",
+            "truncation_std_devs"
+          ]
+        },
+        {
+          "description": "Carr & Madan (1999) damped Fourier integration engine.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "carr_madan"
+            },
+            "grid_points": {
+              "description": "Number of quadrature frequencies `N >= 32` (default `256`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "damping_alpha": {
+              "description": "Damping exponent `alpha > 0` (default `1.25`).",
+              "type": "number",
+              "format": "double"
+            },
+            "frequency_step": {
+              "description": "Frequency step `eta > 0` (default `0.15`).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "engine",
+            "grid_points",
+            "damping_alpha",
+            "frequency_step"
+          ]
+        },
+        {
+          "description": "1D recombining trinomial tree engine for European, Bermudan, American, and barrier payoffs.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "trinomial_tree"
+            },
+            "steps": {
+              "description": "Number of time slices `>= 4` (default `100`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "engine",
+            "steps"
+          ]
+        },
+        {
+          "description": "1D Crank–Nicolson finite-difference PDE engine with Rannacher initial damping steps.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "pde1_d"
+            },
+            "space_steps": {
+              "description": "Number of interior spatial grid nodes `>= 20` (default `160`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "time_steps": {
+              "description": "Number of time steps `>= 8` (default `80`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "std_devs": {
+              "description": "Spatial half-width in model standard deviations (`> 0`, default `5.5`).",
+              "type": "number",
+              "format": "double"
+            },
+            "rannacher_steps": {
+              "description": "Number of initial fully implicit (`theta = 1`) Rannacher half-steps (default `2`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "engine",
+            "space_steps",
+            "time_steps",
+            "std_devs",
+            "rannacher_steps"
+          ]
+        },
+        {
+          "description": "2D Alternating Direction Implicit (ADI) Hundsdorfer–Verwer finite-difference PDE engine.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "pde2_d"
+            },
+            "x_steps": {
+              "description": "Number of spatial nodes along factor 1 (`>= 12`, default `50`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "y_steps": {
+              "description": "Number of spatial nodes along factor 2 (`>= 12`, default `30`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "time_steps": {
+              "description": "Number of ADI time steps (`>= 6`, default `40`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "std_devs": {
+              "description": "Spatial half-width in standard deviations (`> 0`, default `4.5`).",
+              "type": "number",
+              "format": "double"
+            },
+            "theta": {
+              "description": "ADI implicitness parameter `theta in [0.5, 1.0]` (default `0.5 + 0.5*(1 - sqrt(3)/3)` or `0.5`).",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "engine",
+            "x_steps",
+            "y_steps",
+            "time_steps",
+            "std_devs",
+            "theta"
+          ]
+        },
+        {
+          "description": "Seeded pseudo-random (`Pcg64`) or quasi-random (`SobolGenerator` + `BrownianBridge`) Monte Carlo engine.",
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "monte_carlo"
+            },
+            "paths": {
+              "description": "Number of simulated paths (`>= 16`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "seed": {
+              "description": "Deterministic 64-bit seed (`Pcg64` seed or Sobol digital-scramble seed).",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "quasi_random": {
+              "description": "Whether to use `SobolGenerator` (`true`) instead of `Pcg64` (`false`).",
+              "type": "boolean"
+            },
+            "antithetic": {
+              "description": "Whether to pair each path with its antithetic shock `-Z`.",
+              "type": "boolean"
+            },
+            "brownian_bridge": {
+              "description": "Whether to construct Wiener increments via `BrownianBridge`.",
+              "type": "boolean"
+            },
+            "lsmc_basis": {
+              "description": "Optional Longstaff–Schwartz regression basis for Bermudan/American exercise.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LsmcBasisSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "smoothing_half_width": {
+              "description": "Optional Savine–Andreasen ramp half-width `epsilon > 0` for smoothed pathwise AD.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          "required": [
+            "engine",
+            "paths",
+            "seed",
+            "quasi_random",
+            "antithetic",
+            "brownian_bridge"
+          ]
+        }
+      ]
+    },
+    "LsmcBasisSpec": {
+      "description": "Serializable basis specification for Longstaff–Schwartz Monte Carlo regression (`PR01` / `PR03`).",
+      "oneOf": [
+        {
+          "description": "Standard monomials up to `degree`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "monomial"
+            },
+            "degree": {
+              "description": "Maximum polynomial degree (`>= 1`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "degree"
+          ]
+        },
+        {
+          "description": "Probabilist/Laguerre polynomials up to `degree`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "laguerre"
+            },
+            "degree": {
+              "description": "Maximum Laguerre order (`>= 1`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "degree"
+          ]
+        },
+        {
+          "description": "Exponentially damped Laguerre basis up to `degree` (Longstaff & Schwartz 2001).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "weighted_laguerre"
+            },
+            "degree": {
+              "description": "Maximum damped Laguerre order (`>= 1`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "degree"
+          ]
+        }
+      ]
+    }
+  }
+}

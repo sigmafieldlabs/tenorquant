@@ -1,0 +1,65 @@
+{
+  "source": "QuantLib-Python 1.44 RiskyBondEngine, AssetSwap, and IsdaCdsEngine",
+  "convention": "New-issue par asset swap with a front stub, using the risky-bond clean price and a synthetic Act/360 three-month floating index; basis = CDS fair spread - asset-swap fair spread",
+  "trade_date": "2026-02-10",
+  "maturity": "2029-06-20",
+  "notional": 1000000.0,
+  "bond_coupon": 0.05,
+  "cds_coupon": 0.01,
+  "recovery_rate": 0.4,
+  "hazard_rate": 0.02,
+  "discount_continuous_rate": 0.03,
+  "discount_day_count": "Act/365F",
+  "premium_day_count": "Act/360",
+  "bond_clean_price": 102.59235751856221,
+  "asset_swap_spread": 0.020301661822236965,
+  "asset_swap_spread_including_upfront": 0.012269993615848459,
+  "asset_swap_npv_including_upfront_at_fair": 0.0,
+  "cds_fair_spread": 0.01189038213664822,
+  "basis": -0.008411279685588744,
+  "basis_including_upfront": -0.0003796114792002387,
+  "bond_schedule": [
+    "2026-02-10",
+    "2026-03-20",
+    "2026-06-22",
+    "2026-09-21",
+    "2026-12-21",
+    "2027-03-22",
+    "2027-06-21",
+    "2027-09-20",
+    "2027-12-20",
+    "2028-03-20",
+    "2028-06-20",
+    "2028-09-20",
+    "2028-12-20",
+    "2029-03-20",
+    "2029-06-20"
+  ],
+  "cds_schedule": [
+    "2025-12-22",
+    "2026-03-20",
+    "2026-06-22",
+    "2026-09-21",
+    "2026-12-21",
+    "2027-03-22",
+    "2027-06-21",
+    "2027-09-20",
+    "2027-12-20",
+    "2028-03-20",
+    "2028-06-20",
+    "2028-09-20",
+    "2028-12-20",
+    "2029-03-20",
+    "2029-06-20"
+  ],
+  "survival": [
+    {
+      "date": "2026-02-10",
+      "value": 1.0
+    },
+    {
+      "date": "2029-06-20",
+      "value": 0.9350286745537469
+    }
+  ]
+}

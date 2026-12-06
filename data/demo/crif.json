@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "portfolio_id": "NETTING.SET.01",
+  "calculation_currency": "USD",
+  "records": [
+    {
+      "trade_id": "IRS-USD-5Y",
+      "risk_type": "Risk_IRCurve",
+      "qualifier": "USD",
+      "bucket": "USD",
+      "label1": "5Y",
+      "label2": "OIS",
+      "amount_usd": 4500.0
+    },
+    {
+      "trade_id": "FX-EURUSD-6M",
+      "risk_type": "Risk_FX",
+      "qualifier": "EUR",
+      "bucket": "EUR",
+      "label1": "",
+      "label2": "",
+      "amount_usd": -12000.0
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AssetHistoryDocument",
+  "description": "Versioned JSON document persisting dividend, borrow, and commodity price histories (`schema/asset-history.schema.json`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "dataset_id": {
+      "description": "Dataset identifier.",
+      "type": "string"
+    },
+    "provenance": {
+      "description": "Dataset provenance.",
+      "$ref": "#/$defs/Provenance"
+    },
+    "dividends": {
+      "description": "Chronological dividend history entries.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DividendHistoryEntry"
+      },
+      "default": []
+    },
+    "borrow_rates": {
+      "description": "Chronological borrow-rate observations.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BorrowRateObservation"
+      },
+      "default": []
+    },
+    "commodity_prices": {
+      "description": "Chronological commodity settlement observations.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CommodityPriceObservation"
+      },
+      "default": []
+    },
+    "hash": {
+      "description": "Deterministic SHA-256 content hash computed with `hash == \"\"`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "provenance",
+    "hash"
+  ],
+  "$defs": {
+    "Provenance": {
+      "description": "Source and review metadata attached to every built-in reference entry.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Document, administrator, exchange, or reference-generator URL.",
+          "type": "string"
+        },
+        "verified": {
+          "description": "The date on which the entry was generated or reviewed.",
+          "$ref": "#/$defs/Date"
+        },
+        "notes": {
+          "description": "Optional scope and maintenance notes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "verified"
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "DividendHistoryEntry": {
+      "description": "Realised or announced historical dividend record (`DA02` / `EQ02`).",
+      "type": "object",
+      "properties": {
+        "underlying": {
+          "description": "Underlying stock or index identifier (e.g. `\"AAPL\"`, `\"SPX\"`, `\"0700.HK\"`).",
+          "type": "string"
+        },
+        "ex_date": {
+          "description": "Ex-dividend date.",
+          "$ref": "#/$defs/Date"
+        },
+        "payment_date": {
+          "description": "Cash payment date (`>= ex_date`).",
+          "$ref": "#/$defs/Date"
+        },
+        "cash_amount": {
+          "description": "Gross cash dividend per share or index point (`>= 0.0`).",
+          "type": "number",
+          "format": "double"
+        },
+        "proportional_yield": {
+          "description": "Optional proportional yield fraction in `[0, 1)`.",
+          "type": "number",
+          "format": "double",
+          "default": 0.0
+        },
+        "currency": {
+          "description": "Payment currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "is_special": {
+          "description": "Whether this distribution is an extraordinary/special dividend triggering OCC/HKEX strike adjustment.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "underlying",
+        "ex_date",
+        "payment_date",
+        "cash_amount",
+        "currency"
+      ]
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "BorrowRateObservation": {
+      "description": "Historical stock/index borrow or implied-repo fee observation (`DA02` / `EQ02`).",
+      "type": "object",
+      "properties": {
+        "underlying": {
+          "description": "Underlying stock or index identifier.",
+          "type": "string"
+        },
+        "date": {
+          "description": "Observation date.",
+          "$ref": "#/$defs/Date"
+        },
+        "borrow_rate": {
+          "description": "Annualised borrow fee / repo spread in decimal rate units (e.g. `0.0045` = `45bp`).",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "underlying",
+        "date",
+        "borrow_rate"
+      ]
+    },
+    "CommodityPriceObservation": {
+      "description": "Historical commodity spot, futures contract-month, or LME prompt settlement observation (`DA02` / `CM01`).",
+      "type": "object",
+      "properties": {
+        "commodity_id": {
+          "description": "Commodity or contract identifier (e.g. `\"NYMEX.CL.FUT\"`, `\"WTI.CUSHING\"`, `\"LME.CA.3M\"`).",
+          "type": "string"
+        },
+        "observation_date": {
+          "description": "Trade / publication date.",
+          "$ref": "#/$defs/Date"
+        },
+        "contract_month": {
+          "description": "Optional contract month for listed monthly futures (`None` for spot or rolling LME 3M).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContractMonth"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prompt_date": {
+          "description": "Optional explicit prompt / delivery date (`>= observation_date`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "settlement_price": {
+          "description": "Official settlement price in `currency` per `unit`.",
+          "type": "number",
+          "format": "double"
+        },
+        "unit": {
+          "description": "Physical unit of measure for `settlement_price`.",
+          "$ref": "#/$defs/UnitOfMeasure"
+        },
+        "currency": {
+          "description": "Quotation currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "volume": {
+          "description": "Optional daily traded volume in contracts/lots.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "open_interest": {
+          "description": "Optional end-of-day open interest in contracts/lots.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "required": [
+        "commodity_id",
+        "observation_date",
+        "settlement_price",
+        "unit",
+        "currency"
+      ]
+    },
+    "ContractMonth": {
+      "description": "Delivery / expiration contract month (`(year, month)` with `month` in `1..=12`, `CO02`).",
+      "type": "object",
+      "properties": {
+        "year": {
+          "description": "Four-digit Gregorian calendar year (e.g. `2027`).",
+          "type": "integer",
+          "format": "int32"
+        },
+        "month": {
+          "description": "Calendar month in `1..=12` (`1` = January / `F`, `12` = December / `Z`).",
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        }
+      },
+      "required": [
+        "year",
+        "month"
+      ]
+    },
+    "UnitOfMeasure": {
+      "description": "Physical or financial unit of measure (`CO01` / `DA01` / `PR01`).",
+      "oneOf": [
+        {
+          "description": "US petroleum barrel (`42` US gallons, `0.158987294928` m^3).",
+          "type": "string",
+          "const": "barrel"
+        },
+        {
+          "description": "US liquid gallon (`1/42` barrel).",
+          "type": "string",
+          "const": "gallon"
+        },
+        {
+          "description": "Cubic meter (`1000` liters).",
+          "type": "string",
+          "const": "cubic_meter"
+        },
+        {
+          "description": "Metric ton / tonne (`1000` kg, `2204.62262185` lb).",
+          "type": "string",
+          "const": "metric_ton"
+        },
+        {
+          "description": "US short ton (`2000` lb, `907.18474` kg).",
+          "type": "string",
+          "const": "short_ton"
+        },
+        {
+          "description": "Kilogram (`1` kg).",
+          "type": "string",
+          "const": "kilogram"
+        },
+        {
+          "description": "Avoirdupois pound (`0.45359237` kg).",
+          "type": "string",
+          "const": "pound"
+        },
+        {
+          "description": "Troy ounce for precious metals (`0.0311034768` kg).",
+          "type": "string",
+          "const": "troy_ounce"
+        },
+        {
+          "description": "Million British thermal units (`10` therms, `1.05505585` GJ).",
+          "type": "string",
+          "const": "mm_btu"
+        },
+        {
+          "description": "Natural-gas therm (`0.1` MMBtu).",
+          "type": "string",
+          "const": "therm"
+        },
+        {
+          "description": "Megawatt-hour (`3.6` GJ).",
+          "type": "string",
+          "const": "megawatt_hour"
+        },
+        {
+          "description": "Gigajoule (`1` GJ).",
+          "type": "string",
+          "const": "gigajoule"
+        },
+        {
+          "description": "Agricultural bushel.",
+          "type": "string",
+          "const": "bushel"
+        },
+        {
+          "description": "Single equity share.",
+          "type": "string",
+          "const": "share"
+        },
+        {
+          "description": "Single equity/commodity index point.",
+          "type": "string",
+          "const": "index_point"
+        },
+        {
+          "description": "Listed futures/option contract lot.",
+          "type": "string",
+          "const": "contract"
+        }
+      ]
+    }
+  }
+}

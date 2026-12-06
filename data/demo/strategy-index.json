@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "index_id": "HKEX.HSI.VT15",
+  "name": "HSI Futures 15% Volatility Target Excess Return Index",
+  "currency": "HKD",
+  "base_level": 100.0,
+  "target_volatility": 0.15,
+  "vol_window_days": 10,
+  "annualisation_factor": 252.0,
+  "execution_lag_days": 1,
+  "max_leverage": 1.5,
+  "initial_exposure": 1.0,
+  "no_trade_band": 0.02,
+  "annual_fee_rate": 0.005
+}

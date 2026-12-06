@@ -1,0 +1,46 @@
+[package]
+name = "tenorquant-analytics"
+description = "Quote sensitivities, P&L explain, historical/PCA VaR, FRTB SBM, XVA/WWR CVA, SA-CCR, ISDA SIMM, and strategy analytics for TenorQuant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+include = ["/src", "/LICENSE-*"]
+
+[features]
+default = []
+schema = [
+    "dep:schemars",
+    "tenorquant-core/schema",
+    "tenorquant-data/schema",
+    "tenorquant-market/schema",
+    "tenorquant-pricing/schema",
+]
+
+[dependencies]
+schemars = { workspace = true, optional = true }
+tenorquant-core.workspace = true
+tenorquant-data.workspace = true
+tenorquant-market.workspace = true
+tenorquant-pricing.workspace = true
+tenorquant-rates.workspace = true
+libm.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tenorquant-commodity.workspace = true
+tenorquant-credit.workspace = true
+tenorquant-equity.workspace = true
+
+[lints]
+workspace = true

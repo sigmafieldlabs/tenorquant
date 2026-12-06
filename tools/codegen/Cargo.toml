@@ -1,0 +1,27 @@
+[package]
+name = "tenorquant-codegen"
+description = "Generate TenorQuant JSON Schemas from Rust types."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+tenorquant-analytics = { workspace = true, features = ["schema"] }
+tenorquant-api = { workspace = true, features = ["schema"] }
+tenorquant-commodity = { workspace = true, features = ["schema"] }
+tenorquant-credit = { workspace = true, features = ["schema"] }
+tenorquant-data = { workspace = true, features = ["schema"] }
+tenorquant-equity = { workspace = true, features = ["schema"] }
+tenorquant-fx = { workspace = true, features = ["schema"] }
+tenorquant-hybrids = { workspace = true, features = ["schema"] }
+tenorquant-pricing = { workspace = true, features = ["schema"] }
+tenorquant-rates = { workspace = true, features = ["schema"] }
+tenorquant-market = { workspace = true, features = ["schema"] }
+schemars.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

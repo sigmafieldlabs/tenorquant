@@ -1,0 +1,137 @@
+{
+  "source": "QuantLib-Python 1.44 MtMCrossCurrencyBasisSwap and DiscountingMtMCrossCurrencyBasisSwapEngine",
+  "timing_reference_limit": "QuantLib reset timing is an approximation; see QuantLib issue 2399. TenorQuant fixing/payment separation is tested independently.",
+  "valuation_date": "2026-01-01",
+  "maturity": "2028-01-01",
+  "frequency": "Semiannual",
+  "spot_eurusd": 1.2,
+  "initial_eur_notional": 1000000.0,
+  "initial_usd_notional": 1200000.0,
+  "usd_projection_continuous_rate": 0.05,
+  "eur_projection_continuous_rate": 0.02,
+  "eur_collateral_continuous_rate": 0.025,
+  "curve_day_count": "Act/365F",
+  "coupon_day_count": "Act/360",
+  "usd_spread": 0.001,
+  "eur_spread": 0.0,
+  "reset_leg": "USD",
+  "pay_leg": "USD",
+  "reset_fixing_days": 2,
+  "reset_fixing_calendar": "US settlement",
+  "exchange_rate_manager_eurusd": 1.2,
+  "npv_usd": -14107.074070106242,
+  "usd_leg_npv": -2331.7553504997404,
+  "eur_leg_npv": -11775.318719606501,
+  "usd_leg_in_ccy_npv": -2331.7553504997404,
+  "eur_leg_in_ccy_npv": -9815.454396915073,
+  "usd_leg_bps": -233.1755350499903,
+  "eur_leg_bps": 236.10144233044784,
+  "fair_usd_spread": -0.005049980357965873,
+  "fair_eur_spread": 0.005975005459882777,
+  "reset_notionals": [
+    1200000.0,
+    1214636.487112417,
+    1230293.875039633,
+    1245385.1561770367
+  ],
+  "reset_rates": [
+    1.2,
+    1.214636487112417,
+    1.2302938750396328,
+    1.2453851561770366
+  ],
+  "initial_exchange_date": "January 2nd, 2026",
+  "reset_cashflow_dates": [
+    "July 1st, 2026",
+    "January 4th, 2027",
+    "July 1st, 2027"
+  ],
+  "final_exchange_date": "January 3rd, 2028",
+  "usd_schedule": [
+    "January 2nd, 2026",
+    "July 1st, 2026",
+    "January 4th, 2027",
+    "July 1st, 2027",
+    "January 3rd, 2028"
+  ],
+  "eur_schedule": [
+    "January 2nd, 2026",
+    "July 1st, 2026",
+    "January 4th, 2027",
+    "July 1st, 2027",
+    "January 3rd, 2028"
+  ],
+  "usd_leg_flows": [
+    {
+      "date": "January 2nd, 2026",
+      "amount": null
+    },
+    {
+      "date": "July 1st, 2026",
+      "amount": null
+    },
+    {
+      "date": "July 1st, 2026",
+      "amount": null
+    },
+    {
+      "date": "January 4th, 2027",
+      "amount": null
+    },
+    {
+      "date": "January 4th, 2027",
+      "amount": null
+    },
+    {
+      "date": "July 1st, 2027",
+      "amount": null
+    },
+    {
+      "date": "July 1st, 2027",
+      "amount": null
+    },
+    {
+      "date": "January 3rd, 2028",
+      "amount": null
+    },
+    {
+      "date": "January 3rd, 2028",
+      "amount": null
+    }
+  ],
+  "eur_leg_flows": [
+    {
+      "date": "January 2nd, 2026",
+      "amount": -1000000.0
+    },
+    {
+      "date": "July 1st, 2026",
+      "amount": 9911.813524069003
+    },
+    {
+      "date": "January 4th, 2027",
+      "amount": 10299.251257769982
+    },
+    {
+      "date": "July 1st, 2027",
+      "amount": 9801.14432100998
+    },
+    {
+      "date": "January 3rd, 2028",
+      "amount": 10243.89391134095
+    },
+    {
+      "date": "January 3rd, 2028",
+      "amount": 1000000.0
+    }
+  ],
+  "start_discounts": [
+    0.9998630230808251,
+    0.9999315091949174
+  ],
+  "end_discounts": [
+    0.9045895513293777,
+    0.9510991280247174
+  ],
+  "npv_date_discount": 1.0
+}

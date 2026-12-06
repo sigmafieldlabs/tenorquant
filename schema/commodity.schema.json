@@ -1,0 +1,560 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommodityDocument",
+  "description": "Versioned JSON document bundling commodity indices, listed futures, and option contracts (`CM01/AP06`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "indices": {
+      "description": "Commodity benchmark indices.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CommodityIndex"
+      }
+    },
+    "future_contracts": {
+      "description": "Listed commodity futures contracts.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CommodityFutureContract"
+      },
+      "default": []
+    },
+    "option_contracts": {
+      "description": "Listed / cleared commodity option contracts.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CommodityOptionContract"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "schema_version",
+    "indices"
+  ],
+  "$defs": {
+    "CommodityIndex": {
+      "description": "Published physical or benchmark commodity index (`CM01`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Canonical index identifier (e.g. `\"WTI\"`, `\"BRENT\"`, `\"HENRY_HUB\"`, `\"LME_COPPER\"`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "name": {
+          "description": "Human-readable benchmark description.",
+          "type": "string"
+        },
+        "sector": {
+          "description": "Commodity sector classification.",
+          "$ref": "#/$defs/CommoditySector"
+        },
+        "currency": {
+          "description": "Quotation currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "unit": {
+          "description": "Standard quotation unit (`$/unit`, e.g. `Barrel`, `MmBtu`, `MetricTon`, `TroyOunce`).",
+          "$ref": "#/$defs/UnitOfMeasure"
+        },
+        "pricing_calendar": {
+          "description": "Publication / pricing business-day calendar.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "settlement_type": {
+          "description": "Physical or cash settlement convention.",
+          "$ref": "#/$defs/AssetSettlementType"
+        },
+        "verification": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification"
+        },
+        "provenance": {
+          "description": "Rulebook provenance.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "sector",
+        "currency",
+        "unit",
+        "pricing_calendar",
+        "settlement_type",
+        "verification",
+        "provenance"
+      ]
+    },
+    "StrongId": {
+      "description": "Canonical non-empty identifier text without surrounding whitespace.",
+      "type": "string",
+      "minLength": 1
+    },
+    "CommoditySector": {
+      "description": "Physical commodity sector / supervisory hedging-set family (`CM01` / `AN04` `SA-CCR`).",
+      "oneOf": [
+        {
+          "description": "Crude oil, refined products, natural gas, coal (`SA-CCR` hedging set `\"ENERGY\"`, `SF = 18%`).",
+          "type": "string",
+          "const": "energy"
+        },
+        {
+          "description": "Gold, silver, platinum, palladium (`SA-CCR` hedging set `\"PRECIOUS_METALS\"`, `SF = 18%`).",
+          "type": "string",
+          "const": "precious_metals"
+        },
+        {
+          "description": "Base & industrial metals (`LME` copper, aluminium, zinc, nickel; `SF = 18%`).",
+          "type": "string",
+          "const": "industrial_metals"
+        },
+        {
+          "description": "Grains, oilseeds, livestock, softs (`SA-CCR` hedging set `\"AGRICULTURAL\"`, `SF = 18%`).",
+          "type": "string",
+          "const": "agriculture"
+        },
+        {
+          "description": "Wholesale electric power (`SA-CCR` `\"ENERGY\"` electricity sub-class, `SF = 40%`).",
+          "type": "string",
+          "const": "electricity"
+        },
+        {
+          "description": "Carbon allowances and environmental certificates (`SF = 18%`).",
+          "type": "string",
+          "const": "carbon_emissions"
+        }
+      ]
+    },
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "UnitOfMeasure": {
+      "description": "Physical or financial unit of measure (`CO01` / `DA01` / `PR01`).",
+      "oneOf": [
+        {
+          "description": "US petroleum barrel (`42` US gallons, `0.158987294928` m^3).",
+          "type": "string",
+          "const": "barrel"
+        },
+        {
+          "description": "US liquid gallon (`1/42` barrel).",
+          "type": "string",
+          "const": "gallon"
+        },
+        {
+          "description": "Cubic meter (`1000` liters).",
+          "type": "string",
+          "const": "cubic_meter"
+        },
+        {
+          "description": "Metric ton / tonne (`1000` kg, `2204.62262185` lb).",
+          "type": "string",
+          "const": "metric_ton"
+        },
+        {
+          "description": "US short ton (`2000` lb, `907.18474` kg).",
+          "type": "string",
+          "const": "short_ton"
+        },
+        {
+          "description": "Kilogram (`1` kg).",
+          "type": "string",
+          "const": "kilogram"
+        },
+        {
+          "description": "Avoirdupois pound (`0.45359237` kg).",
+          "type": "string",
+          "const": "pound"
+        },
+        {
+          "description": "Troy ounce for precious metals (`0.0311034768` kg).",
+          "type": "string",
+          "const": "troy_ounce"
+        },
+        {
+          "description": "Million British thermal units (`10` therms, `1.05505585` GJ).",
+          "type": "string",
+          "const": "mm_btu"
+        },
+        {
+          "description": "Natural-gas therm (`0.1` MMBtu).",
+          "type": "string",
+          "const": "therm"
+        },
+        {
+          "description": "Megawatt-hour (`3.6` GJ).",
+          "type": "string",
+          "const": "megawatt_hour"
+        },
+        {
+          "description": "Gigajoule (`1` GJ).",
+          "type": "string",
+          "const": "gigajoule"
+        },
+        {
+          "description": "Agricultural bushel.",
+          "type": "string",
+          "const": "bushel"
+        },
+        {
+          "description": "Single equity share.",
+          "type": "string",
+          "const": "share"
+        },
+        {
+          "description": "Single equity/commodity index point.",
+          "type": "string",
+          "const": "index_point"
+        },
+        {
+          "description": "Listed futures/option contract lot.",
+          "type": "string",
+          "const": "contract"
+        }
+      ]
+    },
+    "AssetSettlementType": {
+      "description": "Settlement convention for equity, commodity, and hybrid contracts (`PR01`).",
+      "oneOf": [
+        {
+          "description": "Cash settlement on settlement date (`DF(T_settle)` discounting).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cash"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Physical delivery of underlying shares or physical commodity lots at `location`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "physical_delivery"
+            },
+            "location": {
+              "description": "Optional delivery hub / warehouse location (e.g. `\"Cushing, OK\"`, `\"LME Approved Warehouse\"`).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "notice_lag_days": {
+              "description": "Notice / tender period lag in business days prior to delivery.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Daily futures-style variation margining (`DF = 1.0` undiscounted payoff expectation under risk-neutral measure).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "futures_style_margining"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "ConventionVerification": {
+      "description": "Verification status of a reference-data convention.",
+      "oneOf": [
+        {
+          "description": "The convention has not been independently verified for production use.",
+          "type": "string",
+          "const": "provisional"
+        },
+        {
+          "description": "The convention has been independently checked against the cited market references.",
+          "type": "string",
+          "const": "verified"
+        }
+      ]
+    },
+    "Provenance": {
+      "description": "Source and review metadata attached to every built-in reference entry.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Document, administrator, exchange, or reference-generator URL.",
+          "type": "string"
+        },
+        "verified": {
+          "description": "The date on which the entry was generated or reviewed.",
+          "$ref": "#/$defs/Date"
+        },
+        "notes": {
+          "description": "Optional scope and maintenance notes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "verified"
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "CommodityFutureContract": {
+      "description": "Listed commodity futures contract specification (`CM01`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Contract convention identifier (e.g. `\"NYMEX.CL.FUT\"`, `\"ICE.BRN.FUT\"`, `\"LME.CA.3M\"`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "underlying_index": {
+          "description": "Underlying commodity benchmark index.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "exchange": {
+          "description": "Exchange venue code.",
+          "type": "string"
+        },
+        "currency": {
+          "description": "Quotation and margin currency.",
+          "$ref": "#/$defs/Currency"
+        },
+        "contract_size": {
+          "description": "Physical lot size per contract (`Quantity`, e.g. `1000 Barrel` or `42000 Gallon`).",
+          "$ref": "#/$defs/Quantity"
+        },
+        "tick_size": {
+          "description": "Minimum price fluctuation (`> 0`).",
+          "type": "number",
+          "format": "double"
+        },
+        "prompt_rule": {
+          "description": "Expiration / prompt-date rule.",
+          "$ref": "#/$defs/PromptDateRule"
+        },
+        "pricing_calendar": {
+          "description": "Exchange trading calendar.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "settlement_type": {
+          "description": "Settlement / variation-margin convention.",
+          "$ref": "#/$defs/AssetSettlementType"
+        },
+        "verification": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification"
+        },
+        "provenance": {
+          "description": "Rulebook provenance.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "underlying_index",
+        "exchange",
+        "currency",
+        "contract_size",
+        "tick_size",
+        "prompt_rule",
+        "pricing_calendar",
+        "settlement_type",
+        "verification",
+        "provenance"
+      ]
+    },
+    "Quantity": {
+      "description": "Finite quantity tagged with an explicit [`UnitOfMeasure`] (`PR01`).",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "Quantity magnitude.",
+          "type": "number",
+          "format": "double"
+        },
+        "unit": {
+          "description": "Unit of measure.",
+          "$ref": "#/$defs/UnitOfMeasure"
+        }
+      },
+      "required": [
+        "amount",
+        "unit"
+      ]
+    },
+    "PromptDateRule": {
+      "description": "Deterministic exchange expiration / prompt-date rule for commodity futures (`CM01`).",
+      "oneOf": [
+        {
+          "description": "CME NYMEX Light Sweet Crude Oil (`CL`): 3 business days prior to the 25th calendar day of\nthe month preceding the delivery month; if the 25th is not a business day, 4 business days\nprior to the 25th (`== 3` business days prior to the preceding business day).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "nymex_wti"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "ICE Futures Europe Brent Crude (`BRN`): last business day of the second month preceding the\ndelivery month.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ice_brent"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "CME NYMEX Henry Hub Natural Gas (`NG`): 3 business days prior to the first calendar day of\nthe delivery month.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "nymex_henry_hub"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Last business day of the month preceding the delivery month (e.g. NYMEX `RBOB` / `ULSD`).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "last_business_day_preceding_month"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "CME COMEX Metals (`GC`): third-to-last business day of the delivery month.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "comex_metals"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Monthly LME Third-Wednesday prompt on joint `UK.LME` + `US.SETTLEMENT` calendars.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "lme_third_wednesday"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "CommodityOptionContract": {
+      "description": "Listed or cleared commodity option contract specification (`CM01` / `CM04`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Option convention identifier (e.g. `\"NYMEX.LO.OPT\"`, `\"NYMEX.APO.WTI\"`).",
+          "$ref": "#/$defs/StrongId"
+        },
+        "underlying_future": {
+          "description": "Underlying futures contract convention.",
+          "$ref": "#/$defs/StrongId"
+        },
+        "exchange": {
+          "description": "Exchange venue code.",
+          "type": "string"
+        },
+        "exercise_style": {
+          "description": "Exercise style (`European` or `American`).",
+          "$ref": "#/$defs/CommodityExerciseStyle"
+        },
+        "option_expiry_days_prior": {
+          "description": "Business days prior to underlying futures expiration (`3` for `NYMEX.LO.OPT`, `0` for APO).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "is_average_price": {
+          "description": "`true` for Asian / Calendar-Month Average Price Options (`APO`).",
+          "type": "boolean"
+        },
+        "verification": {
+          "description": "Verification status.",
+          "$ref": "#/$defs/ConventionVerification"
+        },
+        "provenance": {
+          "description": "Rulebook provenance.",
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "underlying_future",
+        "exchange",
+        "exercise_style",
+        "option_expiry_days_prior",
+        "is_average_price",
+        "verification",
+        "provenance"
+      ]
+    },
+    "CommodityExerciseStyle": {
+      "description": "Exercise style for listed or OTC commodity options (`CM01` / `CM04`).",
+      "oneOf": [
+        {
+          "description": "Exercise only at expiration.",
+          "type": "string",
+          "const": "european"
+        },
+        {
+          "description": "Exercise at or prior to expiration.",
+          "type": "string",
+          "const": "american"
+        }
+      ]
+    }
+  }
+}

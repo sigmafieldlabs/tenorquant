@@ -1,0 +1,571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Payoff",
+  "description": "Versioned, self-contained structured-payoff program (`PR02`).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Schema version (`1`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "name": {
+      "description": "Canonical payoff or trade-template name.",
+      "type": "string"
+    },
+    "reporting_currency": {
+      "description": "Reporting currency for present-value aggregation.",
+      "$ref": "#/$defs/Currency"
+    },
+    "collateral_currency": {
+      "description": "Collateral currency used for discount-curve routing.",
+      "$ref": "#/$defs/Currency"
+    },
+    "initial_state": {
+      "description": "Initial values of persistent cross-event state registers (`paid`, `alive_weight`, `prev_coupon`, ...).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "format": "double"
+      },
+      "default": {}
+    },
+    "events": {
+      "description": "Chronologically ordered payoff events (`decision_date` non-decreasing).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PayoffEvent"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "name",
+    "reporting_currency",
+    "collateral_currency",
+    "events"
+  ],
+  "$defs": {
+    "Currency": {
+      "description": "A three-letter currency or market-currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "PayoffEvent": {
+      "description": "Chronological decision date and its ordered statement block (`PR02`).",
+      "type": "object",
+      "properties": {
+        "decision_date": {
+          "description": "Observation / decision date governing causal observable access (`observe.date <= decision_date`).",
+          "$ref": "#/$defs/Date"
+        },
+        "statements": {
+          "description": "Ordered statements executed on `decision_date` while the product remains alive.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Stmt"
+          }
+        }
+      },
+      "required": [
+        "decision_date",
+        "statements"
+      ]
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "Stmt": {
+      "description": "Imperative statement inside a [`PayoffEvent`] (`PR02`).\n\nLoops, unbounded recursion, and external I/O are structurally impossible because [`Stmt`] is a\nclosed finite tree evaluated chronologically per event.",
+      "oneOf": [
+        {
+          "description": "Immutable event-local variable binding `let name = value;`.",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "let"
+            },
+            "name": {
+              "description": "Local variable name.",
+              "type": "string"
+            },
+            "value": {
+              "description": "Assigned expression.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "stmt",
+            "name",
+            "value"
+          ]
+        },
+        {
+          "description": "Updates a persistent cross-event state register `set name = value;`.",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "set_state"
+            },
+            "name": {
+              "description": "Persistent state register name (must be declared in `Payoff::initial_state`).",
+              "type": "string"
+            },
+            "value": {
+              "description": "Updated expression value.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "stmt",
+            "name",
+            "value"
+          ]
+        },
+        {
+          "description": "Schedules cashflow `amount` in `currency` paid on `payment_date` (`>= decision_date`).",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "pay"
+            },
+            "amount": {
+              "description": "Cashflow amount expression.",
+              "$ref": "#/$defs/Expr"
+            },
+            "currency": {
+              "description": "Payment currency.",
+              "$ref": "#/$defs/Currency"
+            },
+            "payment_date": {
+              "description": "Cash settlement date.",
+              "$ref": "#/$defs/Date"
+            }
+          },
+          "required": [
+            "stmt",
+            "amount",
+            "currency",
+            "payment_date"
+          ]
+        },
+        {
+          "description": "Conditional block (`if cond { then_body } else { else_body }`).\n\nUnder indicator smoothing, both branches are evaluated and blended by the smooth indicator\nweight `w in [0, 1]` so pathwise AD derivatives across barriers/TARNs remain continuous!",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "if"
+            },
+            "cond": {
+              "description": "Branch condition.",
+              "$ref": "#/$defs/Cond"
+            },
+            "then_body": {
+              "description": "Statements executed with weight `w`.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Stmt"
+              }
+            },
+            "else_body": {
+              "description": "Statements executed with weight `1 - w`.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Stmt"
+              }
+            }
+          },
+          "required": [
+            "stmt",
+            "cond",
+            "then_body"
+          ]
+        },
+        {
+          "description": "Terminates all subsequent payoff events (knock-out, autocall, TARN/TARF redemption).",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "string",
+              "const": "terminate"
+            }
+          },
+          "required": [
+            "stmt"
+          ]
+        }
+      ]
+    },
+    "Expr": {
+      "description": "Pure scalar expression node in a [`Payoff`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Finite literal floating-point constant.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "const"
+            },
+            "value": {
+              "description": "Literal numeric value.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ]
+        },
+        {
+          "description": "Reference to a local `let` binding or persistent `state` register.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "var"
+            },
+            "name": {
+              "description": "Identifier name.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "name"
+          ]
+        },
+        {
+          "description": "Observation of a named market observable on `date` (`date <= decision_date`).",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "observe"
+            },
+            "observable": {
+              "description": "Symbolic observable name.",
+              "type": "string"
+            },
+            "date": {
+              "description": "Observation / fixing date.",
+              "$ref": "#/$defs/Date"
+            }
+          },
+          "required": [
+            "op",
+            "observable",
+            "date"
+          ]
+        },
+        {
+          "description": "Unary mathematical operation.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "unary"
+            },
+            "unary_op": {
+              "description": "Operator kind.",
+              "$ref": "#/$defs/UnaryOp"
+            },
+            "arg": {
+              "description": "Operand expression.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "op",
+            "unary_op",
+            "arg"
+          ]
+        },
+        {
+          "description": "Binary mathematical operation.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "binary"
+            },
+            "binary_op": {
+              "description": "Operator kind.",
+              "$ref": "#/$defs/BinaryOp"
+            },
+            "left": {
+              "description": "Left-hand expression.",
+              "$ref": "#/$defs/Expr"
+            },
+            "right": {
+              "description": "Right-hand expression.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "op",
+            "binary_op",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "description": "Conditional blend `select(cond, then_expr, else_expr)` supporting smooth Savine–Andreasen AD!",
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "select"
+            },
+            "cond": {
+              "description": "Condition controlling the branch weight `w in [0, 1]`.",
+              "$ref": "#/$defs/Cond"
+            },
+            "then_expr": {
+              "description": "Expression weighted by `w` when `cond` holds.",
+              "$ref": "#/$defs/Expr"
+            },
+            "else_expr": {
+              "description": "Expression weighted by `1 - w` when `cond` fails.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "op",
+            "cond",
+            "then_expr",
+            "else_expr"
+          ]
+        }
+      ]
+    },
+    "UnaryOp": {
+      "description": "Unary mathematical operator in [`Expr::Unary`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Arithmetic negation `-x`.",
+          "type": "string",
+          "const": "neg"
+        },
+        {
+          "description": "Absolute value `|x|`.",
+          "type": "string",
+          "const": "abs"
+        },
+        {
+          "description": "Natural exponential `exp(x)`.",
+          "type": "string",
+          "const": "exp"
+        },
+        {
+          "description": "Natural logarithm `ln(x)`.",
+          "type": "string",
+          "const": "ln"
+        },
+        {
+          "description": "Square root `sqrt(x)`.",
+          "type": "string",
+          "const": "sqrt"
+        }
+      ]
+    },
+    "BinaryOp": {
+      "description": "Binary mathematical operator in [`Expr::Binary`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Addition `a + b`.",
+          "type": "string",
+          "const": "add"
+        },
+        {
+          "description": "Subtraction `a - b`.",
+          "type": "string",
+          "const": "sub"
+        },
+        {
+          "description": "Multiplication `a * b`.",
+          "type": "string",
+          "const": "mul"
+        },
+        {
+          "description": "Division `a / b`.",
+          "type": "string",
+          "const": "div"
+        },
+        {
+          "description": "Minimum `min(a, b)`.",
+          "type": "string",
+          "const": "min"
+        },
+        {
+          "description": "Maximum `max(a, b)`.",
+          "type": "string",
+          "const": "max"
+        },
+        {
+          "description": "Constant-exponent power `pow(a, b)`.",
+          "type": "string",
+          "const": "pow"
+        }
+      ]
+    },
+    "Cond": {
+      "description": "Boolean / smooth-indicator condition node in a [`Payoff`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Relational comparison `left op right`.",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "compare"
+            },
+            "cmp_op": {
+              "description": "Relational operator.",
+              "$ref": "#/$defs/CompareOp"
+            },
+            "left": {
+              "description": "Left scalar expression.",
+              "$ref": "#/$defs/Expr"
+            },
+            "right": {
+              "description": "Right scalar expression.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "cond",
+            "cmp_op",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "description": "Range-inclusion indicator `lower <= value <= upper` (used in range accruals and KIKO corridors).",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "between"
+            },
+            "value": {
+              "description": "Observed value expression.",
+              "$ref": "#/$defs/Expr"
+            },
+            "lower": {
+              "description": "Lower corridor bound.",
+              "$ref": "#/$defs/Expr"
+            },
+            "upper": {
+              "description": "Upper corridor bound.",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "cond",
+            "value",
+            "lower",
+            "upper"
+          ]
+        },
+        {
+          "description": "Logical conjunction (`w_left * w_right` under smoothing).",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "and"
+            },
+            "left": {
+              "description": "Left condition.",
+              "$ref": "#/$defs/Cond"
+            },
+            "right": {
+              "description": "Right condition.",
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "required": [
+            "cond",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "description": "Logical disjunction (`w_left + w_right - w_left * w_right` under smoothing).",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "or"
+            },
+            "left": {
+              "description": "Left condition.",
+              "$ref": "#/$defs/Cond"
+            },
+            "right": {
+              "description": "Right condition.",
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "required": [
+            "cond",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "description": "Logical negation (`1 - w` under smoothing).",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "string",
+              "const": "not"
+            },
+            "arg": {
+              "description": "Inner condition.",
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "required": [
+            "cond",
+            "arg"
+          ]
+        }
+      ]
+    },
+    "CompareOp": {
+      "description": "Scalar relational comparison operator in [`Cond::Compare`] (`PR02`).",
+      "oneOf": [
+        {
+          "description": "Strictly less than (`<`).",
+          "type": "string",
+          "const": "lt"
+        },
+        {
+          "description": "Less than or equal to (`<=`).",
+          "type": "string",
+          "const": "le"
+        },
+        {
+          "description": "Strictly greater than (`>`).",
+          "type": "string",
+          "const": "gt"
+        },
+        {
+          "description": "Greater than or equal to (`>=`).",
+          "type": "string",
+          "const": "ge"
+        }
+      ]
+    }
+  }
+}
