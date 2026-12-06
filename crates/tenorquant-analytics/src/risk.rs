@@ -131,17 +131,16 @@ pub fn chain_gamma<P: Priceable>(
         return Err(index_error());
     }
     let pv = instrument.price(&solved.market, context)?;
+    let mat = chained_quote_hessian_matrix(
+        pv.pv(),
+        &solved.variables,
+        &solved.parameter_sensitivity,
+        parameter_hessians,
+    )?;
     let mut result = BTreeMap::new();
     for (first_index, first_key) in solved.quote_keys.iter().enumerate() {
         for (second_index, second_key) in solved.quote_keys.iter().enumerate() {
-            let value = chained_quote_second_derivative(
-                pv.pv(),
-                &solved.variables,
-                &solved.parameter_sensitivity,
-                parameter_hessians,
-                first_index,
-                second_index,
-            )?;
+            let value = mat.get(first_index, second_index)?;
             result.insert((first_key.clone(), second_key.clone()), value * 1e-8);
         }
     }
@@ -221,32 +220,46 @@ pub(crate) fn quote_second_derivative<T: ResidualScalar>(
     Ok(direct + implicit)
 }
 
-pub(crate) fn chained_quote_second_derivative<T: ResidualScalar>(
+pub(crate) fn chained_quote_hessian_matrix<T: ResidualScalar>(
     value: &T,
     variables: &[VariableId],
     parameter_sensitivity: &Matrix,
     parameter_hessians: &[Matrix],
-    first_index: usize,
-    second_index: usize,
-) -> Result<f64> {
-    if parameter_hessians.len() != variables.len()
-        || parameter_sensitivity.rows() != variables.len()
-    {
+) -> Result<Matrix> {
+    let n_vars = variables.len();
+    let n_quotes = parameter_sensitivity.columns();
+    if parameter_hessians.len() != n_vars || parameter_sensitivity.rows() != n_vars {
         return Err(index_error());
     }
-    let first = sensitivity_column(parameter_sensitivity, first_index)?;
-    let second = sensitivity_column(parameter_sensitivity, second_index)?;
-    let mut result = 0.0;
+    let mut grad = Vec::with_capacity(n_vars);
+    let mut h_vals = Vec::with_capacity(n_vars * n_vars);
     for (row, variable) in variables.iter().enumerate() {
-        for (column, other) in variables.iter().enumerate() {
-            result += first.get(row).ok_or_else(index_error)?
-                * value.second_derivative(variable, other)
-                * second.get(column).ok_or_else(index_error)?;
+        grad.push(value.derivative(variable));
+        for other in variables {
+            h_vals.push(value.second_derivative(variable, other));
         }
-        let parameter_hessian = parameter_hessians.get(row).ok_or_else(index_error)?;
-        result += value.derivative(variable) * parameter_hessian.get(first_index, second_index)?;
+        let ph = parameter_hessians.get(row).ok_or_else(index_error)?;
+        if ph.rows() != n_quotes || ph.columns() != n_quotes {
+            return Err(index_error());
+        }
     }
-    Ok(result)
+    let h_mat = Matrix::new(n_vars, n_vars, h_vals)?;
+    let mut total = parameter_sensitivity
+        .transpose()
+        .try_mul(&h_mat)?
+        .try_mul(parameter_sensitivity)?;
+    for (row, &g_r) in grad.iter().enumerate() {
+        if g_r == 0.0 {
+            continue;
+        }
+        let ph = parameter_hessians.get(row).ok_or_else(index_error)?;
+        for qi in 0..n_quotes {
+            for qj in 0..n_quotes {
+                total.set(qi, qj, total.get(qi, qj)? + g_r * ph.get(qi, qj)?)?;
+            }
+        }
+    }
+    Ok(total)
 }
 
 /// Computes independent central-difference quote delta with full re-solves.

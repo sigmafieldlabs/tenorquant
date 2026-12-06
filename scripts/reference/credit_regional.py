@@ -162,9 +162,9 @@ def main() -> None:
     arguments = parser.parse_args()
     document = build()
     if arguments.check:
-        existing = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        if existing != document:
-            raise SystemExit(f"regional credit fixture differs from generator: {OUTPUT}")
+        from _json_check import check_json_file
+
+        check_json_file(OUTPUT, document)
         print(f"regional credit fixture matches QuantLib {ql.__version__}: {len(document['cases'])} cases")
         return
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

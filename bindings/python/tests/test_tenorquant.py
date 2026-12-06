@@ -359,6 +359,17 @@ def test_python_readme_workflows_run_end_to_end() -> None:
             },
         )
         assert tenorquant.Trade.from_json(env).id == "CDM-SOFR-5Y"
-        assert len(shown) == 5
+
+        # 5. Flagship CSV desk book & unified tearsheet
+        desk_q0 = tenorquant.Quotes.from_csv("2026-11-20", tenorquant.datasets.file("quotes.csv"))
+        desk_m0 = tenorquant.datasets.calibrate_desk_market(desk_q0)
+        desk_m1 = tenorquant.datasets.calibrate_desk_market(tenorquant.datasets.desk_next_quotes())
+        desk_book = tenorquant.Book.from_csv(tenorquant.datasets.file("trades.csv"))
+        assert len(desk_book) == 20
+        unified = desk_book.report(desk_m0, desk_m1, reporting_currency="USD")
+        assert "Multi-Desk Derivatives Book" in unified.to_html()
+        assert unified.show() is True
+
+        assert len(shown) == 6
     finally:
         tenorquant.set_show_handler(None)

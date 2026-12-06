@@ -280,15 +280,13 @@ def main() -> None:
     args = parser.parse_args()
 
     generated = generate_fixture()
-    text = json.dumps(generated, indent=2) + "\n"
     if args.check:
-        current = OUT_PATH.read_text(encoding="utf-8")
-        if current != text:
-            raise SystemExit(
-                f"{OUT_PATH} differs from QuantLib/analytical reference; regenerate commodity_p6.py"
-            )
+        from _json_check import check_json_file
+
+        check_json_file(OUT_PATH, generated)
         print("OK: commodity_p6.json matches QuantLib 1.44 & WTI CMA / Schwartz-Smith references")
     else:
+        text = json.dumps(generated, indent=2) + "\n"
         OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
         OUT_PATH.write_text(text, encoding="utf-8")
         print(f"Wrote {OUT_PATH}")

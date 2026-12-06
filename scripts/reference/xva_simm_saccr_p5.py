@@ -343,17 +343,13 @@ def build_payload() -> dict:
 
 def main() -> int:
     payload = build_payload()
-    rendered = json.dumps(payload, indent=2) + "\n"
     if "--check" in sys.argv:
-        if not OUT_PATH.exists():
-            print(f"missing {OUT_PATH}", file=sys.stderr)
-            return 1
-        existing = OUT_PATH.read_text(encoding="utf-8")
-        if existing != rendered:
-            print(f"{OUT_PATH} is out of date; rerun scripts/reference/xva_simm_saccr_p5.py", file=sys.stderr)
-            return 1
+        from _json_check import check_json_file
+
+        check_json_file(OUT_PATH, payload)
         print("OK: xva_simm_saccr_p5.json matches QuantLib 1.44 & BCBS 279 / SIMM / FRTB references")
         return 0
+    rendered = json.dumps(payload, indent=2) + "\n"
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(rendered, encoding="utf-8")
     print(f"wrote {OUT_PATH}")

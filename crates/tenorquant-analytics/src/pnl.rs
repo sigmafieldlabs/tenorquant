@@ -5,11 +5,12 @@ use std::collections::BTreeMap;
 use tenorquant_core::{Currency, Date, Dual, Dual2, Matrix, ResidualScalar, VariableId};
 use tenorquant_data::{FixingStore, MarketSnapshot, QuoteChange, QuoteKey};
 use tenorquant_market::{
-    Error, Market, MarketContext, Result, SolverProgram, SolverStage, solve, solve_chain,
+    ChainSolveResult, Error, Market, MarketContext, Result, SolverProgram, SolverStage, solve,
+    solve_chain,
 };
 
 use crate::portfolio::{Portfolio, PortfolioCashflow, convert_amount};
-use crate::risk::{chained_quote_second_derivative, quote_second_derivative};
+use crate::risk::{chained_quote_hessian_matrix, quote_second_derivative};
 
 /// A complete first-order P&L attribution in reporting-currency units.
 #[derive(Debug, Clone, PartialEq)]
@@ -273,48 +274,162 @@ pub fn explain_chain_second_order(
     current_context: &MarketContext,
     reporting_currency: Currency,
 ) -> Result<SecondOrderPnlExplain> {
+    let previous = solve_chain(previous_stages, previous_context)?;
+    explain_solved_second_order(
+        portfolio,
+        PreSolvedPrevious {
+            chain: &previous,
+            scalar_market: None,
+            stages: previous_stages,
+            context: previous_context,
+        },
+        current_stages,
+        current_market,
+        current_context,
+        reporting_currency,
+    )
+}
+
+/// Pre-solved previous `Dual2` chain, stage inputs, and optional scalar market for
+/// [`explain_solved_second_order`].
+pub struct PreSolvedPrevious<'a> {
+    /// Solved previous-close `Dual2` chain.
+    pub chain: &'a ChainSolveResult<Dual2>,
+    /// Optional scalar `Market<f64>` on the previous close for fast rolled-carry evaluation.
+    pub scalar_market: Option<&'a Market<f64>>,
+    /// Ordered previous-close calibration stages.
+    pub stages: &'a [SolverStage<Dual2>],
+    /// Previous-close valuation context.
+    pub context: &'a MarketContext,
+}
+
+/// Explains portfolio P&L to second order reusing a pre-solved [`ChainSolveResult<Dual2>`] and an
+/// optional scalar previous market for fast rolled-carry evaluation.
+///
+/// # Errors
+///
+/// Propagates pricing, FX, snapshot-diff, Hessian, and matrix errors.
+pub fn explain_solved_second_order(
+    portfolio: &Portfolio,
+    pre_solved: PreSolvedPrevious<'_>,
+    current_stages: &[SolverStage<Dual2>],
+    current_market: &Market<f64>,
+    current_context: &MarketContext,
+    reporting_currency: Currency,
+) -> Result<SecondOrderPnlExplain> {
+    let previous = pre_solved.chain;
+    let previous_context = pre_solved.context;
     let (changes, previous_date) = chain_pnl_inputs(
-        previous_stages,
+        pre_solved.stages,
         current_stages,
         current_market,
         current_context,
     )?;
-    let previous = solve_chain(previous_stages, previous_context)?;
-    let base = explain_solved(
-        portfolio,
-        PreviousPnl {
-            market: &previous.market,
-            variables: &previous.variables,
-            parameter_sensitivity: &previous.parameter_sensitivity,
-            quote_keys: &previous.quote_keys,
-            changes: changes.clone(),
-            date: previous_date,
-            context: previous_context,
-        },
-        CurrentPnl {
-            market: current_market,
-            context: current_context,
-        },
-        reporting_currency,
-    )?;
+    if previous_date >= current_context.valuation || previous_context.valuation != previous_date {
+        return Err(Error::InvalidSpecification(
+            "P&L dates are not strictly ordered with valuation contexts".into(),
+        ));
+    }
     let parameter_hessians = previous.parameter_hessians.as_ref().ok_or_else(|| {
         Error::InvalidSpecification("Dual2 chain solve did not return parameter Hessians".into())
     })?;
     let pv = portfolio.pv(&previous.market, previous_context, reporting_currency)?;
+    let previous_pv = pv.total.value();
+    let mut rolled_context = previous_context.clone();
+    rolled_context.valuation = current_context.valuation;
+    let rolled_pv = if let Some(scalar_mkt) = pre_solved.scalar_market {
+        let rolled = scalar_mkt.rolled(current_context.valuation)?;
+        portfolio
+            .pv(&rolled, &rolled_context, reporting_currency)?
+            .total
+    } else {
+        let rolled = previous.market.rolled(current_context.valuation)?;
+        portfolio
+            .pv(&rolled, &rolled_context, reporting_currency)?
+            .total
+            .value()
+    };
+    let current_pv = portfolio
+        .pv(current_market, current_context, reporting_currency)?
+        .total;
+
+    let mut gradient = vec![0.0; previous.variables.len()];
+    for (index, variable) in previous.variables.iter().enumerate() {
+        *gradient.get_mut(index).ok_or_else(dimension_error)? = pv.total.derivative(variable);
+    }
+    if previous.parameter_sensitivity.rows() != previous.variables.len()
+        || previous.parameter_sensitivity.columns() != previous.quote_keys.len()
+    {
+        return Err(dimension_error());
+    }
+    let mut contributions = BTreeMap::new();
+    let mut first_order_risk = 0.0;
+    for (key, change) in &changes {
+        let from = change.from.as_ref().ok_or_else(|| {
+            Error::InvalidSpecification(format!("quote {key} was added between closes"))
+        })?;
+        let to = change.to.as_ref().ok_or_else(|| {
+            Error::InvalidSpecification(format!("quote {key} was removed between closes"))
+        })?;
+        let column = previous
+            .quote_keys
+            .iter()
+            .position(|candidate| candidate == key)
+            .ok_or_else(|| Error::MissingData(format!("previous quote-risk column for {key}")))?;
+        let mut sensitivity = 0.0;
+        for (row, derivative) in gradient.iter().enumerate() {
+            sensitivity += derivative * previous.parameter_sensitivity.get(row, column)?;
+        }
+        let contribution = sensitivity * (to.value - from.value);
+        first_order_risk += contribution;
+        contributions.insert(key.clone(), contribution);
+    }
+    let settled_cashflows =
+        portfolio.cashflows_between(previous_date, current_context.valuation)?;
+    let mut cashflows = 0.0;
+    for flow in &settled_cashflows {
+        cashflows += convert_amount(
+            current_market,
+            flow.currency,
+            reporting_currency,
+            flow.conversion,
+            flow.amount,
+        )?;
+    }
+    let carry = rolled_pv - previous_pv;
+    let market_move = current_pv - rolled_pv;
+    let base = PnlExplain {
+        previous_pv,
+        current_pv,
+        cashflows,
+        carry,
+        market_move,
+        risk_explained: first_order_risk,
+        unexplained: market_move - first_order_risk,
+        total_pnl: current_pv - previous_pv + cashflows,
+        settled_cashflows,
+        contributions,
+    };
+
+    let hess_mat = chained_quote_hessian_matrix(
+        &pv.total,
+        &previous.variables,
+        &previous.parameter_sensitivity,
+        parameter_hessians,
+    )?;
+    let mut quote_changes = Vec::with_capacity(previous.quote_keys.len());
+    for key in &previous.quote_keys {
+        quote_changes.push(canonical_change(&changes, key)?);
+    }
     let mut second_order_contributions = BTreeMap::new();
     let mut second_order_risk = 0.0;
-    for (first_index, first_key) in previous.quote_keys.iter().enumerate() {
-        let first_change = canonical_change(&changes, first_key)?;
-        for (second_index, second_key) in previous.quote_keys.iter().enumerate() {
-            let second_change = canonical_change(&changes, second_key)?;
-            let second_derivative = chained_quote_second_derivative(
-                &pv.total,
-                &previous.variables,
-                &previous.parameter_sensitivity,
-                parameter_hessians,
-                first_index,
-                second_index,
-            )?;
+    for (first_index, (first_key, &first_change)) in
+        previous.quote_keys.iter().zip(&quote_changes).enumerate()
+    {
+        for (second_index, (second_key, &second_change)) in
+            previous.quote_keys.iter().zip(&quote_changes).enumerate()
+        {
+            let second_derivative = hess_mat.get(first_index, second_index)?;
             let contribution = 0.5 * second_derivative * first_change * second_change;
             second_order_risk += contribution;
             second_order_contributions

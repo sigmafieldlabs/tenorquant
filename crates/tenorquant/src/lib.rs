@@ -9,7 +9,7 @@
 
 pub use tenorquant_api::{
     BillTradeBuilder, Book, BookBuilder, BookEnvelope, BookExplain, BookRisk, BookValuation,
-    CapFloorTradeBuilder, ChartKind, CmsReplicationConfig, CmsSwapTradeBuilder,
+    CapFloorTradeBuilder, ChartKind, ChartSeries, CmsReplicationConfig, CmsSwapTradeBuilder,
     CommodityRegistration, CopulaConstituentSpec, CreditKeyTemplateSpec, CreditRegistration,
     CustomTradeBuilder, DepositTradeBuilder, DigitalReplication, EquityRegistration, Error,
     FixedBondTradeBuilder, FraTradeBuilder, FrnTradeBuilder, FxDigitalPayoff,

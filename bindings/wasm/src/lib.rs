@@ -423,6 +423,14 @@ impl WasmBook {
             .map_err(wasm_err)
     }
 
+    /// Parses and validates a multi-desk `Book` from a blotter CSV string.
+    #[wasm_bindgen(js_name = fromCsv)]
+    pub fn from_csv(csv_text: &str) -> Result<Self, JsValue> {
+        CoreBook::from_csv(csv_text)
+            .map(|inner| Self { inner })
+            .map_err(wasm_err)
+    }
+
     /// Exports canonical `BookEnvelope` JSON.
     #[wasm_bindgen(js_name = toJson)]
     pub fn to_json(&self) -> Result<String, JsValue> {
@@ -566,6 +574,77 @@ impl WasmBook {
         set_prop(&obj, "reportHtml", &JsValue::from_str(&rep.to_html()));
         Ok(obj.into())
     }
+
+    /// Builds a unified `Report` for two borrowed markets (`market` and `nextMarket`).
+    #[wasm_bindgen(js_name = reportEod)]
+    pub fn report_eod(
+        &self,
+        market: &WasmMarket,
+        next_market: &WasmMarket,
+        reporting_currency: &str,
+    ) -> Result<WasmReport, JsValue> {
+        let ccy = Currency::new(reporting_currency)
+            .map_err(|e| single_validation_err("reporting_currency", e.to_string()))?;
+        self.inner
+            .report(&market.inner, Some(&next_market.inner), ccy)
+            .map(|inner| WasmReport { inner })
+            .map_err(wasm_err)
+    }
+
+    /// Builds a unified `Report` on a single market close.
+    #[wasm_bindgen(js_name = reportSingle)]
+    pub fn report_single(
+        &self,
+        market: &WasmMarket,
+        reporting_currency: &str,
+    ) -> Result<WasmReport, JsValue> {
+        let ccy = Currency::new(reporting_currency)
+            .map_err(|e| single_validation_err("reporting_currency", e.to_string()))?;
+        self.inner
+            .report(&market.inner, None, ccy)
+            .map(|inner| WasmReport { inner })
+            .map_err(wasm_err)
+    }
+}
+
+/// Bundled CSV dataset text (`"quotes.csv"`, `"next_quotes.csv"`, `"trades.csv"`).
+#[wasm_bindgen]
+pub fn dataset_file(name: &str) -> Result<String, JsValue> {
+    tenorquant::datasets::file(name)
+        .map(str::to_owned)
+        .map_err(wasm_err)
+}
+
+/// Bundled dataset: Multi-asset desk `Quotes` (`2026-11-20`).
+#[wasm_bindgen]
+pub fn dataset_desk_quotes() -> Result<WasmQuotes, JsValue> {
+    tenorquant::datasets::desk_quotes()
+        .map(|inner| WasmQuotes { inner })
+        .map_err(wasm_err)
+}
+
+/// Bundled dataset: Next-business-day multi-asset desk `Quotes` (`2026-11-23`).
+#[wasm_bindgen]
+pub fn dataset_desk_next_quotes() -> Result<WasmQuotes, JsValue> {
+    tenorquant::datasets::desk_next_quotes()
+        .map(|inner| WasmQuotes { inner })
+        .map_err(wasm_err)
+}
+
+/// Bundled dataset: Calibrates the full multi-asset desk `Market` (RFRs, SABR, SSVI, XCS, CDS).
+#[wasm_bindgen]
+pub fn dataset_calibrate_desk_market(quotes: &WasmQuotes) -> Result<WasmMarket, JsValue> {
+    tenorquant::datasets::calibrate_desk_market(&quotes.inner)
+        .map(|inner| WasmMarket { inner })
+        .map_err(wasm_err)
+}
+
+/// Bundled dataset: 20-trade multi-desk `Book` loaded from `trades.csv`.
+#[wasm_bindgen]
+pub fn dataset_desk_book() -> Result<WasmBook, JsValue> {
+    tenorquant::datasets::desk_book()
+        .map(|inner| WasmBook { inner })
+        .map_err(wasm_err)
 }
 
 /// Bundled dataset: USD SOFR OIS benchmark `Quotes`.

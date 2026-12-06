@@ -194,13 +194,14 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     arguments = parser.parse_args()
 
-    generated = json.dumps(build_fixture(), indent=2) + "\n"
+    fixture = build_fixture()
     if arguments.check:
-        current = FIXTURE_PATH.read_text(encoding="utf-8")
-        if current != generated:
-            raise SystemExit(f"{FIXTURE_PATH} does not match QuantLib/ARRC/BoE RFR reference output")
+        from _json_check import check_json_file
+
+        check_json_file(FIXTURE_PATH, fixture)
         print("RFR worked examples verified: in-arrears, lookback, observation-shift, lockout, averaging, and rounding")
     else:
+        generated = json.dumps(fixture, indent=2) + "\n"
         FIXTURE_PATH.parent.mkdir(parents=True, exist_ok=True)
         FIXTURE_PATH.write_text(generated, encoding="utf-8")
         print(f"wrote {FIXTURE_PATH}")

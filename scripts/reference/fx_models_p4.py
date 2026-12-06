@@ -176,16 +176,12 @@ def build_fixture() -> dict:
 def main() -> int:
     check = "--check" in sys.argv[1:]
     fixture = build_fixture()
-    rendered = json.dumps(fixture, indent=2) + "\n"
     if check:
-        if not OUT_PATH.exists():
-            sys.stderr.write(f"missing {OUT_PATH}; run scripts/reference/fx_models_p4.py\n")
-            return 1
-        current = OUT_PATH.read_text(encoding="utf-8")
-        if current != rendered:
-            sys.stderr.write(f"{OUT_PATH} is out of date with QuantLib reference\n")
-            return 1
+        from _json_check import check_json_file
+
+        check_json_file(OUT_PATH, fixture)
         return 0
+    rendered = json.dumps(fixture, indent=2) + "\n"
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(rendered, encoding="utf-8")
     return 0

@@ -240,12 +240,13 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Verify fixture is up to date.")
     args = parser.parse_args()
 
-    payload = json.dumps(generate_fixture(), indent=2) + "\n"
+    fixture = generate_fixture()
     if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != payload:
-            sys.stderr.write(f"{OUTPUT} is stale; regenerate with scripts/reference/market_risk_p3.py\n")
-            return 1
+        from _json_check import check_json_file
+
+        check_json_file(OUTPUT, fixture)
         return 0
+    payload = json.dumps(fixture, indent=2) + "\n"
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(payload, encoding="utf-8")
     return 0

@@ -32,7 +32,8 @@ pub use registration::{
     HybridRegistration, QuoteOverride, Registration,
 };
 pub use reports::{
-    ChartKind, MAX_TEXT_WIDTH, Report, ReportChart, ReportTable, ShowHandler, set_show_handler,
+    ChartKind, ChartSeries, MAX_TEXT_WIDTH, Report, ReportChart, ReportTable, ShowHandler,
+    set_show_handler,
 };
 pub use structured::{
     CopulaConstituentSpec, CreditKeyTemplateSpec, ModelTemplate, ModelTemplateSpec,

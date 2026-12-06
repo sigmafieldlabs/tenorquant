@@ -43,8 +43,8 @@ pub use model_risk::{
     crn_bump_and_revalue_mc_greeks,
 };
 pub use pnl::{
-    PnlExplain, PnlMarket, SecondOrderPnlExplain, explain, explain_chain,
-    explain_chain_second_order, explain_second_order,
+    PnlExplain, PnlMarket, PreSolvedPrevious, SecondOrderPnlExplain, explain, explain_chain,
+    explain_chain_second_order, explain_second_order, explain_solved_second_order,
 };
 pub use portfolio::{
     AppliedFixing, EodReport, Portfolio, PortfolioCashflow, PortfolioValue, PositionValue,

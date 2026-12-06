@@ -41,7 +41,9 @@ use crate::market::{
 };
 use crate::quotes::{format_shorthand_key, parse_shorthand_key};
 use crate::registration::{currency_from_index, spot_period_dates};
-use crate::reports::{ChartKind, Report, ReportChart, ReportTable};
+use crate::reports::{
+    ChartKind, Report, ReportChart, ReportTable, fmt_money, fmt_num, fmt_pct, fmt_signed_money,
+};
 use crate::{Error, Result, ValidationReport};
 
 /// Optional desk, strategy, counterparty, and collateral metadata attached to a [`Trade`].
@@ -98,21 +100,45 @@ pub struct TradeValuation {
 impl TradeValuation {
     /// Formats a deterministic 80-column text and HTML/SVG valuation report.
     pub fn report(&self) -> Report {
+        let ccy = self.pv.currency().code();
         let mut report = Report::new(
             format!("Trade Valuation — {}", self.trade_id),
-            format!("Currency {}", self.pv.currency()),
+            format!("Valuation currency {ccy}"),
         )
-        .with_metric(
-            "Present Value",
-            format!("{:.2} {}", self.pv.amount(), self.pv.currency()),
+        .with_kicker("SINGLE-TRADE VALUATION REPORT")
+        .with_overview_lead("Present value, fair market quote, and accrued coupon")
+        .with_metric_detail(
+            format!("Present value ({ccy})"),
+            fmt_money(*self.pv.amount(), &ccy),
+            format!("Trade {}", self.trade_id),
         );
         if let Some(par) = self.par_rate_or_spread {
-            report = report.with_metric("Par / Fair Quote", format!("{par:.6}"));
+            let formatted_par = if par.abs() < 0.5 {
+                fmt_pct(par, 3)
+            } else {
+                fmt_num(par, 4)
+            };
+            report = report.with_metric_detail(
+                "Par / fair quote",
+                formatted_par,
+                "Break-even contractual level",
+            );
         }
         if let Some(acc) = self.accrued {
-            report = report.with_metric("Accrued", format!("{acc:.2}"));
+            report = report.with_metric_detail(
+                "Accrued amount",
+                fmt_money(acc, &ccy),
+                format!("Settled in {ccy}"),
+            );
         }
-        report.with_diagnostics(self.diagnostics.clone())
+        report
+            .with_chart(ReportChart::new(
+                format!("{} Present Value", self.trade_id),
+                &ccy,
+                ChartKind::HorizontalBar,
+                vec![(self.trade_id.clone(), *self.pv.amount())],
+            ))
+            .with_diagnostics(self.diagnostics.clone())
     }
 
     /// Dispatches the self-contained HTML report to any installed [`crate::ShowHandler`].
@@ -150,44 +176,79 @@ pub struct TradeRisk {
 impl TradeRisk {
     /// Formats a deterministic 80-column text and HTML/SVG risk report.
     pub fn report(&self) -> Report {
+        let ccy = self.pv.currency().code();
         let rows: Vec<Vec<String>> = self
             .delta
             .values
             .iter()
-            .map(|(k, v)| vec![format_shorthand_key(k), format!("{v:.4}")])
+            .map(|(k, v)| vec![format_shorthand_key(k), fmt_signed_money(*v, &ccy)])
             .collect();
-        let series: Vec<(String, f64)> = self
+        let mut sorted: Vec<(String, f64)> = self
             .delta
             .values
             .iter()
+            .filter(|(_, v)| v.abs() > 1e-6)
             .map(|(k, v)| (format_shorthand_key(k), *v))
             .collect();
+        sorted.sort_by(|a, b| {
+            b.1.abs()
+                .partial_cmp(&a.1.abs())
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
+        if sorted.is_empty() {
+            sorted = self
+                .delta
+                .values
+                .iter()
+                .map(|(k, v)| (format_shorthand_key(k), *v))
+                .collect();
+        }
         let mut report = Report::new(
             format!("Trade Risk — {}", self.trade_id),
-            format!("Currency {} | Unit +1bp", self.pv.currency()),
+            format!("Currency {ccy} | Analytical quote sensitivities (+1 bp)"),
         )
-        .with_metric(
-            "Present Value",
-            format!("{:.2} {}", self.pv.amount(), self.pv.currency()),
+        .with_kicker("SINGLE-TRADE RISK REPORT")
+        .with_overview_lead("Present value and analytical quote-bucketed sensitivities")
+        .with_metric_detail(
+            format!("Present value ({ccy})"),
+            fmt_money(*self.pv.amount(), &ccy),
+            format!("Trade {}", self.trade_id),
         )
-        .with_table(ReportTable::new(
-            "Quote Delta (PV / bp)",
-            vec!["Quote".into(), "Delta".into()],
-            rows,
-        ))
-        .with_chart(ReportChart::new(
-            "Quote Delta Ladder",
-            self.pv.currency().code(),
-            ChartKind::Bar,
-            series,
-        ));
+        .with_metric_detail(
+            "Active quote buckets",
+            sorted.len().to_string(),
+            "Chained AD sensitivities",
+        );
         if let Some(c) = self.cs01 {
-            report = report.with_metric("CS01 (1bp)", format!("{c:.2}"));
+            report = report.with_metric_detail(
+                "Credit CS01",
+                fmt_signed_money(c, &ccy),
+                "Per +1 bp hazard shift",
+            );
         }
         if let Some(jtd) = self.jump_to_default {
-            report = report.with_metric("Jump-to-Default", format!("{jtd:.2}"));
+            report = report.with_metric_detail(
+                "Jump-to-default",
+                fmt_signed_money(jtd, &ccy),
+                "Instantaneous default P&L",
+            );
         }
-        report.with_diagnostics(self.diagnostics.clone())
+        report
+            .with_chart(
+                ReportChart::new(
+                    "Quote Sensitivity Ladder (PV / +1 bp)",
+                    &ccy,
+                    ChartKind::HorizontalBar,
+                    sorted,
+                )
+                .with_subtitle("Analytical derivative propagated through every calibration stage"),
+            )
+            .with_table(ReportTable::new(
+                "Quote Delta (PV / +1 bp)",
+                vec!["Quote".into(), format!("Delta ({ccy})")],
+                rows,
+            ))
+            .with_diagnostics(self.diagnostics.clone())
     }
 
     /// Dispatches the self-contained HTML report to any installed [`crate::ShowHandler`].
@@ -857,6 +918,183 @@ impl Trade {
     /// Desk, strategy, counterparty, and CSA metadata.
     pub fn metadata(&self) -> &TradeMetadata {
         &self.metadata
+    }
+
+    pub(crate) fn product_summary(&self) -> String {
+        match &self.kind {
+            TradeKind::Ois {
+                convention,
+                tenor,
+                pay_fixed,
+                ..
+            } => {
+                let ccy = convention.split('.').next().unwrap_or(convention);
+                let dir = if *pay_fixed { "Pay" } else { "Rec" };
+                format!("{ccy} {tenor} OIS ({dir})")
+            }
+            TradeKind::Deposit {
+                convention, tenor, ..
+            } => {
+                let ccy = convention.split('.').next().unwrap_or(convention);
+                format!("{ccy} {tenor} Deposit")
+            }
+            TradeKind::Fra {
+                convention,
+                start_tenor,
+                length_tenor,
+                ..
+            } => {
+                let ccy = convention.split('.').next().unwrap_or(convention);
+                format!("{ccy} {start_tenor}x{length_tenor} FRA")
+            }
+            TradeKind::FixedBond {
+                currency,
+                coupon_rate,
+                ..
+            } => format!("{currency} {:.2}% Bond", coupon_rate * 100.0),
+            TradeKind::FxForward {
+                pair,
+                settlement_or_tenor,
+                ..
+            } => format!("{pair} {settlement_or_tenor} Fwd"),
+            TradeKind::FxSwap {
+                pair,
+                near_tenor,
+                far_tenor,
+                ..
+            } => format!("{pair} {near_tenor}/{far_tenor} Swap"),
+            TradeKind::CrossCurrencySwap {
+                base_ois_convention,
+                quote_ois_convention,
+                tenor,
+                ..
+            } => {
+                let b = base_ois_convention
+                    .split('.')
+                    .next()
+                    .unwrap_or(base_ois_convention);
+                let q = quote_ois_convention
+                    .split('.')
+                    .next()
+                    .unwrap_or(quote_ois_convention);
+                format!("{b}/{q} {tenor} XCS")
+            }
+            TradeKind::StandardCds {
+                credit_id,
+                maturity_or_tenor,
+                protection_buyer,
+                ..
+            } => {
+                let ent = credit_id.split('.').next().unwrap_or(credit_id);
+                let side = if *protection_buyer { "Buy" } else { "Sell" };
+                format!("{ent} {maturity_or_tenor} CDS ({side})")
+            }
+            TradeKind::RiskyBond {
+                credit_id,
+                coupon_rate,
+                ..
+            } => {
+                let ent = credit_id.split('.').next().unwrap_or(credit_id);
+                format!("{ent} {:.2}% Bond", coupon_rate * 100.0)
+            }
+            TradeKind::Swaption {
+                convention,
+                expiry_tenor,
+                swap_tenor,
+                payer,
+                ..
+            } => {
+                let ccy = convention.split('.').next().unwrap_or(convention);
+                let kind = if *payer { "Payer" } else { "Rec" };
+                format!("{ccy} {expiry_tenor}x{swap_tenor} {kind}")
+            }
+            TradeKind::CapFloor {
+                convention,
+                tenor,
+                kind,
+                ..
+            } => {
+                let ccy = convention.split('.').next().unwrap_or(convention);
+                match kind {
+                    CapFloorKind::Cap { strike } => {
+                        format!("{ccy} {tenor} {:.2}% Cap", strike * 100.0)
+                    }
+                    CapFloorKind::Floor { strike } => {
+                        format!("{ccy} {tenor} {:.2}% Floor", strike * 100.0)
+                    }
+                    CapFloorKind::Collar {
+                        cap_strike,
+                        floor_strike,
+                    } => {
+                        format!(
+                            "{ccy} {tenor} {:.1}/{:.1}% Collar",
+                            floor_strike * 100.0,
+                            cap_strike * 100.0
+                        )
+                    }
+                }
+            }
+            TradeKind::CmsSwap {
+                convention,
+                swap_tenor,
+                cms_swap_tenor,
+                ..
+            } => {
+                let ccy = convention.split('.').next().unwrap_or(convention);
+                format!("{ccy} {swap_tenor} CMS({cms_swap_tenor})")
+            }
+            TradeKind::Bill { currency, .. } => format!("{currency} T-Bill"),
+            TradeKind::Frn { convention, .. } => {
+                let ccy = convention.split('.').next().unwrap_or(convention);
+                format!("{ccy} FRN")
+            }
+            TradeKind::FxOption {
+                pair,
+                expiry_or_tenor,
+                strike,
+                call,
+                ..
+            } => {
+                let opt = if *call { "Call" } else { "Put" };
+                format!("{pair} {expiry_or_tenor} {strike:.3} {opt}")
+            }
+            TradeKind::FxDigital {
+                pair,
+                expiry_or_tenor,
+                ..
+            } => format!("{pair} {expiry_or_tenor} Digital"),
+            TradeKind::IndexForward {
+                index,
+                expiry_or_tenor,
+                ..
+            } => format!("{index} {expiry_or_tenor} Fwd"),
+            TradeKind::IndexFuture {
+                contract_id,
+                expiry_or_month,
+                ..
+            } => {
+                let root = contract_id.split('.').nth(1).unwrap_or(contract_id);
+                format!("{root} {expiry_or_month} Fut")
+            }
+            TradeKind::IndexOption {
+                contract_id,
+                expiry_or_month,
+                strike,
+                call,
+                ..
+            } => {
+                let root = contract_id.split('.').nth(1).unwrap_or(contract_id);
+                let opt = if *call { "Call" } else { "Put" };
+                format!("{root} {expiry_or_month} {strike:.0} {opt}")
+            }
+            TradeKind::Custom { structured, .. } => {
+                if let Some(boxed) = structured {
+                    format!("Structured ({})", boxed.0.product_category)
+                } else {
+                    "Custom Instrument".to_owned()
+                }
+            }
+        }
     }
 
     pub(crate) fn kind(&self) -> &TradeKind {

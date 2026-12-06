@@ -204,9 +204,9 @@ def main() -> None:
     arguments = parser.parse_args()
     document = build()
     if arguments.check:
-        existing = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        if existing != document:
-            raise SystemExit(f"bonds/futures fixture differs from generator: {OUTPUT}")
+        from _json_check import check_json_file
+
+        check_json_file(OUTPUT, document)
         print(f"bonds/futures fixture matches QuantLib {ql.__version__} & CME rules")
         return
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

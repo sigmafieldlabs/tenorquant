@@ -226,8 +226,25 @@ test('Node auto-init facade and JavaScript README workflows execute end-to-end',
     const pairQuotes = Quotes.fromPairs('2026-11-20', { 'USD.SOFR.OIS:1Y': 0.0425 });
     assert.equal(pairQuotes.len(), 1);
 
-    assert.equal(captured.length, 5);
+    // 5. Flagship CSV desk book & unified tearsheet report
+    const deskQuotes = Quotes.fromCsv('2026-11-20', datasets.file('quotes.csv'));
+    const deskNextQuotes = datasets.deskNextQuotes();
+    const deskMarket = datasets.calibrateDeskMarket(deskQuotes);
+    const deskNextMarket = datasets.calibrateDeskMarket(deskNextQuotes);
+    const deskBook = Book.fromCsv(datasets.file('trades.csv'));
+    assert.equal(deskBook.len(), 20);
+    const unified = deskBook.report(deskMarket, deskNextMarket, 'USD');
+    assert.match(unified.toHtml(), /Multi-Desk Derivatives Book/);
+    unified.show();
 
+    assert.equal(captured.length, 6);
+
+    unified.free();
+    deskBook.free();
+    deskNextMarket.free();
+    deskMarket.free();
+    deskNextQuotes.free();
+    deskQuotes.free();
     pairQuotes.free();
     imported.free();
     prdc.free();

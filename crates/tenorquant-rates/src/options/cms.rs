@@ -313,9 +313,9 @@ impl CmsCoupon {
         context: &MarketContext,
     ) -> Result<T> {
         let cube = swaption_cube(market, &self.convention)?;
-        if cube.valuation_date() != context.valuation {
+        if context.valuation < cube.valuation_date() {
             return Err(Error::InvalidSpecification(
-                "swaption cube valuation date differs from context valuation".into(),
+                "context valuation precedes swaption cube valuation date".into(),
             ));
         }
         self.convexity_adjusted_rate_with_cube(&cube, market, context)
@@ -530,9 +530,9 @@ impl CmsCoupon {
             return Ok(T::from_f64(0.0));
         }
         let cube = swaption_cube(market, &self.convention)?;
-        if cube.valuation_date() != context.valuation {
+        if context.valuation < cube.valuation_date() {
             return Err(Error::InvalidSpecification(
-                "swaption cube valuation date differs from context valuation".into(),
+                "context valuation precedes swaption cube valuation date".into(),
             ));
         }
         let rate = self.expected_payoff_rate_with_cube(&cube, market, context)?;

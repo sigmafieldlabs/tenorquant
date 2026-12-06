@@ -44,6 +44,9 @@ const wwrJson: string = compute_hull_white_wwr_cva_json('{}');
 set_show_handler((_html: string) => {});
 setShowHandler((_html: string) => {});
 const facadeQuotes: Quotes = datasets.g10CrossCurrencyQuotes();
+const csvBook: Book = Book.fromCsv(datasets.file('trades.csv'));
+const deskMkt: Market = datasets.calibrateDeskMarket(datasets.deskQuotes());
+const deskRep = csvBook.report(deskMkt, datasets.calibrateDeskMarket(datasets.deskNextQuotes()), 'USD');
 const parsedPayoff = validatePayoffDsl('payoff "X" currency USD collateral USD {}');
 
 const sampleMarketSpec: MarketSpec = {
@@ -103,8 +106,11 @@ export {
   TenorQuantWorkerClient,
   Trade,
   ValidationError,
+  csvBook,
   dataset_g10_cross_currency_quotes,
   date,
+  deskMkt,
+  deskRep,
   discount,
   expandedJson,
   facadeQuotes,

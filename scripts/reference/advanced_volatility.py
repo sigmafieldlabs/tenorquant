@@ -197,17 +197,13 @@ def build_fixture() -> dict:
 
 def main() -> int:
     generated = build_fixture()
-    encoded = json.dumps(generated, indent=2, sort_keys=True) + "\n"
     if "--check" in sys.argv:
-        if not OUT_PATH.exists():
-            print(f"missing {OUT_PATH}", file=sys.stderr)
-            return 1
-        existing = OUT_PATH.read_text(encoding="utf-8")
-        if existing != encoded:
-            print(f"mismatch in {OUT_PATH}", file=sys.stderr)
-            return 1
+        from _json_check import check_json_file
+
+        check_json_file(OUT_PATH, generated)
         print("advanced volatility fixture matches Hagan (2014) PDE reference")
         return 0
+    encoded = json.dumps(generated, indent=2, sort_keys=True) + "\n"
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(encoded, encoding="utf-8")
     print(f"wrote {OUT_PATH}")

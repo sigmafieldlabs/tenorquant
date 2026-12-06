@@ -639,7 +639,7 @@ pub fn solve<T: ResidualScalar>(
                 &program.variables,
                 program.options.into(),
                 |parameters| {
-                    evaluate(&program, parameters, snapshot, context)
+                    evaluate_with_mode(&program, parameters, snapshot, context, false)
                         .map(|evaluation| evaluation.residuals)
                         .map_err(|error| tenorquant_core::Error::InvalidInput(error.to_string()))
                 },
@@ -653,7 +653,7 @@ pub fn solve<T: ResidualScalar>(
                 &program.variables,
                 program.options.into(),
                 |parameters| {
-                    evaluate(&program, parameters, snapshot, context)
+                    evaluate_with_mode(&program, parameters, snapshot, context, false)
                         .map(|evaluation| evaluation.residuals)
                         .map_err(|error| tenorquant_core::Error::InvalidInput(error.to_string()))
                 },
@@ -662,7 +662,7 @@ pub fn solve<T: ResidualScalar>(
         }
         SolverAlgorithm::Bootstrap => bootstrap(&program, &initial, snapshot, context)?,
     };
-    let evaluation = evaluate(&program, &parameters, snapshot, context)?;
+    let evaluation = evaluate_with_mode(&program, &parameters, snapshot, context, true)?;
     let model_jacobian = jacobian(&evaluation.residuals, &program.variables)?;
     let weights: Vec<f64> = program
         .instruments
@@ -1067,16 +1067,21 @@ struct Evaluation<T: Real> {
     residuals: Vec<T>,
 }
 
-fn evaluate<T: ResidualScalar>(
+fn evaluate_with_mode<T: ResidualScalar>(
     program: &SolverProgram<T>,
     parameters: &[f64],
     snapshot: &MarketSnapshot,
     context: &MarketContext,
+    seed_parents: bool,
 ) -> Result<Evaluation<T>> {
     let scalars = seeded_scalars(&program.variables, parameters)?;
     let mut builder = Market::builder().with_fixings(snapshot.fixings().clone());
     if let Some(parent) = &program.parent {
-        let parent_scalars = seeded_scalars(&parent.variables, &parent.values)?;
+        let parent_scalars: Vec<T> = if seed_parents {
+            seeded_scalars(&parent.variables, &parent.values)?
+        } else {
+            parent.values.iter().map(|v| T::from_f64(*v)).collect()
+        };
         build_objects(&parent.builders, &parent_scalars, &mut builder, context)?;
     }
     build_objects(&program.builders, &scalars, &mut builder, context)?;
@@ -1182,7 +1187,7 @@ fn bootstrap<T: ResidualScalar>(
                 *trial.get_mut(index).ok_or_else(|| {
                     tenorquant_core::Error::InvalidInput("bootstrap index is invalid".into())
                 })? = value;
-                evaluate(program, &trial, snapshot, context)
+                evaluate_with_mode(program, &trial, snapshot, context, false)
                     .map_err(|error| tenorquant_core::Error::InvalidInput(error.to_string()))
                     .and_then(|evaluation| {
                         evaluation

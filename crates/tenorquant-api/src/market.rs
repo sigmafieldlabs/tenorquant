@@ -47,7 +47,9 @@ use crate::conventions::{
 };
 use crate::quotes::{Quotes, format_shorthand_key, parse_shorthand_key};
 use crate::registration::currency_from_index;
-use crate::reports::{ChartKind, Report, ReportChart, ReportTable};
+use crate::reports::{
+    ChartSeries, Report, ReportChart, ReportTable, fmt_bps, fmt_num, fmt_pct, fmt_residual_bps,
+};
 use crate::{Error, Result, ValidationReport};
 
 /// Per-stage convergence and conditioning summary exposed on a calibrated [`Market`].
@@ -1000,14 +1002,422 @@ impl Market {
         Ok(surface.volatility(expiry, forward, strike)?)
     }
 
-    /// Renders a structured calibration report (80-column text and light/dark HTML + inline SVG).
+    /// Renders a structured calibration tearsheet (80-column text and light/dark HTML + inline SVG).
     pub fn report(&self) -> Report {
+        let as_of = self.as_of_date();
         let max_res = self
             .inner
             .stages
             .iter()
             .map(|s| s.max_abs_residual)
             .fold(0.0_f64, f64::max);
+        let recipe = &self.inner.recipe;
+        let num_vars = self.inner.dual_chain.variables.len();
+        let num_stages = self.inner.stages.len();
+
+        let n_rates = recipe.rate_curves.len();
+        let n_vols = recipe.fx_vol_surfaces.len()
+            + recipe.equity_vol_surfaces.len()
+            + recipe.swaption_cubes.len()
+            + recipe.caplet_surfaces.len();
+        let n_credit_xcs = recipe.cds_curves.len() + recipe.xcs_curves.len();
+
+        let hash_short: String = self.inner.quotes.hash().chars().take(12).collect();
+        let mut prov = vec![format!(
+            "As of {as_of} · {} market quotes · digest {hash_short}",
+            self.inner.quotes.len()
+        )];
+        prov.push(format!(
+            "{n_rates} rate curves · {n_vols} vol surfaces · {n_credit_xcs} credit/basis curves"
+        ));
+
+        let mut nav = vec![("overview", "Overview")];
+        if n_rates > 0 {
+            nav.push(("curves", "Yield curves"));
+        }
+        if n_vols > 0 {
+            nav.push(("smiles", "Volatility smiles"));
+        }
+        nav.push(("objects", "Calibrated objects"));
+        nav.push(("stages", "Solver stages"));
+
+        let mut report = Report::new(
+            "Market Calibration Report",
+            format!(
+                "As-of {as_of} | Quotes {} | Hash {hash_short}",
+                self.inner.quotes.len()
+            ),
+        )
+        .with_kicker("MULTI-STAGE CURVE & VOLATILITY CALIBRATION")
+        .with_provenance(prov)
+        .with_overview_lead(
+            "Calibrated term structures, implied-volatility smiles, and solver convergence at a glance",
+        )
+        .with_nav(nav);
+
+        // Build 3-tier headline KPI cards adapting to what was calibrated.
+        if let Some(rc) = recipe.rate_curves.first()
+            && let Some(ccy) = rc.spec.curve.currency
+            && let Ok(target_5y) = as_of.add_days(365 * 5 + 14)
+        {
+            let probe = rc
+                .spec
+                .curve
+                .nodes
+                .iter()
+                .rev()
+                .find(|&&d| d <= target_5y && d > as_of)
+                .copied()
+                .or_else(|| rc.spec.curve.nodes.last().copied())
+                .unwrap_or(target_5y);
+            if let (Ok(zr), Ok(df)) = (
+                self.zero_rate(ccy, probe, DayCount::Act365F),
+                self.discount_factor(ccy, probe),
+            ) {
+                let yrs = DayCount::Act365F
+                    .year_fraction(as_of, probe, DayCountContext::default())
+                    .unwrap_or(5.0);
+                report = report.with_metric_detail(
+                    format!("{} {:.0}Y zero rate", ccy, yrs.round().max(1.0)),
+                    fmt_pct(zr, 2),
+                    format!("{} · DF {}", rc.spec.index, fmt_num(df, 4)),
+                );
+            }
+        }
+
+        if let Some(ev) = recipe.equity_vol_surfaces.first()
+            && let Some(&(exp, _, _, _)) = ev.initial_slices.get(ev.initial_slices.len() / 2)
+            && let Ok(spot) = self.equity_spot(ev.underlying.as_str())
+            && let Ok(fwd) = self.equity_forward(ev.underlying.as_str(), exp)
+            && let Ok(iv) = self.equity_vol(ev.contract_id.as_str(), exp, spot)
+        {
+            report = report.with_metric_detail(
+                format!("{} ATM implied vol", ev.underlying),
+                fmt_pct(iv, 2),
+                format!("Spot {} · Fwd {}", fmt_num(spot, 0), fmt_num(fwd, 0)),
+            );
+        } else if let Some(sc) = recipe.swaption_cubes.first()
+            && let (Some(&exp), Some(&ten)) =
+                (sc.spec.expiries.first(), sc.spec.swap_tenors.first())
+            && let Ok(vol) = self.swaption_vol(sc.spec.convention.as_str(), exp, ten, 0.04, 0.04)
+        {
+            report = report.with_metric_detail(
+                format!("{} {:.0}Yx{:.0}Y vol", sc.spec.convention, exp, ten),
+                fmt_bps(vol, 1),
+                "Normal ATM swaption vol",
+            );
+        }
+
+        if let Some(fv) = recipe.fx_vol_surfaces.first()
+            && let Some(&(exp, deliv)) = fv.expiry_deliveries.last()
+            && let Ok(spot) = self.fx_spot(&fv.pair.code())
+            && let Ok(fwd) = self.fx_forward(&fv.pair.code(), deliv)
+            && let Ok(iv) = self.fx_vol(&fv.pair.code(), exp, fwd)
+        {
+            report = report.with_metric_detail(
+                format!("{}/{} ATM vol", fv.pair.base, fv.pair.quote),
+                fmt_pct(iv, 2),
+                format!("Spot {} · SABR smile", fmt_num(spot, 4)),
+            );
+        } else if let Some(fx) = recipe.fx_spots.first()
+            && let Ok(spot) = self.fx_spot(&fx.pair.code())
+        {
+            report = report.with_metric_detail(
+                format!("{}/{} spot", fx.pair.base, fx.pair.quote),
+                fmt_num(spot, 4),
+                "Calibrated FX spot pillar",
+            );
+        }
+
+        if let Some(cds) = recipe.cds_curves.first()
+            && let Some(&mat) = cds.spec.nodes.last()
+            && let Ok(surv) = survival_curve(&self.inner.market_f64, &cds.key)
+            && let Ok(sp) = surv.value(mat)
+        {
+            let yrs = DayCount::Act365F
+                .year_fraction(as_of, mat, DayCountContext::default())
+                .unwrap_or(5.0);
+            report = report.with_metric_detail(
+                format!("{} {:.0}Y survival", cds.key.entity, yrs.round().max(1.0)),
+                fmt_pct(sp, 2),
+                format!("ISDA {} · {}", cds.key.doc_clause, cds.key.currency),
+            );
+        }
+
+        report = report.with_metric_detail(
+            "Max solver residual",
+            fmt_residual_bps(max_res),
+            format!("{num_stages} stages · {num_vars} calibrated pillars"),
+        );
+
+        // Chart 1: Multi-currency zero-rate term structures (or single-curve zero rates).
+        let mut chart_count = 0_usize;
+        if !recipe.rate_curves.is_empty() {
+            let max_node = recipe
+                .rate_curves
+                .iter()
+                .filter_map(|rc| rc.spec.curve.nodes.last().copied())
+                .max()
+                .unwrap_or(as_of);
+            let max_days = DayCount::Act365F
+                .year_fraction(as_of, max_node, DayCountContext::default())
+                .map_or(1826.0, |yf| (yf * 365.25).max(365.0)) as i64;
+            let candidate_grid: &[(&str, i32)] = &[
+                ("6M", 182),
+                ("1Y", 365),
+                ("2Y", 730),
+                ("3Y", 1095),
+                ("5Y", 1826),
+                ("7Y", 2557),
+                ("10Y", 3652),
+            ];
+            let active_grid: Vec<(&str, i32)> = candidate_grid
+                .iter()
+                .copied()
+                .filter(|(_, d)| i64::from(*d) <= max_days + 45)
+                .collect();
+
+            let mut rate_series = Vec::new();
+            for rc in &recipe.rate_curves {
+                if let Ok(curve) = forecast_curve(&self.inner.market_f64, &rc.spec.index) {
+                    let mut pts = Vec::new();
+                    for &(lbl, days) in &active_grid {
+                        if let Ok(d) = as_of.add_days(days)
+                            && let Ok(zr) = curve.zero_rate(d, DayCount::Act365F)
+                        {
+                            pts.push((lbl.to_owned(), zr * 100.0));
+                        }
+                    }
+                    if pts.is_empty() {
+                        for &node in rc.spec.curve.nodes.iter().skip(1) {
+                            if let Ok(zr) = curve.zero_rate(node, DayCount::Act365F) {
+                                pts.push((node.to_string(), zr * 100.0));
+                            }
+                        }
+                    }
+                    if let Some((_, last_r)) = pts.last() {
+                        let name = rc.spec.index.as_str().replace('.', " ");
+                        rate_series.push(ChartSeries::new(
+                            name,
+                            format!("{}%", fmt_num(*last_r, 2)),
+                            pts,
+                        ));
+                    }
+                }
+            }
+            if !rate_series.is_empty() {
+                report = report.with_chart(
+                    ReportChart::multi_line("RFR zero-rate term structures", "%", rate_series)
+                        .with_subtitle(
+                            "Continuously compounded Act/365F zero rates across calibrated tenors",
+                        )
+                        .with_section_id("curves"),
+                );
+                chart_count += 1;
+            }
+        }
+
+        // Chart 2: Equity SSVI option-chain volatility smiles (if calibrated).
+        for ev in &recipe.equity_vol_surfaces {
+            if let Ok(spot) = self.equity_spot(ev.underlying.as_str()) {
+                let k_lo = (spot * 0.88 / 50.0).round() * 50.0;
+                let k_hi = (spot * 1.12 / 50.0).round() * 50.0;
+                let n_pts = 8_usize;
+                let strikes: Vec<f64> = (0..=n_pts)
+                    .map(|i| k_lo + (k_hi - k_lo) * (i as f64 / n_pts as f64))
+                    .collect();
+                let mut smile_series = Vec::new();
+                for &(exp, _, _, _) in &ev.initial_slices {
+                    let mut pts = Vec::new();
+                    for &k in &strikes {
+                        if let Ok(iv) = self.equity_vol(ev.contract_id.as_str(), exp, k) {
+                            pts.push((fmt_num(k, 0), iv * 100.0));
+                        }
+                    }
+                    let atm = self
+                        .equity_vol(ev.contract_id.as_str(), exp, spot)
+                        .map_or_else(|_| String::new(), |v| fmt_pct(v, 1));
+                    if !pts.is_empty() {
+                        smile_series.push(ChartSeries::new(format_short_month(exp), atm, pts));
+                    }
+                }
+                if !smile_series.is_empty() {
+                    report = report.with_chart(
+                        ReportChart::multi_line(
+                            format!("{} SSVI implied-volatility smiles", ev.underlying),
+                            "%",
+                            smile_series,
+                        )
+                        .with_subtitle("Arbitrage-free SSVI total-variance smiles fitted to listed option chains")
+                        .with_section_id("smiles"),
+                    );
+                    chart_count += 1;
+                }
+            }
+        }
+
+        // Chart 3: FX SABR volatility smiles (if calibrated).
+        for fv in &recipe.fx_vol_surfaces {
+            if let Ok(spot) = self.fx_spot(&fv.pair.code()) {
+                let k_lo = spot * 0.93;
+                let k_hi = spot * 1.07;
+                let n_pts = 8_usize;
+                let strikes: Vec<f64> = (0..=n_pts)
+                    .map(|i| k_lo + (k_hi - k_lo) * (i as f64 / n_pts as f64))
+                    .collect();
+                let mut fx_series = Vec::new();
+                for &(exp, deliv) in &fv.expiry_deliveries {
+                    let fwd = self.fx_forward(&fv.pair.code(), deliv).unwrap_or(spot);
+                    let mut pts = Vec::new();
+                    for &k in &strikes {
+                        if let Ok(iv) = self.fx_vol(&fv.pair.code(), exp, k) {
+                            pts.push((fmt_num(k, 3), iv * 100.0));
+                        }
+                    }
+                    let atm = self
+                        .fx_vol(&fv.pair.code(), exp, fwd)
+                        .map_or_else(|_| String::new(), |v| fmt_pct(v, 2));
+                    if !pts.is_empty() {
+                        fx_series.push(ChartSeries::new(format_short_month(exp), atm, pts));
+                    }
+                }
+                if !fx_series.is_empty() {
+                    let sec = if recipe.equity_vol_surfaces.is_empty() {
+                        "smiles"
+                    } else {
+                        "fx-smiles"
+                    };
+                    report = report.with_chart(
+                        ReportChart::multi_line(
+                            format!("{}/{} SABR volatility smiles", fv.pair.base, fv.pair.quote),
+                            "%",
+                            fx_series,
+                        )
+                        .with_subtitle("Calibrated from interdealer ATM straddle, 25-delta risk reversal, and butterfly quotes")
+                        .with_section_id(sec),
+                    );
+                    chart_count += 1;
+                }
+            }
+        }
+
+        if chart_count >= 2 {
+            report = report.with_paired_charts_at(0);
+        }
+
+        // Table 1: Calibrated market objects summary.
+        let mut obj_rows: Vec<Vec<String>> = Vec::new();
+        for rc in &recipe.rate_curves {
+            let n_pillars = rc.spec.curve.nodes.len().saturating_sub(1);
+            let last_date = rc.spec.curve.nodes.last().copied().unwrap_or(as_of);
+            let (zr_txt, df_txt) =
+                if let Ok(curve) = forecast_curve(&self.inner.market_f64, &rc.spec.index) {
+                    let zr = curve
+                        .zero_rate(last_date, DayCount::Act365F)
+                        .map_or_else(|_| "—".into(), |r| fmt_pct(r, 2));
+                    let df = curve
+                        .value(last_date)
+                        .map_or_else(|_| "—".into(), |d| fmt_num(d, 4));
+                    (zr, df)
+                } else {
+                    ("—".into(), "—".into())
+                };
+            obj_rows.push(vec![
+                rc.spec.index.to_string(),
+                "OIS Discount / Forecast".into(),
+                n_pillars.to_string(),
+                zr_txt,
+                df_txt,
+            ]);
+        }
+        for xcs in &recipe.xcs_curves {
+            let n_pillars = xcs.spec.nodes.len().saturating_sub(1);
+            let last_date = xcs.spec.nodes.last().copied().unwrap_or(as_of);
+            let df_txt = self
+                .inner
+                .market_f64
+                .discount(xcs.cashflow_currency, xcs.collateral_currency)
+                .and_then(|c| c.value(last_date))
+                .map_or_else(|_| "—".into(), |d| fmt_num(d, 4));
+            obj_rows.push(vec![
+                format!("{}/{} XCS", xcs.cashflow_currency, xcs.collateral_currency),
+                "RFR Cross-Currency Collateral".into(),
+                n_pillars.to_string(),
+                format!("{} collat.", xcs.collateral_currency),
+                df_txt,
+            ]);
+        }
+        for cds in &recipe.cds_curves {
+            let n_pillars = cds.spec.nodes.len().saturating_sub(1);
+            let last_date = cds.spec.nodes.last().copied().unwrap_or(as_of);
+            let surv_txt = survival_curve(&self.inner.market_f64, &cds.key)
+                .and_then(|c| c.value(last_date))
+                .map_or_else(|_| "—".into(), |s| fmt_pct(s, 2));
+            obj_rows.push(vec![
+                format!("{}.{}", cds.key.entity, cds.key.currency),
+                format!("ISDA {} Survival", cds.key.doc_clause),
+                n_pillars.to_string(),
+                surv_txt.clone(),
+                surv_txt,
+            ]);
+        }
+        for fv in &recipe.fx_vol_surfaces {
+            let n_exp = fv.expiry_deliveries.len();
+            let atm_txt = fv
+                .expiry_deliveries
+                .last()
+                .and_then(|&(exp, deliv)| {
+                    let fwd = self.fx_forward(&fv.pair.code(), deliv).ok()?;
+                    self.fx_vol(&fv.pair.code(), exp, fwd).ok()
+                })
+                .map_or_else(|| "—".into(), |v| fmt_pct(v, 2));
+            obj_rows.push(vec![
+                format!("{}/{} Vol", fv.pair.base, fv.pair.quote),
+                "FX SABR Smile Surface".into(),
+                (n_exp * 3).to_string(),
+                atm_txt.clone(),
+                atm_txt,
+            ]);
+        }
+        for ev in &recipe.equity_vol_surfaces {
+            let n_exp = ev.initial_slices.len();
+            let atm_txt = ev
+                .initial_slices
+                .last()
+                .and_then(|&(exp, _, _, _)| {
+                    let spot = self.equity_spot(ev.underlying.as_str()).ok()?;
+                    self.equity_vol(ev.contract_id.as_str(), exp, spot).ok()
+                })
+                .map_or_else(|| "—".into(), |v| fmt_pct(v, 2));
+            obj_rows.push(vec![
+                ev.contract_id.to_string(),
+                "Equity SSVI Smile Surface".into(),
+                (n_exp * 3).to_string(),
+                atm_txt.clone(),
+                atm_txt,
+            ]);
+        }
+        if !obj_rows.is_empty() {
+            report = report.with_table(
+                ReportTable::new(
+                    "Calibrated Curves & Volatility Surfaces",
+                    vec![
+                        "Market Object".into(),
+                        "Methodology".into(),
+                        "Pillars".into(),
+                        "Terminal Rate / Vol".into(),
+                        "Terminal DF / Metric".into(),
+                    ],
+                    obj_rows,
+                )
+                .with_subtitle(
+                    "Every pillar re-prices its benchmark instrument within solver tolerance",
+                )
+                .with_section_id("objects"),
+            );
+        }
+
+        // Table 2: Stage convergence diagnostics.
         let stage_rows: Vec<Vec<String>> = self
             .inner
             .stages
@@ -1017,58 +1427,50 @@ impl Market {
                     stage.name.clone(),
                     stage.variable_count.to_string(),
                     stage.diagnostics.iterations.to_string(),
-                    format!("{:.2e}", stage.max_abs_residual),
-                    format!("{:.2e}", stage.diagnostics.condition_number),
+                    fmt_residual_bps(stage.max_abs_residual),
+                    fmt_num(stage.diagnostics.condition_number, 1),
                 ]
             })
             .collect();
-        let mut report = Report::new(
-            "Calibrated Market Report",
-            format!(
-                "As-of {} | Quotes {} | Hash {:.12}",
-                self.as_of_date(),
-                self.inner.quotes.len(),
-                self.inner.quotes.hash()
-            ),
-        )
-        .with_metric("Valuation Date", self.as_of_date().to_string())
-        .with_metric("Stages", self.inner.stages.len().to_string())
-        .with_metric(
-            "Variables",
-            self.inner.dual_chain.variables.len().to_string(),
-        )
-        .with_metric("Max |Residual|", format!("{max_res:.2e}"))
-        .with_table(ReportTable::new(
-            "Calibration Stages",
-            vec![
-                "Stage".into(),
-                "Vars".into(),
-                "Iters".into(),
-                "MaxRes".into(),
-                "Cond".into(),
-            ],
-            stage_rows,
-        ))
-        .with_diagnostics(self.inner.diagnostics.clone());
-
-        if let Some(first_rc) = self.inner.recipe.rate_curves.first()
-            && let Ok(curve) = forecast_curve(&self.inner.market_f64, &first_rc.spec.index)
-        {
-            let mut series = Vec::new();
-            for node in &first_rc.spec.curve.nodes {
-                if let Ok(df) = curve.value(*node) {
-                    series.push((node.to_string(), df));
-                }
-            }
-            report = report.with_chart(ReportChart::new(
-                format!("{} Discount Curve", first_rc.spec.index),
-                "DF",
-                ChartKind::Line,
-                series,
-            ));
-        }
         report
+            .with_table(
+                ReportTable::new(
+                    "Calibration Stages",
+                    vec![
+                        "Stage".into(),
+                        "Variables".into(),
+                        "Iterations".into(),
+                        "Max Residual".into(),
+                        "Condition No.".into(),
+                    ],
+                    stage_rows,
+                )
+                .with_subtitle(
+                    "Topological dependency stages solved with analytical Dual Jacobians",
+                )
+                .with_section_id("stages"),
+            )
+            .with_diagnostics(self.inner.diagnostics.clone())
     }
+}
+
+fn format_short_month(date: Date) -> String {
+    let m = match date.month() {
+        1 => "Jan",
+        2 => "Feb",
+        3 => "Mar",
+        4 => "Apr",
+        5 => "May",
+        6 => "Jun",
+        7 => "Jul",
+        8 => "Aug",
+        9 => "Sep",
+        10 => "Oct",
+        11 => "Nov",
+        12 => "Dec",
+        _ => "Exp",
+    };
+    format!("{m} {:02}", date.year() % 100)
 }
 
 struct RequestedRateCurve {

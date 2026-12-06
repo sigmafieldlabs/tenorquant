@@ -350,6 +350,13 @@ impl PyBook {
     }
 
     #[staticmethod]
+    fn from_csv(csv_text: &str) -> PyResult<Self> {
+        CoreBook::from_csv(csv_text)
+            .map(|inner| Self { inner })
+            .map_err(tq_error)
+    }
+
+    #[staticmethod]
     fn from_trades(trades: Vec<PyRef<'_, PyTrade>>) -> PyResult<Self> {
         let vec_trades: Vec<CoreTrade> = trades.iter().map(|t| t.inner.clone()).collect();
         CoreBook::new(vec_trades)
@@ -472,6 +479,60 @@ impl PyBook {
             .map_or(ex.first_order.unexplained, |s| s.unexplained);
         Ok((ex.first_order.total_pnl, ex.first_order.carry, unexp, rep))
     }
+
+    fn report(
+        &self,
+        py: Python<'_>,
+        market: &PyMarket,
+        next_market: Option<&PyMarket>,
+        reporting_currency: &str,
+    ) -> PyResult<PyReport> {
+        let ccy = Currency::new(reporting_currency)
+            .map_err(|e| single_issue_err("reporting_currency", e.to_string()))?;
+        let bk = self.inner.clone();
+        let mkt = market.inner.clone();
+        let nxt = next_market.map(|m| m.inner.clone());
+        let rep = py
+            .detach(move || bk.report(&mkt, nxt.as_ref(), ccy))
+            .map_err(tq_error)?;
+        Ok(PyReport { inner: rep })
+    }
+}
+
+#[pyfunction]
+fn dataset_file(name: &str) -> PyResult<String> {
+    ::tenorquant::datasets::file(name)
+        .map(str::to_owned)
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn dataset_desk_quotes() -> PyResult<PyQuotes> {
+    ::tenorquant::datasets::desk_quotes()
+        .map(|inner| PyQuotes { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn dataset_desk_next_quotes() -> PyResult<PyQuotes> {
+    ::tenorquant::datasets::desk_next_quotes()
+        .map(|inner| PyQuotes { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn dataset_calibrate_desk_market(py: Python<'_>, quotes: &PyQuotes) -> PyResult<PyMarket> {
+    let q = quotes.inner.clone();
+    py.detach(move || ::tenorquant::datasets::calibrate_desk_market(&q))
+        .map(|inner| PyMarket { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn dataset_desk_book() -> PyResult<PyBook> {
+    ::tenorquant::datasets::desk_book()
+        .map(|inner| PyBook { inner })
+        .map_err(tq_error)
 }
 
 #[pyfunction]
@@ -721,6 +782,11 @@ fn tenorquant(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyMarket>()?;
     module.add_class::<PyTrade>()?;
     module.add_class::<PyBook>()?;
+    module.add_function(wrap_pyfunction!(dataset_file, module)?)?;
+    module.add_function(wrap_pyfunction!(dataset_desk_quotes, module)?)?;
+    module.add_function(wrap_pyfunction!(dataset_desk_next_quotes, module)?)?;
+    module.add_function(wrap_pyfunction!(dataset_calibrate_desk_market, module)?)?;
+    module.add_function(wrap_pyfunction!(dataset_desk_book, module)?)?;
     module.add_function(wrap_pyfunction!(dataset_usd_rates_quotes, module)?)?;
     module.add_function(wrap_pyfunction!(dataset_g10_cross_currency_quotes, module)?)?;
     module.add_function(wrap_pyfunction!(

@@ -446,17 +446,15 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    rendered = json.dumps(build_payload(), indent=2) + "\n"
+    payload = build_payload()
     if args.check:
-        if not OUTPUT.exists():
-            sys.stderr.write(f"missing reference file {OUTPUT}\n")
-            return 1
-        current = OUTPUT.read_text(encoding="utf-8")
-        if current != rendered:
-            sys.stderr.write(f"{OUTPUT} is out of date with QuantLib generator\n")
-            return 1
+        from _json_check import check_json_file
+
+        check_json_file(OUTPUT, payload)
         print(f"OK: {OUTPUT.relative_to(ROOT)} matches QuantLib {ql.__version__}")
         return 0
+
+    rendered = json.dumps(payload, indent=2) + "\n"
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(rendered, encoding="utf-8")

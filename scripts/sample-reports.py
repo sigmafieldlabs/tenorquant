@@ -20,17 +20,17 @@ REPORTS = [
     (
         "calibration",
         "Market calibration report",
-        "Multi-currency G10 RFR curves, FX spot, cross-currency basis, and ISDA standard CDS survival curves.",
+        "G10 RFR zero-rate curves, SPX SSVI option-chain smiles, EUR/USD SABR smiles, XCS basis, and ISDA CDS survival.",
     ),
     (
-        "valuation",
-        "Book valuation report",
-        "Multi-currency derivatives book valued in USD with desk subtotals across rates, FX, and credit.",
+        "book",
+        "Multi-desk trading book report",
+        "20-trade multi-currency book loaded from CSV: valuation, desk exposure, chained quote Greeks, 99% VaR, and EOD P&L explain.",
     ),
     (
         "risk",
         "Book quote risk report",
-        "Full-chain analytical quote delta ladder, credit CS01, and jump-to-default across solver stages.",
+        "Full-chain analytical quote delta ladder, rates DV01, volatility vega, credit CS01, and jump-to-default.",
     ),
     (
         "explain",
@@ -40,7 +40,7 @@ REPORTS = [
     (
         "hybrids",
         "Convertible bond cross-asset risk report",
-        "American-convertible bond coupled to an ISDA survival curve, showing joint equity and credit sensitivities.",
+        "American-convertible bond coupled to an ISDA survival curve, showing joint equity, rate, and credit sensitivities.",
     ),
 ]
 
@@ -50,58 +50,14 @@ WIDTH, HEIGHT = 1200, 760
 def build() -> tuple[str, dict[str, object]]:
     import tenorquant as tq
 
-    quotes = tq.datasets.g10_cross_currency_quotes()
-    next_quotes = tq.datasets.g10_cross_currency_next_quotes()
-    market = tq.datasets.calibrate_g10_market(quotes)
-    next_market = tq.datasets.calibrate_g10_market(next_quotes)
+    quotes = tq.datasets.desk_quotes()
+    next_quotes = tq.datasets.desk_next_quotes()
+    market = tq.datasets.calibrate_desk_market(quotes)
+    next_market = tq.datasets.calibrate_desk_market(next_quotes)
 
-    book = tq.Book(
-        [
-            tq.Trade.ois(
-                "USD-OIS-5Y",
-                "USD.SOFR.OIS",
-                "5Y",
-                trade_date="2026-11-20",
-                notional=10_000_000,
-                fixed_rate=0.0390,
-                pay_fixed=True,
-                desk="RATES",
-            ),
-            tq.Trade.fx_forward(
-                "EURUSD-FWD-6M",
-                "EURUSD",
-                "6M",
-                trade_date="2026-11-20",
-                base_notional=3_000_000,
-                fixed_forward=1.0920,
-                desk="FX",
-            ),
-            tq.Trade.rfr_xcs(
-                "GBPUSD-XCS-2Y",
-                "GBP.SONIA.OIS",
-                "USD.SOFR.OIS",
-                "2Y",
-                trade_date="2026-11-20",
-                base_notional=4_000_000,
-                initial_fx_rate=1.2620,
-                base_spread=-0.0009,
-                pay_base=False,
-                desk="FX",
-            ),
-            tq.Trade.cds(
-                "ACME-CDS-5Y",
-                "ACME.SNRFOR.USD.XR14",
-                "2031-12-20",
-                trade_date="2026-11-20",
-                notional=5_000_000,
-                coupon=0.01,
-                protection_buyer=True,
-                desk="CREDIT",
-            ),
-        ]
-    )
+    book = tq.Book.from_csv(tq.datasets.file("trades.csv"))
 
-    valuation = book.valuation(market, reporting_currency="USD").report
+    book_report = book.report(market, next_market, reporting_currency="USD")
     risk = book.risk(market, reporting_currency="USD", gamma=True).report
     explain = book.explain(market, next_market, reporting_currency="USD", second_order=True).report
 
@@ -182,7 +138,7 @@ def build() -> tuple[str, dict[str, object]]:
 
     return tq.__version__, {
         "calibration": market.report(),
-        "valuation": valuation,
+        "book": book_report,
         "risk": risk,
         "explain": explain,
         "hybrids": hybrids,
@@ -203,11 +159,11 @@ def index_page(version: str) -> str:
 <title>TenorQuant sample reports</title>
 <style>
 :root{{--bg:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--ring:rgba(11,11,11,.10);--link:#1d63dc}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#0d0f14;--surface:#151922;--ink:#f0efec;--ink2:#c3c2b7;--ring:rgba(255,255,255,.10);--link:#4b91f7;color-scheme:dark}}}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#0d0f14;--surface:#151821;--ink:#f0efec;--ink2:#a3a299;--ring:rgba(255,255,255,.10);--link:#5294ff;color-scheme:dark}}}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}}
 main{{max-width:1100px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left,0px)) 64px}}
-h1{{margin:0;font-size:28px;font-weight:600}}
+h1{{margin:0;font-size:28px;font-weight:700;letter-spacing:-0.02em}}
 p{{color:var(--ink2);max-width:72ch}}
 a{{color:var(--link)}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:24px}}
@@ -223,7 +179,7 @@ footer{{margin-top:40px;color:var(--ink2);font-size:13px}}
 <p>Each report is one self-contained HTML5 + inline SVG page, built by TenorQuant {html.escape(version)} from the
 bundled datasets using the programs in the <a href="https://github.com/sigmafieldlabs/tenorquant#readme">README</a>.</p>
 <div class="grid">{cards}</div>
-<footer>TenorQuant provides quantitative pricing and risk analysis tools only. It is not investment advice.</footer>
+<footer>TenorQuant provides quantitative derivatives pricing and risk analysis tools only. It is not investment advice.</footer>
 </main></body></html>
 """
 

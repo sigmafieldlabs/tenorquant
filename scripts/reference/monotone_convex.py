@@ -203,9 +203,9 @@ def main() -> None:
     arguments = parser.parse_args()
     document = build()
     if arguments.check:
-        existing = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        if existing != document:
-            raise SystemExit(f"monotone-convex fixture differs from generator: {OUTPUT}")
+        from _json_check import check_json_file
+
+        check_json_file(OUTPUT, document)
         print(f"monotone-convex fixture matches Hagan-West (2006) & QuantLib {ql.__version__}: {len(document['cases'])} cases")
         return
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

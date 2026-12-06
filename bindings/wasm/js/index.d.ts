@@ -204,6 +204,7 @@ export declare class Trade {
 export declare class Book {
   private constructor();
   static fromTrades(trades: Iterable<Trade>): Book;
+  static fromCsv(csvText: string): Book;
   static fromJson(book: string | BookEnvelope | Record<string, unknown>): Book;
   toJson(): string;
   len(): number;
@@ -224,11 +225,25 @@ export declare class Book {
     currencyOrOptions?: string | { reportingCurrency?: string; secondOrder?: boolean },
     secondOrder?: boolean,
   ): ExplainOutcome;
+  report(
+    market: Market,
+    nextMarketOrOptions?:
+      | Market
+      | string
+      | { nextMarket?: Market | null; reportingCurrency?: string }
+      | null,
+    reportingCurrency?: string,
+  ): Report;
   free(): void;
   [Symbol.dispose](): void;
 }
 
 export declare const datasets: {
+  file(name: 'quotes.csv' | 'next_quotes.csv' | 'trades.csv' | string): string;
+  deskQuotes(): Quotes;
+  deskNextQuotes(): Quotes;
+  calibrateDeskMarket(quotes: Quotes): Market;
+  deskBook(): Book;
   usdRatesQuotes(): Quotes;
   g10CrossCurrencyQuotes(): Quotes;
   g10CrossCurrencyNextQuotes(): Quotes;
@@ -260,8 +275,13 @@ export {
   compute_hull_white_wwr_cva_json,
   compute_simm_public_json,
   covered_interest_forward,
+  dataset_calibrate_desk_market,
   dataset_calibrate_g10_market,
+  dataset_desk_book,
+  dataset_desk_next_quotes,
+  dataset_desk_quotes,
   dataset_equity_and_single_stock_quotes,
+  dataset_file,
   dataset_g10_cross_currency_next_quotes,
   dataset_g10_cross_currency_quotes,
   dataset_hybrid_cross_asset_quotes,

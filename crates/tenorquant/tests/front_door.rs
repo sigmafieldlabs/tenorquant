@@ -686,3 +686,40 @@ fn equity_forwards_futures_ssvi_options_and_provisional_gating_run_through_front
     assert!(report_text.contains("EQOPT:CBOE.SPX.OPT:H27:5900"));
     Ok(())
 }
+
+#[test]
+fn csv_desk_book_and_multi_asset_tearsheets_run_end_to_end() -> tenorquant::Result<()> {
+    let quotes = datasets::desk_quotes()?;
+    let next_quotes = datasets::desk_next_quotes()?;
+    let market = datasets::calibrate_desk_market(&quotes)?;
+    let next_market = datasets::calibrate_desk_market(&next_quotes)?;
+
+    let book = Book::from_csv(datasets::file("trades.csv")?)?;
+    assert_eq!(book.len(), 20);
+
+    let usd = Currency::new("USD")?;
+    let mkt_report = market.report();
+    let book_report = book.report(&market, Some(&next_market), usd)?;
+
+    for rep in [&mkt_report, &book_report] {
+        let text = rep.to_text();
+        assert!(
+            text.lines()
+                .all(|line| line.chars().count() <= MAX_TEXT_WIDTH)
+        );
+        let html = rep.to_html();
+        assert_eq!(html, rep.to_html());
+        assert!(html.contains("<svg"));
+        assert!(html.contains("prefers-color-scheme:dark"));
+        assert!(!html.contains("https://"));
+        assert!(!html.contains("http://"));
+        assert!(!html.contains("-0.00"));
+    }
+    assert!(book_report.to_html().contains("Positions Blotter"));
+    assert!(
+        mkt_report
+            .to_html()
+            .contains("SSVI implied-volatility smiles")
+    );
+    Ok(())
+}

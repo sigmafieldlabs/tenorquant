@@ -19,8 +19,13 @@ from .tenorquant import (
     compute_hull_white_wwr_cva_json as _compute_hull_white_wwr_cva_json,
     compute_simm_public_json as _compute_simm_public_json,
     covered_interest_forward,
+    dataset_calibrate_desk_market as _dataset_calibrate_desk_market,
     dataset_calibrate_g10_market as _dataset_calibrate_g10_market,
+    dataset_desk_book as _dataset_desk_book,
+    dataset_desk_next_quotes as _dataset_desk_next_quotes,
+    dataset_desk_quotes as _dataset_desk_quotes,
     dataset_equity_and_single_stock_quotes as _dataset_equity_quotes,
+    dataset_file as _dataset_file,
     dataset_g10_cross_currency_next_quotes as _dataset_g10_next_quotes,
     dataset_g10_cross_currency_quotes as _dataset_g10_quotes,
     dataset_hybrid_cross_asset_quotes as _dataset_hybrid_quotes,
@@ -619,6 +624,10 @@ class Book:
     def from_json(cls, payload: Any) -> Book:
         return cls(_call_rust(_Book.from_json, _to_json_text(payload)))
 
+    @classmethod
+    def from_csv(cls, csv_text: str) -> Book:
+        return cls(_call_rust(_Book.from_csv, csv_text))
+
     def to_json(self) -> str:
         return _call_rust(self._inner.to_json)
 
@@ -683,9 +692,39 @@ class Book:
             report=Report(rep),
         )
 
+    def report(
+        self,
+        market: Market,
+        next_market: Market | None = None,
+        *,
+        reporting_currency: str = "USD",
+    ) -> Report:
+        nxt = next_market._inner if next_market is not None else None
+        return Report(_call_rust(self._inner.report, market._inner, nxt, reporting_currency))
+
 
 class _DatasetsNamespace:
     """Bundled synthetic reference datasets (`ADR-0021`)."""
+
+    @staticmethod
+    def file(name: str) -> str:
+        return _call_rust(_dataset_file, name)
+
+    @staticmethod
+    def desk_quotes() -> Quotes:
+        return Quotes(_call_rust(_dataset_desk_quotes))
+
+    @staticmethod
+    def desk_next_quotes() -> Quotes:
+        return Quotes(_call_rust(_dataset_desk_next_quotes))
+
+    @staticmethod
+    def calibrate_desk_market(quotes: Quotes) -> Market:
+        return Market(_call_rust(_dataset_calibrate_desk_market, quotes._inner))
+
+    @staticmethod
+    def desk_book() -> Book:
+        return Book(_call_rust(_dataset_desk_book))
 
     @staticmethod
     def usd_rates_quotes() -> Quotes:

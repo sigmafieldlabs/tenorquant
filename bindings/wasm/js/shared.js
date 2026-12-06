@@ -275,9 +275,34 @@ export function installFacade() {
       rawBookExplain.call(this, prevMarket, currMarket, ccyOrOpts, Boolean(maybeSecondOrder)),
     );
   };
+
+  Book.prototype.report = function report(market, nextOrOpts = null, maybeCcy = 'USD') {
+    if (nextOrOpts && typeof nextOrOpts.asOfDate === 'function') {
+      const ccy =
+        typeof maybeCcy === 'string'
+          ? maybeCcy
+          : (maybeCcy?.reportingCurrency ?? maybeCcy?.reporting_currency ?? 'USD');
+      return this.reportEod(market, nextOrOpts, ccy);
+    }
+    if (nextOrOpts && typeof nextOrOpts === 'object') {
+      const nxt = nextOrOpts.nextMarket ?? nextOrOpts.next_market ?? null;
+      const ccy = nextOrOpts.reportingCurrency ?? nextOrOpts.reporting_currency ?? 'USD';
+      if (nxt) {
+        return this.reportEod(market, nxt, ccy);
+      }
+      return this.reportSingle(market, ccy);
+    }
+    const ccy = typeof nextOrOpts === 'string' ? nextOrOpts : maybeCcy;
+    return this.reportSingle(market, ccy);
+  };
 }
 
 export const datasets = {
+  file: (name) => raw.dataset_file(name),
+  deskQuotes: () => raw.dataset_desk_quotes(),
+  deskNextQuotes: () => raw.dataset_desk_next_quotes(),
+  calibrateDeskMarket: (quotes) => raw.dataset_calibrate_desk_market(quotes),
+  deskBook: () => raw.dataset_desk_book(),
   usdRatesQuotes: () => raw.dataset_usd_rates_quotes(),
   g10CrossCurrencyQuotes: () => raw.dataset_g10_cross_currency_quotes(),
   g10CrossCurrencyNextQuotes: () => raw.dataset_g10_cross_currency_next_quotes(),

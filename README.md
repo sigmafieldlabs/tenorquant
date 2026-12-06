@@ -27,401 +27,157 @@ day-over-day P&L, and computes XVA and regulatory initial margin.
 
 **Sample reports**, built by the programs below from the bundled datasets:
 [calibration](https://sigmafieldlabs.github.io/tenorquant/reports/calibration.html) ·
-[valuation](https://sigmafieldlabs.github.io/tenorquant/reports/valuation.html) ·
+[book](https://sigmafieldlabs.github.io/tenorquant/reports/book.html) ·
 [risk](https://sigmafieldlabs.github.io/tenorquant/reports/risk.html) ·
 [explain](https://sigmafieldlabs.github.io/tenorquant/reports/explain.html) ·
 [hybrids](https://sigmafieldlabs.github.io/tenorquant/reports/hybrids.html)
 
-## Multi-currency curve and credit calibration
+## Curves, option chains and volatility surfaces
 
-Calibrate a multi-stage market from shorthand quotes and fixings. Stages are
-solved in topological dependency order: domestic RFR curves first, then FX spot
-and cross-currency basis curves, then ISDA standard CDS survival curves.
+Calibrate a multi-stage market from shorthand quotes, option chains, and
+fixings. Stages run in topological dependency order: domestic RFR curves first,
+then FX spot, cross-currency collateral, and ISDA standard CDS survival curves,
+followed by `EUR/USD` SABR and `SPX` SSVI implied-volatility surfaces.
 
 ```rust
-//! Multi-currency RFR, cross-currency basis, and ISDA credit calibration from
-//! bundled quotes.
+//! Calibrate multi-currency RFR curves, an SPX SSVI option-chain surface, an
+//! EUR/USD SABR smile surface, and ISDA credit survival curves from CSV quotes.
 
 use tenorquant::prelude::*;
 
 fn main() -> Result<()> {
-    let quotes = datasets::g10_cross_currency_quotes()?;
+    let as_of = Date::from_ymd(2026, 11, 20)?;
+    let csv = datasets::file("quotes.csv")?;
+    let quotes = Quotes::from_csv_shorthand(as_of, csv)?;
 
     let market = Market::calibrate(&quotes)
-        .rate_curve("USD.SOFR.OIS", ["1Y", "2Y", "5Y"])
-        .rate_curve("EUR.ESTR.OIS", ["1Y", "2Y", "5Y"])
-        .rate_curve("GBP.SONIA.OIS", ["1Y", "2Y", "5Y"])
+        .rate_curve("USD.SOFR.OIS", ["3M", "6M", "1Y", "2Y", "5Y", "10Y"])
+        .rate_curve("EUR.ESTR.OIS", ["3M", "6M", "1Y", "2Y", "5Y", "10Y"])
+        .rate_curve("GBP.SONIA.OIS", ["1Y", "2Y", "5Y", "10Y"])
+        .rate_curve("JPY.TONA.OIS", ["1Y", "2Y", "5Y", "10Y"])
         .fx_spot("EURUSD")
         .fx_spot("GBPUSD")
+        .fx_spot("USDJPY")
         .xcs_curve("GBP.SONIA.OIS", "USD.SOFR.OIS", ["1Y", "2Y", "5Y"])
         .cds_curve("ACME.SNRFOR.USD.XR14", ["1Y", "3Y", "5Y"], 0.01, 0.40)
+        .fx_vol_surface("EURUSD", ["3M", "6M", "1Y"])
+        .equity_spot("SPX")
+        .equity_dividend_curve("SPX", ["3M", "6M", "1Y"])
+        .equity_ssvi_surface(
+            "CBOE.SPX.OPT",
+            ["H27", "M27", "Z27"],
+            [5500.0, 5900.0, 6300.0],
+        )
         .build()?;
-
-    let usd = Currency::new("USD")?;
-    let df_5y = market.discount_factor(usd, Date::from_ymd(2031, 11, 20)?)?;
-    assert!(df_5y > 0.80 && df_5y < 0.85);
 
     market.report().show();
     Ok(())
 }
 ```
 
-<a href="https://sigmafieldlabs.github.io/tenorquant/reports/calibration.html"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://sigmafieldlabs.github.io/tenorquant/images/calibration-dark.png">
-  <img src="https://sigmafieldlabs.github.io/tenorquant/images/calibration-light.png" alt="The calibration report: solved stages, curve discount factors, FX spots, and residual diagnostics" width="760">
-</picture></a>
+<a href="https://sigmafieldlabs.github.io/tenorquant/reports/calibration.html"><img src="https://sigmafieldlabs.github.io/tenorquant/images/calibration-light.png" alt="The calibration report: multi-currency RFR zero curves, SPX SSVI option-chain smiles, EUR/USD SABR smiles, and stage convergence" width="760"></a>
 
-Every front-door workflow produces a `Report`: `println!("{}", market.report())`
-prints a deterministic 80-column desk blotter, `market.report().to_html()`
-returns a self-contained HTML5 page with inline light/dark SVG charts, and
-`market.report().show()` dispatches the page to any registered display handler.
-Conventions default to cited, verified CCP and RFR working-group rules; entries
-flagged provisional require explicit `.allow_provisional(true)` opt-in and emit
-structured diagnostics.
+Every workflow produces a `Report`: `println!("{}", market.report())` prints a
+deterministic 80-column desk blotter, `market.report().to_html()` returns a
+self-contained HTML5 tearsheet with light/dark inline SVG charts, and `.show()`
+dispatches the page to any registered display handler. Conventions default to
+cited, verified CCP and RFR working-group rules; provisional entries require
+explicit `.allow_provisional(true)` opt-in and emit structured diagnostics.
 
 <details>
-<summary>Quote shorthands and persisted market specifications</summary>
+<summary>The quotes.csv format and persisted market specifications</summary>
 
-`Quotes` accepts pairs in code, compact CSV tables, or content-hashed JSON
-snapshots:
+`Quotes` accepts pairs in code, compact CSV tables, or SHA-256 content-hashed
+JSON snapshots:
 
 ```csv
 instrument,value
-USD.SOFR.OIS:1Y,0.0425
-USD.SOFR.OIS:2Y,0.0410
-USD.SOFR.OIS:5Y,0.0395
+USD.SOFR.OIS:5Y,0.0388
 FX.SPOT:EURUSD,1.0850
-GBPUSD.XCS:5Y,-0.0012
-CDS.ACME.SNRFOR.USD.XR14:5Y,0.0105
+FXOPT:EURUSD:6M:ATM,0.0805
+FXOPT:EURUSD:6M:25RR,-0.0080
+FXOPT:EURUSD:6M:25BF,0.0026
+EQ.SPOT:SPX,5900.0
+EQOPT:CBOE.SPX.OPT:M27:5500,0.2280
+EQOPT:CBOE.SPX.OPT:M27:5900,0.1790
+EQOPT:CBOE.SPX.OPT:M27:6300,0.1540
+CDS.ACME.SNRFOR.USD.XR14:5Y,0.0108
+FIXING:USD.SOFR:2026-11-20,0.0435
 ```
 
 `Market::calibrate_from_json(&quotes, spec_json)` runs the same solver chain
-from a versioned `"type"`-tagged `MarketSpec` JSON document. Every input row is
-checked before solving; invalid inputs return a `ValidationReport` listing all
-field paths at once rather than stopping at the first error. The
-[data guide](docs/data.md) documents every shorthand and schema.
+from a versioned `"type"`-tagged `MarketSpec` JSON document. Invalid inputs
+return a `ValidationReport` listing all field paths at once rather than stopping
+at the first error. The [data guide](docs/data.md) documents every shorthand and
+schema.
 
 </details>
 
-## Multi-currency books, chained Greeks and P&L explain
+## Multi-desk books, Greeks and P&L explain
 
-Assemble trades across currencies and asset classes into an ordered `Book`,
-value them in a reporting currency, differentiate analytical quote delta and
-second-order cross-gamma through the calibration chain, and attribute
-end-of-day P&L between closes:
+Load a multi-currency derivatives book from CSV — spanning Rates OIS and
+swaptions, FX forwards and SABR options, cross-currency basis swaps, listed
+`SPX` index options, and ISDA standard CDS — and report mark-to-market
+valuation, desk exposure, chained quote Greeks, 99% Value-at-Risk, and
+day-over-day P&L attribution:
 
 ```rust
-//! Multi-currency derivatives book valuation, chained quote delta/gamma, and
-//! EOD P&L explain.
+//! Load a 20-trade multi-desk derivatives book from CSV and report valuation,
+//! chained quote Greeks, 99% Value-at-Risk, and day-over-day P&L attribution.
 
 use tenorquant::prelude::*;
 
 fn main() -> Result<()> {
-    let quotes = datasets::g10_cross_currency_quotes()?;
-    let next_quotes = datasets::g10_cross_currency_next_quotes()?;
+    let quotes = datasets::desk_quotes()?;
+    let next_quotes = datasets::desk_next_quotes()?;
+    let market = datasets::calibrate_desk_market(&quotes)?;
+    let next_market = datasets::calibrate_desk_market(&next_quotes)?;
 
-    let market = datasets::calibrate_g10_market(&quotes)?;
-    let next_market = datasets::calibrate_g10_market(&next_quotes)?;
-    let trade_date = Date::from_ymd(2026, 11, 20)?;
+    let book = Book::from_csv(datasets::file("trades.csv")?)?;
     let usd = Currency::new("USD")?;
-    let (usd_ois, gbp_ois) = ("USD.SOFR.OIS", "GBP.SONIA.OIS");
 
-    let ois = Trade::ois("USD-OIS-5Y", usd_ois, "5Y")
-        .trade_date(trade_date)
-        .notional(10_000_000.0)
-        .fixed_rate(0.0390)
-        .pay_fixed(true)
-        .desk("RATES")
-        .build()?;
-    let fx_fwd = Trade::fx_forward("EURUSD-FWD-6M", "EURUSD", "6M")
-        .trade_date(trade_date)
-        .base_notional(3_000_000.0)
-        .fixed_forward(1.0920)
-        .desk("FX")
-        .build()?;
-    let xcs = Trade::cross_currency_swap("GBP-XCS-2Y", gbp_ois, usd_ois, "2Y")
-        .trade_date(trade_date)
-        .base_notional(4_000_000.0)
-        .initial_fx_rate(1.2620)
-        .base_spread(-0.0009)
-        .pay_base(false)
-        .desk("FX")
-        .build()?;
-    let cds_id = "ACME.SNRFOR.USD.XR14";
-    let cds = Trade::standard_cds("ACME-CDS-5Y", cds_id, "2031-12-20")
-        .trade_date(trade_date)
-        .notional(5_000_000.0)
-        .coupon(0.01)
-        .protection_buyer(true)
-        .desk("CREDIT")
-        .build()?;
-
-    let book = Book::builder().trades([ois, fx_fwd, xcs, cds]).build()?;
-
-    let valuation = book.valuation(&market, usd)?;
-    let risk = book.risk(&market, usd, RiskOptions::new().with_gamma(true))?;
-    let explain = book.explain(&market, &next_market, usd, true)?;
-
-    valuation.show();
-    risk.show();
-    explain.show();
+    book.report(&market, Some(&next_market), usd)?.show();
     Ok(())
 }
 ```
 
-<a href="https://sigmafieldlabs.github.io/tenorquant/reports/risk.html"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://sigmafieldlabs.github.io/tenorquant/images/risk-dark.png">
-  <img src="https://sigmafieldlabs.github.io/tenorquant/images/risk-light.png" alt="The book risk report: total PV, quote delta ladder across currencies and stages, credit CS01, and jump-to-default" width="760">
-</picture></a>
+<a href="https://sigmafieldlabs.github.io/tenorquant/reports/book.html"><img src="https://sigmafieldlabs.github.io/tenorquant/images/book-light.png" alt="The multi-desk book report: net present value, day-over-day P&L, DV01, vega, CS01, VaR, desk exposure, P&L waterfall, and top quote sensitivities" width="760"></a>
 
-<a href="https://sigmafieldlabs.github.io/tenorquant/reports/explain.html"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://sigmafieldlabs.github.io/tenorquant/images/explain-dark.png">
-  <img src="https://sigmafieldlabs.github.io/tenorquant/images/explain-light.png" alt="The P&L explain report: carry, first-order quote attribution, second-order cross-gamma, and unexplained residual" width="760">
-</picture></a>
+Currency conversion runs inside the scalar-generic pricing graph, so FX spot
+delta and mixed rate-by-FX cross-gamma appear automatically alongside `CS01` and
+jump-to-default. Behind the tearsheet, `book.valuation(&market, usd)`,
+`book.risk(&market, usd, RiskOptions::new().with_gamma(true))`,
+`book.scenarios(&market, usd, &shocks)`, and
+`book.explain(&market, &next_market, usd, true)` return typed Rust structs for
+programmatic pipelines, while `Trade::structured(...)`,
+`validate_payoff_dsl_to_json(...)`, `compute_simm_public_json(...)`, and
+`compute_hull_white_wwr_cva_json(...)` extend the same workflow to causal
+scripted payoffs, cross-asset hybrids (such as callable PRDCs and defaultable
+convertibles — see the
+[hybrids report](https://sigmafieldlabs.github.io/tenorquant/reports/hybrids.html)),
+`ISDA SIMM`, and Wrong-Way-Risk `CVA`.
 
-Currency conversion is evaluated inside the scalar-generic pricing graph, so FX
-spot delta and mixed rate-by-FX cross-gamma appear automatically in `risk.delta`
-and `risk.gamma`, alongside credit `total_cs01` and `total_jump_to_default`.
-`Dual2` solver-chain Hessians are lifted lazily on the first gamma or
-second-order explain request and cached on `Market`.
+<details>
+<summary>The trades.csv blotter format and zero-booking trade interop</summary>
 
-## Structured payoffs and cross-asset hybrids
+`datasets::file("trades.csv")` holds 20 positions across four desks and four
+currencies:
 
-Validate causal scripted payoffs with static no-lookahead checks, or price
-versioned structured and hybrid templates — such as a callable `USD/JPY` Power
-Reverse Dual Currency note under a two-currency Hull–White + FX model and an
-American-convertible bond coupled to an ISDA survival curve — through the same
-`Trade` and `Book` surface:
-
-```rust
-//! Causal structured payoffs, two-currency callable PRDCs, and defaultable
-//! convertible bonds.
-
-use tenorquant::data::{CreditTierId, DocClauseId, EntityId, IndexId};
-use tenorquant::hybrids::ConvertibleCallPutEvent;
-use tenorquant::prelude::*;
-use tenorquant::pricing::{EngineSpec, ModelId, PricingSetup};
-
-fn main() -> Result<()> {
-    let payoff_json = validate_payoff_dsl_to_json(
-        r#"
-        payoff "QUANTO_NKY_CALL" currency USD collateral USD {
-            event 2027-11-19 {
-                let s = observe("QUANTO.NKY.USD", 2027-11-19);
-                pay max(s - 38000.0, 0.0) * 10.0 USD on 2027-11-22;
-            }
-        }
-        "#,
-    )?;
-    assert!(payoff_json.contains("QUANTO.NKY.USD"));
-
-    let quotes = datasets::hybrid_cross_asset_quotes()?;
-    let market = Market::calibrate(&quotes)
-        .allow_provisional(true)
-        .rate_curve("USD.SOFR.OIS", ["1Y", "2Y", "5Y"])
-        .rate_curve("EUR.ESTR.OIS", ["1Y", "2Y", "5Y"])
-        .rate_curve("JPY.TONA.OIS", ["1Y", "2Y", "5Y"])
-        .fx_spot("EURUSD")
-        .fx_spot("USDJPY")
-        .equity_spot("AAPL")
-        .cds_curve("ACME.SNRFOR.USD.XR14", ["1Y", "3Y", "5Y"], 0.01, 0.40)
-        .build()?;
-
-    let hyb_id = ModelId::new("HYB.USDJPY.2CHW")?;
-    let setup = PricingSetup::new("desk-hybrids")
-        .with_category(
-            "prdc",
-            hyb_id.clone(),
-            EngineSpec::MonteCarlo {
-                paths: 1_024,
-                seed: 42,
-                quasi_random: false,
-                antithetic: true,
-                brownian_bridge: false,
-                lsmc_basis: None,
-                smoothing_half_width: None,
-            },
-        )
-        .with_category("convertible", hyb_id.clone(), EngineSpec::ClosedForm);
-
-    let prdc_model = ModelTemplate::new(
-        hyb_id,
-        ModelTemplateSpec::TwoCurrencyRatesFx {
-            pair: "USDJPY".into(),
-            a_dom: 0.03,
-            sigma_dom: 0.007,
-            a_for: 0.05,
-            sigma_for: 0.010,
-            sigma_fx: 0.11,
-            rho_df: 0.25,
-            rho_dx: -0.30,
-            rho_fx: -0.20,
-        },
-    );
-
-    let prdc = Trade::structured(
-        StructuredTemplate::new(
-            "USDJPY-PRDC-3Y",
-            "prdc",
-            setup.clone(),
-            StructuredTemplateSpec::CallablePrdc {
-                pair: "USDJPY".into(),
-                notional: 100_000_000.0,
-                initial_fx: 150.0,
-                foreign_gearing: 0.08,
-                domestic_deduction: 0.04,
-                coupon_cap: Some(0.10),
-                coupon_dates: vec![
-                    Date::from_ymd(2027, 11, 22)?,
-                    Date::from_ymd(2028, 11, 20)?,
-                    Date::from_ymd(2029, 11, 20)?,
-                ],
-                accruals: vec![1.0, 1.0, 1.0],
-                callable_from_index: Some(1),
-                tarn_cap: None,
-            },
-        ),
-        vec![prdc_model],
-    )?
-    .build()?;
-
-    let convertible = Trade::structured(
-        StructuredTemplate::new(
-            "AAPL-CB-2029",
-            "convertible",
-            setup,
-            StructuredTemplateSpec::ConvertibleBond {
-                underlying: IndexId::new("AAPL")?,
-                currency: Currency::new("USD")?,
-                issuer_credit: Some((
-                    CreditKeyTemplateSpec {
-                        entity: EntityId::new("ACME")?,
-                        tier: CreditTierId::new("SNRFOR")?,
-                        doc_clause: DocClauseId::new("XR14")?,
-                        currency: Currency::new("USD")?,
-                    },
-                    0.40,
-                )),
-                credit_spread: 0.0,
-                face_amount: 100.0,
-                conversion_ratio: 0.44,
-                maturity_date: Date::from_ymd(2029, 11, 20)?,
-                coupon_schedule: vec![
-                    (Date::from_ymd(2027, 11, 20)?, 2.5),
-                    (Date::from_ymd(2028, 11, 20)?, 2.5),
-                    (Date::from_ymd(2029, 11, 20)?, 2.5),
-                ],
-                call_put_events: vec![ConvertibleCallPutEvent {
-                    time: 2.0,
-                    clean_call_price: Some(112.0),
-                    soft_call_trigger: None,
-                    clean_put_price: Some(95.0),
-                }],
-                american_conversion: true,
-                volatility: 0.28,
-                dividend_yield: 0.005,
-                lattice_steps: 80,
-            },
-        ),
-        Vec::new(),
-    )?
-    .build()?;
-
-    prdc.valuation(&market)?.show();
-    convertible.risk(&market, RiskOptions::default())?.show();
-    Ok(())
-}
+```csv
+id,type,instrument,term,notional,strike_or_rate,side,desk
+USD-OIS-5Y,ois,USD.SOFR.OIS,5Y,25000000,0.0365,pay,Rates
+USD-SWPT-1Yx5Y,swaption,USD.SOFR.OIS,1Yx5Y,15000000,0.0385,payer,Rates
+EURUSD-CALL-6M,fx_option,EURUSD,6M,15000000,1.0850,call,FX & Basis
+SPX-M27-5900C,index_option,CBOE.SPX.OPT,M27,22,5900.0,call,Equity Vol
+ACME-CDS-5Y,cds,ACME.SNRFOR.USD.XR14,5Y,25000000,0.0100,buy,Credit
 ```
 
-<a href="https://sigmafieldlabs.github.io/tenorquant/reports/hybrids.html"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://sigmafieldlabs.github.io/tenorquant/images/hybrids-dark.png">
-  <img src="https://sigmafieldlabs.github.io/tenorquant/images/hybrids-light.png" alt="The convertible bond risk report: fair value and joint equity, rate, and ISDA credit quote sensitivities" width="760">
-</picture></a>
+Books can also be built fluently in code (`Book::builder().trades(...)`),
+serialized losslessly via `BookEnvelope` JSON (`Book::from_json` /
+`book.to_json`), or imported trade-by-trade from `FINOS CDM` and `FpML 5.x` via
+`validate_trade_import_json`.
 
-Product definitions stay separated from numerical assignments (`PricingSetup`):
-changing an engine from closed-form to Fourier (`COS` / Carr–Madan), 1D/2D ADI
-PDE, trinomial tree, or scrambled-Sobol Longstaff–Schwartz Monte Carlo never
-mutates the contractual trade payload.
-
-## Wrong-Way-Risk CVA, ISDA SIMM and trade interop
-
-Compute `CRIF`-based `ISDA SIMM` initial margin, Hull–White (2012)
-hazard-exposure Wrong-Way-Risk `CVA`, and zero-booking trade imports from
-`CDM`, `FpML 5.x`, or canonical `TradeEnvelope` JSON:
-
-```rust
-//! ISDA SIMM initial margin, Hull-White Wrong-Way-Risk CVA, and zero-booking
-//! FpML/CDM interop.
-
-use tenorquant::prelude::*;
-
-fn main() -> Result<()> {
-    let simm_usd = compute_simm_public_json(
-        r#"{
-            "schema_version": 1,
-            "portfolio_id": "NETTING.SET.01",
-            "calculation_currency": "USD",
-            "records": [
-                {
-                    "trade_id": "IRS-USD-5Y",
-                    "risk_type": "Risk_IRCurve",
-                    "qualifier": "USD",
-                    "bucket": "USD",
-                    "label1": "5Y",
-                    "label2": "OIS",
-                    "amount_usd": 4500.0
-                },
-                {
-                    "trade_id": "FX-EURUSD-6M",
-                    "risk_type": "Risk_FX",
-                    "qualifier": "EUR",
-                    "bucket": "EUR",
-                    "label1": "",
-                    "label2": "",
-                    "amount_usd": -12000.0
-                }
-            ]
-        }"#,
-    )?;
-    assert!(simm_usd > 0.0);
-
-    let wwr_json = compute_hull_white_wwr_cva_json(
-        r#"{
-            "times": [1.0, 2.0, 3.0],
-            "exposures": [
-                [1.25, 1.80, 2.10],
-                [0.45, 0.70, 0.90],
-                [2.10, 2.95, 3.40],
-                [0.10, 0.15, 0.20]
-            ],
-            "discount_factors": [0.960789, 0.923116, 0.886920],
-            "market_survival_probabilities": [0.980199, 0.960789, 0.941765],
-            "lgd": 0.60,
-            "wwr_slope_b": 0.35
-        }"#,
-    )?;
-    assert!(wwr_json.contains("\"cva\""));
-
-    let cdm_envelope = validate_trade_import_json(
-        "cdm",
-        r#"{
-            "tradeId": "CDM-SOFR-5Y",
-            "payout": {
-                "payoutType": "interestRateSwap",
-                "convention": "USD.SOFR.OIS",
-                "tenor": "5Y",
-                "notional": 10000000.0,
-                "fixedRate": 0.04,
-                "payFixed": true
-            }
-        }"#,
-    )?;
-    let imported = Trade::from_json(&cdm_envelope)?;
-    assert_eq!(imported.id(), "CDM-SOFR-5Y");
-
-    Ok(())
-}
-```
+</details>
 
 ## What is included
 

@@ -104,6 +104,47 @@ impl Quotes {
                     None
                 }
             };
+            if let Some(rest) = inst_raw.strip_prefix("FIXING:") {
+                let parts: Vec<&str> = rest.split(':').collect();
+                match parts.as_slice() {
+                    [idx_raw, date_raw] if !idx_raw.is_empty() => match date_raw.parse::<Date>() {
+                        Ok(fix_date) => {
+                            if let Some(value) = parsed_val {
+                                let ts_str = if unit_raw.is_empty() {
+                                    format!("{fix_date}T17:00:00Z")
+                                } else {
+                                    unit_raw.to_owned()
+                                };
+                                match Timestamp::new(&ts_str) {
+                                    Ok(published) => {
+                                        builder = builder.fixing_entry(
+                                            *idx_raw,
+                                            fix_date,
+                                            Fixing {
+                                                value,
+                                                published,
+                                                revised: false,
+                                                sequence: None,
+                                            },
+                                        );
+                                    }
+                                    Err(err) => validation
+                                        .push(format!("rows[{row_idx}].unit"), err.to_string()),
+                                }
+                            }
+                        }
+                        Err(err) => {
+                            validation.push(format!("rows[{row_idx}].instrument"), err.to_string())
+                        }
+                    },
+                    _ => validation.push(
+                        format!("rows[{row_idx}].instrument"),
+                        format!("expected FIXING:<INDEX>:<YYYY-MM-DD>, found {inst_raw:?}"),
+                    ),
+                }
+                row_idx += 1;
+                continue;
+            }
             let parsed_unit = if unit_raw.is_empty() {
                 Ok(None)
             } else {

@@ -1174,9 +1174,9 @@ impl Swaption {
         context: &MarketContext,
     ) -> Result<SwaptionValuation<T>> {
         let cube = swaption_cube(market, &self.convention)?;
-        if cube.valuation_date() != context.valuation {
+        if context.valuation < cube.valuation_date() {
             return Err(Error::InvalidSpecification(
-                "swaption cube valuation date differs from context valuation".into(),
+                "context valuation precedes swaption cube valuation date".into(),
             ));
         }
         self.valuation_with_cube(&cube, market, context)

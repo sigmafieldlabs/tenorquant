@@ -616,9 +616,9 @@ impl CapFloor {
         context: &MarketContext,
     ) -> Result<Vec<T>> {
         let surface = caplet_surface(market, &self.index)?;
-        if surface.valuation_date() != context.valuation {
+        if context.valuation < surface.valuation_date() {
             return Err(Error::InvalidSpecification(
-                "caplet surface valuation date differs from context valuation".into(),
+                "context valuation precedes caplet surface valuation date".into(),
             ));
         }
         self.caplet_pvs_with_surface(&surface, market, context)

@@ -194,11 +194,9 @@ def main() -> int:
 
     expected = generate_fixture()
     if args.check:
-        if not OUT_PATH.exists():
-            raise SystemExit(f"missing fixture {OUT_PATH}")
-        actual = json.loads(OUT_PATH.read_text(encoding="utf-8"))
-        if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
-            raise SystemExit(f"fixture mismatch in {OUT_PATH}")
+        from _json_check import check_json_file
+
+        check_json_file(OUT_PATH, expected)
         print(f"systematic_p6.py --check PASSED ({OUT_PATH})")
         return 0
 
