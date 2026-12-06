@@ -73,7 +73,7 @@ jobs:
           .venv-pyodide/bin/python -m pip install tenorquant --no-index --no-deps --find-links bindings/python/dist
       - name: Run the package's tests in Pyodide
         run: .venv-pyodide/bin/python -m pytest bindings/python/tests
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pyodide-wheel
           path: bindings/python/dist/*.whl

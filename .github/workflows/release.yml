@@ -69,7 +69,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/io" -w /io python:3.13-alpine sh -c \
             'pip install bindings/python/dist/*.whl && python -c "import tenorquant; print(tenorquant.__version__)"'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheel-${{ matrix.runner }}-${{ matrix.target }}-${{ matrix.manylinux || 'native' }}
           path: bindings/python/dist/*.whl
@@ -86,7 +86,7 @@ jobs:
           working-directory: bindings/python
           command: sdist
           args: --out dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: bindings/python/dist/*.tar.gz
