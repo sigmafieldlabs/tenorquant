@@ -22,7 +22,10 @@ tenorquant = { workspace = true, default-features = false }
 tenorquant-data.workspace = true
 tenorquant-market.workspace = true
 tenorquant-rates.workspace = true
-pyo3.workspace = true
+pyo3 = { workspace = true, features = ["abi3-py310"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+tenorquant = { workspace = true, features = ["parallel"] }
 
 [lints]
 workspace = true
