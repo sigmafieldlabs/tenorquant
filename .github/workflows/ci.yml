@@ -80,7 +80,7 @@ jobs:
         with:
           tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
       - run: cargo clippy --workspace --exclude tenorquant-py --target wasm32-unknown-unknown --no-default-features -- -D warnings
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Run numerical tests in a WebAssembly runtime
