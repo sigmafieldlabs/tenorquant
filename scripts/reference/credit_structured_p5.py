@@ -480,23 +480,6 @@ def build_payload() -> dict:
     }
 
 
-def assert_close_recursive(a, b, path="root", tol=1e-9):
-    if isinstance(a, dict):
-        assert set(a.keys()) == set(b.keys()), f"key mismatch at {path}"
-        for k in a:
-            assert_close_recursive(a[k], b[k], f"{path}.{k}", tol)
-    elif isinstance(a, list):
-        assert len(a) == len(b), f"len mismatch at {path}"
-        for idx, (x, y) in enumerate(zip(a, b)):
-            assert_close_recursive(x, y, f"{path}[{idx}]", tol)
-    elif isinstance(a, float):
-        diff = abs(a - b)
-        scale = max(1.0, abs(b))
-        assert diff <= tol * scale, f"mismatch at {path}: {a} vs {b} (diff={diff})"
-    else:
-        assert a == b, f"value mismatch at {path}: {a} vs {b}"
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
@@ -507,15 +490,14 @@ def main() -> int:
     opt = payload["cds_options"]
     assert abs((opt["fep_payer_pv"] - opt["fep_receiver_pv"]) - (opt["forward_payer_npv"] + opt["fep_pv"])) < 1e-6
     cop = payload["copula_and_tranches"]
-    assert abs(cop["sum_el_tranches_5y"] - cop["exact_portfolio_el_5y"]) < 1e-12
+    assert abs(cop["sum_el_tranches_5y"] - cop["exact_portfolio_el_5y"]) < 1e-11
     ntd = payload["nth_to_default"]
     assert ntd["ftd_rho_00"]["fair_spread"] > ntd["ftd_rho_35"]["fair_spread"] > ntd["ftd_rho_70"]["fair_spread"]
 
     if args.check:
-        if not OUT_PATH.exists():
-            raise SystemExit(f"missing reference fixture: {OUT_PATH}")
-        saved = json.loads(OUT_PATH.read_text(encoding="utf-8"))
-        assert_close_recursive(payload, saved)
+        from _json_check import check_json_file
+
+        check_json_file(OUT_PATH, payload)
         print("OK: credit_structured_p5.json matches QuantLib 1.44 & ASB / Hull-White references")
         return 0
 

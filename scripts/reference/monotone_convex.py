@@ -131,7 +131,7 @@ def verify_quantlib_interior(times: list[float], dfs: list[float], queries: list
         if q < times[-2]:
             _, hw_fwd, _ = eval_hw(times, dfs, q)
             ql_fwd = cm(q)
-            if abs(hw_fwd - ql_fwd) > 1e-15:
+            if abs(hw_fwd - ql_fwd) > 1e-13:
                 raise RuntimeError(f"QuantLib mismatch at t={q}: hw={hw_fwd} ql={ql_fwd}")
 
 

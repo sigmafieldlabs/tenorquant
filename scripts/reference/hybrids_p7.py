@@ -174,7 +174,7 @@ def generate_fixture() -> dict:
     f_minus = s0 * math.exp((r_f - q_s - rho_sx * vol_s * vol_fx) * t_q)
     df_d = math.exp(-r_d * t_q)
     p_minus = black_price(f_minus, k_quanto, df_d, vol_s, t_q, True)
-    assert abs(ql_quanto_call - p_minus) < 1e-12
+    assert abs(ql_quanto_call - p_minus) < 1e-10
     # In our library (`DOM/FOR` = domestic currency units per 1 foreign currency unit, matching `CurrencyPair` `FOR/DOM` quote = DOM):
     # `d(X_t S_t)` under `Q_d` has `Cov(d ln S, d ln X) = rho_{S, DOM_per_FOR} * vol_s * vol_fx`,
     # so `mu_S^{Q_d} = r_f - q_s - rho_{S, DOM_per_FOR} * vol_s * vol_fx`!

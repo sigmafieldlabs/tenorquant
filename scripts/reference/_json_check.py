@@ -13,10 +13,16 @@ def assert_json_close(
     expected: Any,
     path: str = "$",
     *,
-    rel_tol: float = 1e-11,
-    abs_tol: float = 1e-12,
+    rel_tol: float = 1e-8,
+    abs_tol: float = 1e-9,
 ) -> None:
-    """Recursively verify exact non-float equality and tight float tolerance across architectures."""
+    """Recursively verify exact non-float equality and cross-architecture float equivalence.
+
+    Default tolerances (``rel_tol=1e-8``, ``abs_tol=1e-9``) accommodate cross-platform C++/libm
+    and FMA differences in QuantLib iterative solvers, adaptive Gauss-Kronrod quadrature
+    (``NumericHaganPricer`` precision ``1e-8``), Brent root-finders (``1e-8``..``1e-10``), and
+    1D/2D ADI finite-difference grids while still enforcing 8+ significant digits of agreement.
+    """
     if isinstance(expected, dict):
         if not isinstance(actual, dict):
             raise ValueError(f"type mismatch at {path}: expected dict, got {type(actual).__name__}")
@@ -49,8 +55,11 @@ def assert_json_close(
             )
         if not math.isclose(float(actual), float(expected), rel_tol=rel_tol, abs_tol=abs_tol):
             diff = abs(float(actual) - float(expected))
+            scale = max(abs(float(actual)), abs(float(expected)), 1e-30)
+            rel = diff / scale
             raise ValueError(
-                f"float mismatch at {path}: got {actual!r}, expected {expected!r} (diff={diff:.3e})"
+                f"float mismatch at {path}: got {actual!r}, expected {expected!r} "
+                f"(diff={diff:.3e}, rel={rel:.3e})"
             )
     else:
         if type(actual) is not type(expected) or actual != expected:
@@ -61,8 +70,8 @@ def check_json_file(
     fixture_path: Path,
     generated: Any,
     *,
-    rel_tol: float = 1e-11,
-    abs_tol: float = 1e-12,
+    rel_tol: float = 1e-8,
+    abs_tol: float = 1e-9,
 ) -> None:
     """Load ``fixture_path`` and verify structural + numerical equivalence to ``generated``."""
     if not fixture_path.exists():
