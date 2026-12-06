@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
 ### Added
 
 - Initial full-scope `0.1.0` derivatives pricing, calibration, risk, XVA, margin, and analytics
@@ -66,4 +68,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     `tenorquant/worker.js`, generated `tenorquant/types`), 25 versioned JSON Schemas, and
     deterministic 80-column plain-text plus self-contained light/dark HTML5 + inline SVG reports.
 
-[Unreleased]: https://github.com/sigmafieldlabs/tenorquant/commits/HEAD
+[Unreleased]: https://github.com/sigmafieldlabs/tenorquant/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/sigmafieldlabs/tenorquant/releases/tag/v0.1.0
