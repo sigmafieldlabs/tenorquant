@@ -7,6 +7,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
+### Added
+
+- **Workstation Multi-Asset Serialization & Analytical Endpoints (`tenorquant-api`, `bindings/wasm`, `bindings/python`):**
+  - Expanded `TradeEnvelope` and `BookEnvelope` to support lossless round-trip serialization across all 56 individual vanilla, listed, exotic, and Payoff DSL derivatives products spanning Rates & Inflation, FX & Cross-Currency, Credit, Equities & Systematic, Commodities, and Hybrids.
+  - Added eight structured JSON workstation RPCs across Rust, WebAssembly (`TenorQuantWorkerClient` / `worker.js`), and Python: `reference_catalogue_json`, `inspect_market_json`, `price_trade_detailed_json`, `evaluate_pre_trade_json`, `explain_book_json`, `analyze_book_risk_json`, `analyze_book_xva_and_capital_json`, and `validate_trade_import_json`.
+  - Added the `python -m tenorquant.bridge` (`127.0.0.1:7840`) local loopback Open Feed Protocol gateway (`GET /v1/health`, `/v1/quotes`, `/v1/fixings`, `/v1/books`) with CORS and Chrome Private Network Access headers.
+
+### Fixed
+
+- **Single-stock forward-curve dividend calibration (`tenorquant-equity`):** `IndexForward::validate` now resolves single-stock underlyings (`AAPL`, `MSFT`, `NVDA`, `0700.HK`) alongside equity indices via `equity_underlying_currency_and_calendar`.
+- **Bundled Brent commodity calendar (`tenorquant-data`, `tenorquant-api`):** Aligned `BRENT` and `ICE.BRN.FUT` `pricing_calendar` in `commodity.json` to bundled `GB.LONDON`.
+- **Seasoned asset-swap close-to-close roll (`tenorquant-rates`):** Clamped `BondAssetSwap::value` settlement to `max(bond.settlement, context.valuation)` so close-to-close EOD P&L explain (`T-1 → T`) evaluates cleanly on seasoned positions.
+- **SA-CCR reporting-currency & unit-quantity scaling (`tenorquant-api`):** Normalized `SaCcrTradeAttributes` notional into the requested reporting currency and prevented double-`quantity` scaling on unit-quoted contracts (`ConvertibleBond`, futures).
+
 ## [0.1.0] - 2026-12-07
 
 ### Added
@@ -68,5 +84,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     `tenorquant/worker.js`, generated `tenorquant/types`), 25 versioned JSON Schemas, and
     deterministic 80-column plain-text plus self-contained light/dark HTML5 + inline SVG reports.
 
-[Unreleased]: https://github.com/sigmafieldlabs/tenorquant/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/sigmafieldlabs/tenorquant/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/sigmafieldlabs/tenorquant/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sigmafieldlabs/tenorquant/releases/tag/v0.1.0

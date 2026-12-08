@@ -272,6 +272,8 @@ export declare function priceStructuredTemplate(
 ): number;
 
 export {
+  analyze_book_risk_json,
+  analyze_book_xva_and_capital_json,
   compute_hull_white_wwr_cva_json,
   compute_simm_public_json,
   covered_interest_forward,
@@ -289,15 +291,25 @@ export {
   dataset_usd_rates_quotes,
   date_add_days,
   discount_factor,
+  evaluate_pre_trade_json,
   expand_structured_payoff_json,
+  explain_book_json,
   initSync,
-  price_structured_template_json,
+  reference_catalogue_json,
   set_show_handler,
   snapshot_hash,
   validate_payoff_dsl,
   validate_trade_import_json,
   version,
 } from './tenorquant.js';
+
+export function inspect_market_json(market: Market): string;
+export function price_trade_detailed_json(market: Market, trade_json: string, options_json: string): string;
+export function price_structured_template_json(
+  template_json: string,
+  models_json: string,
+  market: Market,
+): number;
 
 export default function init(
   module_or_path?: { module_or_path: InitInput | Promise<InitInput> } | InitInput | Promise<InitInput>,

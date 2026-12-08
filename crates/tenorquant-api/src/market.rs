@@ -3,10 +3,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
+use tenorquant_commodity::{
+    CommodityForwardCurveBuilder, CommodityForwardQuote, CommodityFutureCatalogue,
+    MonthlySeasonalityProfile, commodity_forward_curve, commodity_index,
+};
 use tenorquant_core::{
-    BusinessDayConvention, CalendarId, Currency, Date, DayCount, DayCountContext, Diagnostics,
-    Dual, Dual2, Extrapolation, Frequency, GenerationDirection, Real, ResidualScalar, ScheduleSpec,
-    StubConvention, Tenor, VariableId,
+    BusinessDayConvention, CalendarId, ContractMonth, Currency, Date, DayCount, DayCountContext,
+    Diagnostics, Dual, Dual2, Extrapolation, Frequency, GenerationDirection, Real, ResidualScalar,
+    ScheduleSpec, StubConvention, Tenor, VariableId,
 };
 use tenorquant_credit::{
     CreditCurveKey, ProtectionSide, StandardCds, StandardCdsConvention, SurvivalCurveBuilder,
@@ -35,10 +39,12 @@ use tenorquant_market::{
 };
 use tenorquant_rates::{
     CapFloor, CapFloorKind, CapletObservation, CapletSurfaceBuilder, CapletSurfaceSpec,
-    ClearingProfileCatalogue, InstrumentConvention, InstrumentConventionCatalogue, Ois, OisTrade,
-    RateCurveBuilder, RateCurveSpec, SpreadHandling, Swaption, SwaptionAtmCubeBuilder,
-    SwaptionAtmCubeSpec, SwaptionSettlement, SwaptionStrike, SwaptionTrade, caplet_surface,
-    forecast_curve, forward_rate as engine_forward_rate, swaption_cube,
+    ClearingProfileCatalogue, CpiCurveBuilder, CpiInterpolation, InflationObservation,
+    InstrumentConvention, InstrumentConventionCatalogue, Ois, OisTrade, RateCurveBuilder,
+    RateCurveSpec, ReferenceMonth, SpreadHandling, Swaption, SwaptionAtmCubeBuilder,
+    SwaptionAtmCubeSpec, SwaptionSettlement, SwaptionStrike, SwaptionTrade,
+    ZeroCouponInflationSwap, caplet_surface, forecast_curve, forward_rate as engine_forward_rate,
+    swaption_cube,
 };
 
 use crate::conventions::{
@@ -130,102 +136,123 @@ impl<T: Real> MarketObjectBuilder<T> for CollateralCurveBuilder {
 }
 
 #[derive(Clone)]
-struct ValidatedRateCurve {
-    spec: RateCurveSpec,
-    initial_values: Vec<f64>,
-    instruments: Vec<Ois>,
+pub(crate) struct ValidatedRateCurve {
+    pub(crate) spec: RateCurveSpec,
+    pub(crate) initial_values: Vec<f64>,
+    pub(crate) instruments: Vec<Ois>,
 }
 
 #[derive(Clone)]
-struct ValidatedFxSpot {
-    pair: CurrencyPair,
-    initial: f64,
-    instrument: FxSpotQuote,
+pub(crate) struct ValidatedFxSpot {
+    pub(crate) pair: CurrencyPair,
+    pub(crate) initial: f64,
+    pub(crate) instrument: FxSpotQuote,
 }
 
 #[derive(Clone)]
-struct ValidatedXcsCurve {
-    spec: CurveSpec,
-    cashflow_currency: Currency,
-    collateral_currency: Currency,
-    initial_values: Vec<f64>,
-    instruments: Vec<CrossCurrencySwap>,
+pub(crate) struct ValidatedXcsCurve {
+    pub(crate) spec: CurveSpec,
+    pub(crate) cashflow_currency: Currency,
+    pub(crate) collateral_currency: Currency,
+    pub(crate) initial_values: Vec<f64>,
+    pub(crate) instruments: Vec<CrossCurrencySwap>,
 }
 
 #[derive(Clone)]
-struct ValidatedCdsCurve {
-    spec: CurveSpec,
-    key: CreditCurveKey,
-    initial_values: Vec<f64>,
-    instruments: Vec<StandardCds>,
+pub(crate) struct ValidatedCdsCurve {
+    pub(crate) spec: CurveSpec,
+    pub(crate) key: CreditCurveKey,
+    pub(crate) initial_values: Vec<f64>,
+    pub(crate) instruments: Vec<StandardCds>,
 }
 
 #[derive(Clone)]
-struct ValidatedSwaptionCube {
-    spec: SwaptionAtmCubeSpec,
-    initial_values: Vec<f64>,
-    instruments: Vec<Swaption>,
+pub(crate) struct ValidatedSwaptionCube {
+    pub(crate) spec: SwaptionAtmCubeSpec,
+    pub(crate) initial_values: Vec<f64>,
+    pub(crate) instruments: Vec<Swaption>,
 }
 
 #[derive(Clone)]
-struct ValidatedCapletSurface {
-    spec: CapletSurfaceSpec,
-    initial_values: Vec<f64>,
-    instruments: Vec<CapFloor>,
+pub(crate) struct ValidatedCapletSurface {
+    pub(crate) spec: CapletSurfaceSpec,
+    pub(crate) initial_values: Vec<f64>,
+    pub(crate) instruments: Vec<CapFloor>,
 }
 
 #[derive(Clone)]
-struct ValidatedFxVolSurface {
-    id: VolatilityId,
-    pair: CurrencyPair,
-    valuation_date: Date,
-    day_count: DayCount,
-    expiry_deliveries: Vec<(Date, Date)>,
-    initial_sabr: Vec<SabrParameters<f64>>,
-    instruments: Vec<FxSmileObservable>,
+pub(crate) struct ValidatedFxVolSurface {
+    pub(crate) id: VolatilityId,
+    pub(crate) pair: CurrencyPair,
+    pub(crate) valuation_date: Date,
+    pub(crate) day_count: DayCount,
+    pub(crate) expiry_deliveries: Vec<(Date, Date)>,
+    pub(crate) initial_sabr: Vec<SabrParameters<f64>>,
+    pub(crate) instruments: Vec<FxSmileObservable>,
 }
 
 #[derive(Clone)]
-struct ValidatedEquitySpot {
-    index: IndexId,
-    initial: f64,
-    instrument: EquitySpotQuote,
+pub(crate) struct ValidatedEquitySpot {
+    pub(crate) index: IndexId,
+    pub(crate) initial: f64,
+    pub(crate) instrument: EquitySpotQuote,
 }
 
 #[derive(Clone)]
-struct ValidatedEquityDivCurve {
-    index: IndexId,
-    spec: CurveSpec,
-    initial_values: Vec<f64>,
-    discrete_dividends: Vec<DiscreteDividend>,
-    instruments: Vec<IndexForward>,
+pub(crate) struct ValidatedEquityDivCurve {
+    pub(crate) index: IndexId,
+    pub(crate) spec: CurveSpec,
+    pub(crate) initial_values: Vec<f64>,
+    pub(crate) discrete_dividends: Vec<DiscreteDividend>,
+    pub(crate) instruments: Vec<IndexForward>,
 }
 
 #[derive(Clone)]
-struct ValidatedEquityVolSurface {
-    id: VolatilityId,
-    contract_id: ConventionId,
-    underlying: IndexId,
-    valuation_date: Date,
-    day_count: DayCount,
-    initial_slices: Vec<(Date, f64, f64, f64)>,
-    instruments: Vec<ListedIndexOption>,
+pub(crate) struct ValidatedEquityVolSurface {
+    pub(crate) id: VolatilityId,
+    pub(crate) contract_id: ConventionId,
+    pub(crate) underlying: IndexId,
+    pub(crate) valuation_date: Date,
+    pub(crate) day_count: DayCount,
+    pub(crate) initial_slices: Vec<(Date, f64, f64, f64)>,
+    pub(crate) instruments: Vec<ListedIndexOption>,
+}
+
+#[derive(Clone)]
+pub(crate) struct ValidatedCommodityForwardCurve {
+    pub(crate) index: IndexId,
+    pub(crate) pillars: Vec<(ContractMonth, Date, f64)>,
+    pub(crate) seasonality: MonthlySeasonalityProfile,
+    pub(crate) instruments: Vec<CommodityForwardQuote>,
+}
+
+#[derive(Clone)]
+pub(crate) struct ValidatedCpiCurve {
+    pub(crate) id: CurveId,
+    pub(crate) valuation_date: Date,
+    pub(crate) base_anchor: (ReferenceMonth, f64),
+    pub(crate) months: Vec<ReferenceMonth>,
+    pub(crate) initial_values: Vec<f64>,
+    pub(crate) seasonality: Option<[f64; 12]>,
+    pub(crate) instruments: Vec<ZeroCouponInflationSwap>,
 }
 
 #[derive(Clone)]
 pub(crate) struct MarketRecipe {
     pub(crate) algorithm: SolverAlgorithm,
     pub(crate) options: SolverOptions,
-    rate_curves: Vec<ValidatedRateCurve>,
-    fx_spots: Vec<ValidatedFxSpot>,
-    xcs_curves: Vec<ValidatedXcsCurve>,
-    cds_curves: Vec<ValidatedCdsCurve>,
-    swaption_cubes: Vec<ValidatedSwaptionCube>,
-    caplet_surfaces: Vec<ValidatedCapletSurface>,
-    fx_vol_surfaces: Vec<ValidatedFxVolSurface>,
-    equity_spots: Vec<ValidatedEquitySpot>,
-    equity_div_curves: Vec<ValidatedEquityDivCurve>,
-    equity_vol_surfaces: Vec<ValidatedEquityVolSurface>,
+    pub(crate) rate_curves: Vec<ValidatedRateCurve>,
+    pub(crate) fx_spots: Vec<ValidatedFxSpot>,
+    pub(crate) xcs_curves: Vec<ValidatedXcsCurve>,
+    pub(crate) cds_curves: Vec<ValidatedCdsCurve>,
+    pub(crate) swaption_cubes: Vec<ValidatedSwaptionCube>,
+    pub(crate) caplet_surfaces: Vec<ValidatedCapletSurface>,
+    pub(crate) fx_vol_surfaces: Vec<ValidatedFxVolSurface>,
+    pub(crate) equity_spots: Vec<ValidatedEquitySpot>,
+    pub(crate) equity_div_curves: Vec<ValidatedEquityDivCurve>,
+    pub(crate) equity_vol_surfaces: Vec<ValidatedEquityVolSurface>,
+    pub(crate) commodity_forward_curves: Vec<ValidatedCommodityForwardCurve>,
+    pub(crate) cpi_curves: Vec<ValidatedCpiCurve>,
 }
 
 impl MarketRecipe {
@@ -434,6 +461,61 @@ impl MarketRecipe {
             }
             let snap = stage_snapshot(full_snapshot, &program.required_quotes())?;
             stages.push(SolverStage::new("equity_vol", program, snap));
+            stage_idx += 1;
+        }
+
+        if !self.commodity_forward_curves.is_empty() {
+            let mut builders: Vec<Arc<dyn MarketObjectBuilder<T>>> = Vec::new();
+            let mut instruments: Vec<Arc<dyn CalibrationInstrument<T>>> = Vec::new();
+            for cm in &self.commodity_forward_curves {
+                builders.push(Arc::new(CommodityForwardCurveBuilder::new(
+                    cm.index.clone(),
+                    cm.pillars.clone(),
+                    cm.seasonality,
+                )?));
+                for inst in &cm.instruments {
+                    instruments.push(Arc::new(inst.clone()));
+                }
+            }
+            let mut program = SolverProgram::new(builders, instruments)?
+                .with_options(self.algorithm, self.options);
+            if let Some(warm) = warm_parameters.and_then(|all| all.get(stage_idx)) {
+                program = program.warm_start(warm)?;
+            }
+            let snap = stage_snapshot(full_snapshot, &program.required_quotes())?;
+            stages.push(SolverStage::new("commodity_forwards", program, snap));
+            stage_idx += 1;
+        }
+
+        if !self.cpi_curves.is_empty() {
+            let mut builders: Vec<Arc<dyn MarketObjectBuilder<T>>> = Vec::new();
+            let mut instruments: Vec<Arc<dyn CalibrationInstrument<T>>> = Vec::new();
+            for cpi in &self.cpi_curves {
+                builders.push(Arc::new(
+                    CpiCurveBuilder::new(
+                        cpi.id.clone(),
+                        cpi.valuation_date,
+                        cpi.months.clone(),
+                        cpi.initial_values.clone(),
+                        cpi.seasonality,
+                    )?
+                    .with_base_anchor(
+                        cpi.base_anchor.0,
+                        cpi.base_anchor.1,
+                        Extrapolation::Flat,
+                    )?,
+                ));
+                for inst in &cpi.instruments {
+                    instruments.push(Arc::new(inst.clone()));
+                }
+            }
+            let mut program = SolverProgram::new(builders, instruments)?
+                .with_options(self.algorithm, self.options);
+            if let Some(warm) = warm_parameters.and_then(|all| all.get(stage_idx)) {
+                program = program.warm_start(warm)?;
+            }
+            let snap = stage_snapshot(full_snapshot, &program.required_quotes())?;
+            stages.push(SolverStage::new("inflation_cpi", program, snap));
         }
 
         Ok(stages)
@@ -656,6 +738,63 @@ impl MarketRecipe {
                 let slice = params.get(offset..offset + len).ok_or_else(|| {
                     tenorquant_market::Error::InvalidSpecification(
                         "equity vol surface parameter slice out of bounds".into(),
+                    )
+                })?;
+                obj.build(slice, &mut builder, context)?;
+                offset += len;
+            }
+            stage_idx += 1;
+        }
+
+        if !self.commodity_forward_curves.is_empty() {
+            let params = stage_parameters.get(stage_idx).ok_or_else(|| {
+                tenorquant_market::Error::InvalidSpecification(
+                    "missing commodity_forwards stage parameters".into(),
+                )
+            })?;
+            let mut offset = 0_usize;
+            for cm in &self.commodity_forward_curves {
+                let obj = CommodityForwardCurveBuilder::new(
+                    cm.index.clone(),
+                    cm.pillars.clone(),
+                    cm.seasonality,
+                )?;
+                let len = MarketObjectBuilder::<f64>::variables(&obj).len();
+                let slice = params.get(offset..offset + len).ok_or_else(|| {
+                    tenorquant_market::Error::InvalidSpecification(
+                        "commodity forward curve parameter slice out of bounds".into(),
+                    )
+                })?;
+                obj.build(slice, &mut builder, context)?;
+                offset += len;
+            }
+            stage_idx += 1;
+        }
+
+        if !self.cpi_curves.is_empty() {
+            let params = stage_parameters.get(stage_idx).ok_or_else(|| {
+                tenorquant_market::Error::InvalidSpecification(
+                    "missing inflation_cpi stage parameters".into(),
+                )
+            })?;
+            let mut offset = 0_usize;
+            for cpi in &self.cpi_curves {
+                let obj = CpiCurveBuilder::new(
+                    cpi.id.clone(),
+                    cpi.valuation_date,
+                    cpi.months.clone(),
+                    cpi.initial_values.clone(),
+                    cpi.seasonality,
+                )?
+                .with_base_anchor(
+                    cpi.base_anchor.0,
+                    cpi.base_anchor.1,
+                    Extrapolation::Flat,
+                )?;
+                let len = MarketObjectBuilder::<f64>::variables(&obj).len();
+                let slice = params.get(offset..offset + len).ok_or_else(|| {
+                    tenorquant_market::Error::InvalidSpecification(
+                        "CPI curve parameter slice out of bounds".into(),
                     )
                 })?;
                 obj.build(slice, &mut builder, context)?;
@@ -1000,6 +1139,29 @@ impl Market {
         )?;
         let surface = equity_vol_surface(&self.inner.market_f64, &conv_id)?;
         Ok(surface.volatility(expiry, forward, strike)?)
+    }
+
+    /// Queries the calibrated commodity futures/forward price for `(index, contract_month)`.
+    ///
+    /// # Errors
+    ///
+    /// Propagates invalid index/contract-month codes or missing commodity curve errors.
+    pub fn commodity_forward(&self, index: &str, contract_month: &str) -> Result<f64> {
+        let idx: IndexId = index.parse()?;
+        let cm: ContractMonth = contract_month.parse()?;
+        let expiry = resolve_commodity_expiry(&idx, cm, &self.inner.context.reference_data)?;
+        let curve = commodity_forward_curve(&self.inner.market_f64, &idx)?;
+        Ok(curve.price_for_month(cm, expiry)?)
+    }
+
+    /// Queries the calibrated raw CPI level for `cpi_curve_id` (e.g. `"US.CPI"` or `"CPI.US.CPI.U"`) on `date`.
+    ///
+    /// # Errors
+    ///
+    /// Propagates invalid curve ID or missing CPI curve errors.
+    pub fn cpi_value(&self, cpi_curve_id: &str, date: Date) -> Result<f64> {
+        let cid = CurveId::new(cpi_curve_id)?;
+        Ok(self.inner.market_f64.curve(&cid)?.value(date)?)
     }
 
     /// Renders a structured calibration tearsheet (80-column text and light/dark HTML + inline SVG).
@@ -1523,6 +1685,21 @@ struct RequestedEquityVolSurface {
     strikes: Vec<f64>,
 }
 
+struct RequestedCommodityForwardCurve {
+    index: String,
+    contract_months: Vec<String>,
+    seasonality: Option<[f64; 12]>,
+}
+
+struct RequestedCpiCurve {
+    index: String,
+    currency: String,
+    base_cpi: f64,
+    observation_lag_months: u32,
+    tenors: Vec<String>,
+    seasonality: Option<[f64; 12]>,
+}
+
 /// Builder configuring convention-driven multi-stage calibration into a [`Market`].
 pub struct MarketCalibrator {
     quotes: Quotes,
@@ -1540,6 +1717,8 @@ pub struct MarketCalibrator {
     equity_spots: Vec<String>,
     equity_div_curves: Vec<RequestedEquityDivCurve>,
     equity_vol_surfaces: Vec<RequestedEquityVolSurface>,
+    commodity_forward_curves: Vec<RequestedCommodityForwardCurve>,
+    cpi_curves: Vec<RequestedCpiCurve>,
 }
 
 impl MarketCalibrator {
@@ -1560,6 +1739,8 @@ impl MarketCalibrator {
             equity_spots: Vec::new(),
             equity_div_curves: Vec::new(),
             equity_vol_surfaces: Vec::new(),
+            commodity_forward_curves: Vec::new(),
+            cpi_curves: Vec::new(),
         }
     }
 
@@ -1788,6 +1969,53 @@ impl MarketCalibrator {
         self
     }
 
+    /// Adds a contract-month commodity futures/forward curve (`"CM.FWD:<INDEX>:<MONTH>"`) with
+    /// optional 12-month multiplicative seasonality (`CM02` / `AP06`).
+    pub fn commodity_forward_curve<I, S>(
+        mut self,
+        index: impl Into<String>,
+        contract_months: I,
+        seasonality: Option<[f64; 12]>,
+    ) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.commodity_forward_curves
+            .push(RequestedCommodityForwardCurve {
+                index: index.into(),
+                contract_months: contract_months.into_iter().map(Into::into).collect(),
+                seasonality,
+            });
+        self
+    }
+
+    /// Adds a CPI forward inflation curve (`"ZCINF:<INDEX>:<TENOR>"`) sequenced after the nominal
+    /// `currency` rate curve (`RT05` / `AP02`).
+    pub fn cpi_curve<I, S>(
+        mut self,
+        index: impl Into<String>,
+        currency: impl Into<String>,
+        base_cpi: f64,
+        observation_lag_months: u32,
+        tenors: I,
+        seasonality: Option<[f64; 12]>,
+    ) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.cpi_curves.push(RequestedCpiCurve {
+            index: index.into(),
+            currency: currency.into(),
+            base_cpi,
+            observation_lag_months,
+            tenors: tenors.into_iter().map(Into::into).collect(),
+            seasonality,
+        });
+        self
+    }
+
     /// Validates conventions, quotes, and topological dependencies, then solves the calibration chain.
     ///
     /// # Errors
@@ -1813,6 +2041,8 @@ impl MarketCalibrator {
             && self.equity_spots.is_empty()
             && self.equity_div_curves.is_empty()
             && self.equity_vol_surfaces.is_empty()
+            && self.commodity_forward_curves.is_empty()
+            && self.cpi_curves.is_empty()
         {
             validation.push(
                 "market",
@@ -2073,6 +2303,37 @@ impl MarketCalibrator {
             );
         }
 
+        let mut validated_commodity_forwards = Vec::new();
+        for (idx, req) in self.commodity_forward_curves.iter().enumerate() {
+            let path = format!("commodity_forward_curves[{idx}]");
+            build_validated_commodity_forward_curve(
+                req,
+                &path,
+                valuation,
+                &working_ref,
+                &self.quotes,
+                self.allow_provisional,
+                (
+                    &mut validation,
+                    &mut diagnostics,
+                    &mut validated_commodity_forwards,
+                ),
+            );
+        }
+
+        let mut validated_cpis = Vec::new();
+        for (idx, req) in self.cpi_curves.iter().enumerate() {
+            let path = format!("cpi_curves[{idx}]");
+            build_validated_cpi_curve(
+                req,
+                &path,
+                valuation,
+                &working_ref,
+                &self.quotes,
+                (&calibrated_currencies, &mut validation, &mut validated_cpis),
+            );
+        }
+
         if !validation.is_empty() {
             return Err(Error::Validation(validation));
         }
@@ -2093,6 +2354,8 @@ impl MarketCalibrator {
             equity_spots: validated_eq_spots,
             equity_div_curves: validated_eq_divs,
             equity_vol_surfaces: validated_eq_vols,
+            commodity_forward_curves: validated_commodity_forwards,
+            cpi_curves: validated_cpis,
         };
 
         let dual_stages = recipe.instantiate_stages::<Dual>(aligned_quotes.snapshot(), None)?;
@@ -3769,6 +4032,298 @@ pub(crate) fn resolve_equity_contract_expiry(
         .map_err(|e| e.to_string())
 }
 
+pub(crate) fn resolve_commodity_expiry(
+    index: &IndexId,
+    cm: ContractMonth,
+    reference: &ReferenceData,
+) -> std::result::Result<Date, tenorquant_core::Error> {
+    if let Ok(doc) = tenorquant_commodity::CommodityDocument::from_json(include_str!(
+        "../data/reference/commodity.json"
+    )) {
+        for fut in &doc.future_contracts {
+            if &fut.underlying_index == index {
+                if let Ok(reg) = reference.get::<CommodityFutureCatalogue>(&fut.id)
+                    && let Ok(exp) = reg.expiry_date(cm, reference)
+                {
+                    return Ok(exp);
+                }
+                if let Ok(exp) = fut.expiry_date(cm, reference) {
+                    return Ok(exp);
+                }
+            }
+        }
+    }
+    Date::from_ymd(cm.year, u32::from(cm.month), 15)
+}
+
+fn build_validated_commodity_forward_curve(
+    req: &RequestedCommodityForwardCurve,
+    path: &str,
+    valuation: Date,
+    reference: &ReferenceData,
+    quotes: &Quotes,
+    allow_provisional: bool,
+    acc: (
+        &mut ValidationReport,
+        &mut Diagnostics,
+        &mut Vec<ValidatedCommodityForwardCurve>,
+    ),
+) {
+    let (validation, diagnostics, out) = acc;
+    if req.contract_months.is_empty() {
+        validation.push(
+            format!("{path}.contract_months"),
+            "at least one contract month is required",
+        );
+        return;
+    }
+    let Ok(index) = req.index.trim().parse::<IndexId>() else {
+        validation.push(format!("{path}.index"), "invalid commodity index ID");
+        return;
+    };
+    if let Ok(meta) = commodity_index(reference, &index) {
+        enforce_convention_verification(
+            meta.verification,
+            "commodity index",
+            meta.id.as_str(),
+            &format!("{path}.index"),
+            allow_provisional,
+            validation,
+            diagnostics,
+        );
+    }
+    let seasonality = match req.seasonality {
+        Some(raw) => match MonthlySeasonalityProfile::normalized(raw) {
+            Ok(s) => s,
+            Err(e) => {
+                validation.push(format!("{path}.seasonality"), e.to_string());
+                return;
+            }
+        },
+        None => MonthlySeasonalityProfile::default(),
+    };
+    let mut zipped = Vec::new();
+    for (m_idx, cm_raw) in req.contract_months.iter().enumerate() {
+        let m_path = format!("{path}.contract_months[{m_idx}]");
+        let Ok(cm) = cm_raw.trim().parse::<ContractMonth>() else {
+            validation.push(&m_path, format!("invalid contract month {cm_raw:?}"));
+            continue;
+        };
+        let Ok(expiry) = resolve_commodity_expiry(&index, cm, reference) else {
+            validation.push(&m_path, "failed to resolve contract month expiry date");
+            continue;
+        };
+        if expiry <= valuation {
+            validation.push(
+                &m_path,
+                format!("commodity contract month {cm} expires on or before valuation"),
+            );
+            continue;
+        }
+        let shorthand = format!("CM.FWD:{index}:{}", cm.code());
+        let Ok(q_key) = parse_shorthand_key(&shorthand) else {
+            validation.push(&m_path, format!("invalid shorthand {shorthand}"));
+            continue;
+        };
+        let Some(q) = quotes.snapshot().quote(&q_key) else {
+            validation.push(&m_path, format!("missing required quote {shorthand}"));
+            continue;
+        };
+        if q.value <= 0.0 {
+            validation.push(
+                &m_path,
+                format!("commodity quote {shorthand} must be positive"),
+            );
+            continue;
+        }
+        zipped.push((
+            cm,
+            expiry,
+            q.value,
+            CommodityForwardQuote {
+                index: index.clone(),
+                contract_month: cm,
+                expiry_date: expiry,
+                quote_key: q_key,
+            },
+        ));
+    }
+    if zipped.len() == req.contract_months.len() {
+        zipped.sort_by_key(|(cm, _, _, _)| *cm);
+        if zipped
+            .windows(2)
+            .any(|w| w[0].0 >= w[1].0 || w[0].1 >= w[1].1)
+        {
+            validation.push(
+                format!("{path}.contract_months"),
+                "commodity contract months and expiry dates must be strictly increasing",
+            );
+            return;
+        }
+        let mut pillars = Vec::with_capacity(zipped.len());
+        let mut instruments = Vec::with_capacity(zipped.len());
+        for (cm, exp, val, inst) in zipped {
+            pillars.push((cm, exp, val));
+            instruments.push(inst);
+        }
+        out.push(ValidatedCommodityForwardCurve {
+            index,
+            pillars,
+            seasonality,
+            instruments,
+        });
+    }
+}
+
+fn build_validated_cpi_curve(
+    req: &RequestedCpiCurve,
+    path: &str,
+    valuation: Date,
+    reference: &ReferenceData,
+    quotes: &Quotes,
+    acc: (
+        &BTreeSet<Currency>,
+        &mut ValidationReport,
+        &mut Vec<ValidatedCpiCurve>,
+    ),
+) {
+    let (calibrated_currencies, validation, out) = acc;
+    if req.tenors.len() < 2 {
+        validation.push(
+            format!("{path}.tenors"),
+            "CPI curve requires at least two tenors",
+        );
+        return;
+    }
+    if !req.base_cpi.is_finite() || req.base_cpi <= 0.0 {
+        validation.push(format!("{path}.base_cpi"), "base_cpi must be positive");
+        return;
+    }
+    let Ok(currency) = Currency::new(&req.currency) else {
+        validation.push(format!("{path}.currency"), "invalid currency");
+        return;
+    };
+    if !calibrated_currencies.contains(&currency) {
+        validation.push(
+            format!("{path}.currency"),
+            format!("missing parent nominal rate curve for {currency}"),
+        );
+    }
+    let Ok(index) = req.index.trim().parse::<IndexId>() else {
+        validation.push(format!("{path}.index"), "invalid CPI index ID");
+        return;
+    };
+    let Ok(curve_id) = CurveId::new(index.as_str()) else {
+        validation.push(format!("{path}.index"), "invalid CPI CurveId");
+        return;
+    };
+    let cal_id_str = default_calendar_for_currency(currency);
+    let Ok(cal_id) = cal_id_str.parse::<CalendarId>() else {
+        return;
+    };
+    let Ok(cal) = reference.calendar(&cal_id) else {
+        return;
+    };
+    let lag_i32 = i32::try_from(req.observation_lag_months).unwrap_or(3);
+
+    let mut zipped = Vec::new();
+    for (t_idx, tenor_raw) in req.tenors.iter().enumerate() {
+        let t_path = format!("{path}.tenors[{t_idx}]");
+        let Ok(tenor) = tenor_raw.parse::<Tenor>() else {
+            validation.push(&t_path, format!("invalid tenor {tenor_raw:?}"));
+            continue;
+        };
+        let Ok(unadj) = tenor.add_to(valuation) else {
+            validation.push(&t_path, "failed to advance valuation by tenor");
+            continue;
+        };
+        let Ok(end_date) = cal.adjust(unadj, BusinessDayConvention::ModifiedFollowing) else {
+            validation.push(&t_path, "failed to adjust inflation maturity");
+            continue;
+        };
+        let Ok(ref_month) = ReferenceMonth::from_date(end_date).shift(-lag_i32) else {
+            validation.push(&t_path, "failed to compute lagged CPI reference month");
+            continue;
+        };
+        let shorthand = format!("ZCINF:{index}:{tenor}");
+        let Ok(q_key) = parse_shorthand_key(&shorthand) else {
+            validation.push(&t_path, format!("invalid shorthand {shorthand}"));
+            continue;
+        };
+        let Some(q) = quotes.snapshot().quote(&q_key) else {
+            validation.push(&t_path, format!("missing required quote {shorthand}"));
+            continue;
+        };
+        let years = DayCount::Act365F
+            .year_fraction(valuation, end_date, DayCountContext::default())
+            .unwrap_or(1.0)
+            .max(0.1);
+        let init_cpi = (req.base_cpi * (1.0 + q.value.clamp(-0.20, 0.50)).powf(years)).max(1.0);
+        let swap = ZeroCouponInflationSwap {
+            start: valuation,
+            end: end_date,
+            payment: end_date,
+            notional: 1_000_000.0,
+            fixed_rate: 0.0,
+            day_count: DayCount::Act365F,
+            currency,
+            observation: InflationObservation {
+                cpi_curve: curve_id.clone(),
+                observation_lag_months: req.observation_lag_months,
+                interpolation: CpiInterpolation::ReferenceMonth,
+            },
+            base_cpi: req.base_cpi,
+            quote_key: q_key,
+        };
+        zipped.push((ref_month, init_cpi, swap));
+    }
+
+    if zipped.len() == req.tenors.len() {
+        zipped.sort_by_key(|(m, _, _)| *m);
+        if zipped.windows(2).any(|w| w[0].0 >= w[1].0) {
+            validation.push(
+                format!("{path}.tenors"),
+                "CPI tenors must map to strictly ascending reference months",
+            );
+            return;
+        }
+        let Ok(base_month) = ReferenceMonth::from_date(valuation).shift(-lag_i32) else {
+            validation.push(
+                format!("{path}.observation_lag_months"),
+                "failed to compute base CPI reference month",
+            );
+            return;
+        };
+        if zipped
+            .first()
+            .is_some_and(|(first, _, _)| base_month >= *first)
+        {
+            validation.push(
+                format!("{path}.tenors"),
+                "CPI tenors must advance past the valuation reference month",
+            );
+            return;
+        }
+        let mut months = Vec::with_capacity(zipped.len());
+        let mut inits = Vec::with_capacity(zipped.len());
+        let mut insts = Vec::with_capacity(zipped.len());
+        for (m, v, s) in zipped {
+            months.push(m);
+            inits.push(v);
+            insts.push(s);
+        }
+        out.push(ValidatedCpiCurve {
+            id: curve_id,
+            valuation_date: valuation,
+            base_anchor: (base_month, req.base_cpi),
+            months,
+            initial_values: inits,
+            seasonality: req.seasonality,
+            instruments: insts,
+        });
+    }
+}
+
 /// Current schema version for [`MarketSpec`].
 pub const MARKET_SPEC_SCHEMA_VERSION: u32 = 1;
 
@@ -3862,6 +4417,32 @@ pub enum MarketStageSpec {
         expiries: Vec<String>,
         /// Ascending positive strikes (`>= 3`).
         strikes: Vec<f64>,
+    },
+    /// Contract-month commodity futures/forward curve (`"CM.FWD:<INDEX>:<MONTH>"`).
+    CommodityForwardCurve {
+        /// Commodity benchmark index (`"WTI"`, `"BRENT"`, `"HENRY_HUB"`, `"GOLD"`).
+        index: String,
+        /// Ascending contract months (`["H27", "M27", "U27", "Z27"]`).
+        contract_months: Vec<String>,
+        /// Optional 12-month multiplicative seasonality multipliers.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        seasonality: Option<[f64; 12]>,
+    },
+    /// Forward CPI inflation curve (`"ZCINF:<INDEX>:<TENOR>"`).
+    CpiCurve {
+        /// CPI index identifier (`"US.CPI.U"`, `"EU.HICP.EX.TOBACCO"`, `"UK.RPI"`).
+        index: String,
+        /// Nominal discount currency (`"USD"`, `"EUR"`, `"GBP"`).
+        currency: String,
+        /// Base CPI fixing (`> 0`).
+        base_cpi: f64,
+        /// Observation lag in whole months (`3` US/EU, `2` UK).
+        observation_lag_months: u32,
+        /// Ascending zero-coupon inflation swap tenors (`>= 2`, e.g. `["1Y", "2Y", "5Y", "10Y"]`).
+        tenors: Vec<String>,
+        /// Optional 12-month multiplicative CPI seasonality factors.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        seasonality: Option<[f64; 12]>,
     },
 }
 
@@ -3993,6 +4574,26 @@ impl MarketSpec {
                     expiries,
                     strikes,
                 } => cal.equity_ssvi_surface(contract_id, expiries, strikes.iter().copied()),
+                MarketStageSpec::CommodityForwardCurve {
+                    index,
+                    contract_months,
+                    seasonality,
+                } => cal.commodity_forward_curve(index, contract_months, *seasonality),
+                MarketStageSpec::CpiCurve {
+                    index,
+                    currency,
+                    base_cpi,
+                    observation_lag_months,
+                    tenors,
+                    seasonality,
+                } => cal.cpi_curve(
+                    index,
+                    currency,
+                    *base_cpi,
+                    *observation_lag_months,
+                    tenors,
+                    *seasonality,
+                ),
             };
         }
         cal.build()

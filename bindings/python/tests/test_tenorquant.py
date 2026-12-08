@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_version_and_dates() -> None:
-    assert tq.__version__ == "0.1.0"
+    assert tq.__version__ == "0.1.1"
     assert tq.date_add_days("2026-02-28", 1) == "2026-03-01"
     with pytest.raises(ValueError):
         tq.date_add_days("2026-02-30", 1)
@@ -373,3 +373,52 @@ def test_python_readme_workflows_run_end_to_end() -> None:
         assert len(shown) == 6
     finally:
         tenorquant.set_show_handler(None)
+
+
+def test_open_feed_local_bridge_protocol_and_pna_headers() -> None:
+    import threading
+    import urllib.error
+    import urllib.request
+    from tenorquant.bridge import BridgeProvider, create_server
+
+    server = create_server("127.0.0.1", 0, provider=BridgeProvider(), token="secret-desk-token")
+    port = server.server_port
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        # 1. OPTIONS preflight returns CORS + Private Network Access headers
+        opt_req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/v1/quotes",
+            method="OPTIONS",
+            headers={
+                "Origin": "https://sigmafield.io",
+                "Access-Control-Request-Private-Network": "true",
+            },
+        )
+        with urllib.request.urlopen(opt_req, timeout=5) as resp:
+            assert resp.status == 204
+            assert resp.headers.get("Access-Control-Allow-Origin") == "https://sigmafield.io"
+            assert resp.headers.get("Access-Control-Allow-Private-Network") == "true"
+
+        # 2. Unauthenticated GET rejected with 401
+        with pytest.raises(urllib.error.HTTPError) as exc_info:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/health", timeout=5)
+        assert exc_info.value.code == 401
+
+        # 3. Authenticated GET /v1/health, /v1/quotes, /v1/books succeed
+        headers = {"Authorization": "Bearer secret-desk-token"}
+        for path, expected_key in [
+            ("/v1/health", "protocol"),
+            ("/v1/quotes", "quotes"),
+            ("/v1/fixings", "fixings"),
+            ("/v1/books", "books"),
+        ]:
+            req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", headers=headers)
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                assert resp.status == 200
+                body = json.loads(resp.read().decode("utf-8"))
+                assert expected_key in body
+    finally:
+        server.shutdown()
+        server.server_close()
+

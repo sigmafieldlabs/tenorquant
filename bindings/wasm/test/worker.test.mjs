@@ -100,7 +100,7 @@ test('front-door WASM classes, Float64Array risk, show_handler, and multi-issue 
 test('TenorQuantWorkerClient runs end-to-end calculations and propagates ValidationError issues', async () => {
   const client = await TenorQuantWorkerClient.create();
   try {
-    assert.equal(await client.version(), '0.1.0');
+    assert.equal(await client.version(), '0.1.1');
 
     const marketSpec = {
       schema_version: 1,
@@ -149,6 +149,75 @@ test('TenorQuantWorkerClient runs end-to-end calculations and propagates Validat
 
     const explain = await client.runSampleG10Explain({ reportingCurrency: 'USD', secondOrder: true });
     assert.ok(Number.isFinite(explain.totalPnl));
+
+    // Workstation D0 rich RPCs: catalogue, inspectMarket, priceTradeDetailed, evaluatePreTrade, explainBook, analyzeBookRisk, analyzeBookXvaAndCapital
+    const cat = await client.getReferenceCatalogue();
+    assert.ok(Array.isArray(cat.observables) && cat.observables.length > 20);
+
+    const imported = await client.importInteropTrade('cdm', {
+      tradeId: 'CDM-WORKER-1',
+      payout: {
+        payoutType: 'interestRateSwap',
+        convention: 'USD.SOFR.OIS',
+        tenor: '2Y',
+        notional: 5_000_000,
+        fixedRate: 0.04,
+        payFixed: true,
+      },
+    });
+    assert.equal(imported.trade_id, 'CDM-WORKER-1');
+
+    const inspected = await client.inspectMarket({ quotes: quotesInput, marketSpec });
+    assert.ok(Array.isArray(inspected.rate_curves) && inspected.rate_curves.length === 1);
+
+    const detailed = await client.priceTradeDetailed({
+      quotes: quotesInput,
+      marketSpec,
+      trade: bookEnv.trades[0],
+    });
+    assert.ok(Number.isFinite(detailed.pv));
+    assert.ok(Array.isArray(detailed.schedule) && detailed.schedule.length > 0);
+    assert.ok(detailed.scenario_ladder && Array.isArray(detailed.scenario_ladder.pvs));
+
+    const pre = await client.evaluatePreTrade({
+      quotes: quotesInput,
+      marketSpec,
+      book: bookEnv,
+      candidateTrade: imported,
+    });
+    assert.ok(Array.isArray(pre.hedge_ticket.orders));
+
+    const expDetailed = await client.explainBook({
+      prevQuotes: quotesInput,
+      currQuotes: {
+        asOf: '2026-11-23',
+        pairs: {
+          'USD.SOFR.OIS:1Y': 0.043,
+          'USD.SOFR.OIS:2Y': 0.0415,
+          'USD.SOFR.OIS:5Y': 0.04,
+        },
+        fixings: [{ index: 'USD-SOFR', date: '2026-11-20', value: 0.042 }],
+      },
+      marketSpec,
+      book: bookEnv,
+    });
+    assert.ok(Number.isFinite(expDetailed.total_pnl));
+    assert.ok(Array.isArray(expDetailed.waterfall));
+
+    const rsk = await client.analyzeBookRisk({
+      quotes: quotesInput,
+      marketSpec,
+      book: bookEnv,
+    });
+    assert.ok(rsk.var.historical_99.var >= 0);
+
+    const xva = await client.analyzeBookXvaAndCapital({
+      quotes: quotesInput,
+      marketSpec,
+      book: bookEnv,
+    });
+    assert.ok(xva.saccr.total_ead > 0);
+    assert.ok(Array.isArray(xva.wwr.sweep) && xva.wwr.sweep.length >= 5);
 
     await assert.rejects(
       () =>

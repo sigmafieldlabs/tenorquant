@@ -93,8 +93,11 @@ impl Deposit {
     pub fn price<T: Real>(
         &self,
         market: &Market<T>,
-        _context: &MarketContext,
+        context: &MarketContext,
     ) -> Result<PricingResult<T>> {
+        if self.payment < context.valuation {
+            return Ok(PricingResult::new(T::from_f64(0.0)));
+        }
         let fraction =
             self.day_count
                 .year_fraction(self.start, self.end, DayCountContext::default())?;
@@ -430,14 +433,22 @@ impl ZeroCouponSwap {
     pub fn price<T: Real>(
         &self,
         market: &Market<T>,
-        _context: &MarketContext,
+        context: &MarketContext,
     ) -> Result<PricingResult<T>> {
+        if self.payment < context.valuation {
+            return Ok(PricingResult::new(T::from_f64(0.0)));
+        }
         let curve = market.discount(self.currency, self.currency)?;
         let years =
             self.day_count
                 .year_fraction(self.start, self.end, DayCountContext::default())?;
         let fixed_amount = (T::from_f64(1.0) + T::from_f64(self.fixed_rate)).powf(years)?;
-        let floating_amount = curve.value(self.start)? / curve.value(self.end)?;
+        let eff_start = self.start.max(context.valuation);
+        let floating_amount = if eff_start >= self.end {
+            T::from_f64(1.0)
+        } else {
+            curve.value(eff_start)? / curve.value(self.end)?
+        };
         Ok(PricingResult::new(
             T::from_f64(self.notional)
                 * (fixed_amount - floating_amount)

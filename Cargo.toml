@@ -4,7 +4,7 @@ members = ["crates/*", "bindings/wasm", "bindings/python", "tools/codegen"]
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 authors = ["Nnamdi Olisaeloka <nnamdi@sigmafieldlabs.com>"]
@@ -15,19 +15,19 @@ keywords = ["finance", "derivatives", "risk", "pricing", "wasm"]
 categories = ["finance", "mathematics", "science", "wasm"]
 
 [workspace.dependencies]
-tenorquant-core = { path = "crates/tenorquant-core", version = "0.1.0" }
-tenorquant-market = { path = "crates/tenorquant-market", version = "0.1.0" }
-tenorquant-pricing = { path = "crates/tenorquant-pricing", version = "0.1.0" }
-tenorquant-data = { path = "crates/tenorquant-data", version = "0.1.0" }
-tenorquant-rates = { path = "crates/tenorquant-rates", version = "0.1.0" }
-tenorquant-fx = { path = "crates/tenorquant-fx", version = "0.1.0" }
-tenorquant-credit = { path = "crates/tenorquant-credit", version = "0.1.0" }
-tenorquant-equity = { path = "crates/tenorquant-equity", version = "0.1.0" }
-tenorquant-commodity = { path = "crates/tenorquant-commodity", version = "0.1.0" }
-tenorquant-hybrids = { path = "crates/tenorquant-hybrids", version = "0.1.0" }
-tenorquant-analytics = { path = "crates/tenorquant-analytics", version = "0.1.0" }
-tenorquant-api = { path = "crates/tenorquant-api", version = "0.1.0" }
-tenorquant = { path = "crates/tenorquant", version = "0.1.0", default-features = false }
+tenorquant-core = { path = "crates/tenorquant-core", version = "0.1.1" }
+tenorquant-market = { path = "crates/tenorquant-market", version = "0.1.1" }
+tenorquant-pricing = { path = "crates/tenorquant-pricing", version = "0.1.1" }
+tenorquant-data = { path = "crates/tenorquant-data", version = "0.1.1" }
+tenorquant-rates = { path = "crates/tenorquant-rates", version = "0.1.1" }
+tenorquant-fx = { path = "crates/tenorquant-fx", version = "0.1.1" }
+tenorquant-credit = { path = "crates/tenorquant-credit", version = "0.1.1" }
+tenorquant-equity = { path = "crates/tenorquant-equity", version = "0.1.1" }
+tenorquant-commodity = { path = "crates/tenorquant-commodity", version = "0.1.1" }
+tenorquant-hybrids = { path = "crates/tenorquant-hybrids", version = "0.1.1" }
+tenorquant-analytics = { path = "crates/tenorquant-analytics", version = "0.1.1" }
+tenorquant-api = { path = "crates/tenorquant-api", version = "0.1.1" }
+tenorquant = { path = "crates/tenorquant", version = "0.1.1", default-features = false }
 
 thiserror = "2.0.12"
 libm = "0.2.16"

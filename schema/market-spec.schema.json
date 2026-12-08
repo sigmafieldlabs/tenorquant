@@ -329,6 +329,102 @@
             "expiries",
             "strikes"
           ]
+        },
+        {
+          "description": "Contract-month commodity futures/forward curve (`\"CM.FWD:<INDEX>:<MONTH>\"`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "commodity_forward_curve"
+            },
+            "index": {
+              "description": "Commodity benchmark index (`\"WTI\"`, `\"BRENT\"`, `\"HENRY_HUB\"`, `\"GOLD\"`).",
+              "type": "string"
+            },
+            "contract_months": {
+              "description": "Ascending contract months (`[\"H27\", \"M27\", \"U27\", \"Z27\"]`).",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "seasonality": {
+              "description": "Optional 12-month multiplicative seasonality multipliers.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number",
+                "format": "double"
+              },
+              "minItems": 12,
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "type",
+            "index",
+            "contract_months"
+          ]
+        },
+        {
+          "description": "Forward CPI inflation curve (`\"ZCINF:<INDEX>:<TENOR>\"`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cpi_curve"
+            },
+            "index": {
+              "description": "CPI index identifier (`\"US.CPI.U\"`, `\"EU.HICP.EX.TOBACCO\"`, `\"UK.RPI\"`).",
+              "type": "string"
+            },
+            "currency": {
+              "description": "Nominal discount currency (`\"USD\"`, `\"EUR\"`, `\"GBP\"`).",
+              "type": "string"
+            },
+            "base_cpi": {
+              "description": "Base CPI fixing (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "observation_lag_months": {
+              "description": "Observation lag in whole months (`3` US/EU, `2` UK).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "tenors": {
+              "description": "Ascending zero-coupon inflation swap tenors (`>= 2`, e.g. `[\"1Y\", \"2Y\", \"5Y\", \"10Y\"]`).",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "seasonality": {
+              "description": "Optional 12-month multiplicative CPI seasonality factors.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number",
+                "format": "double"
+              },
+              "minItems": 12,
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "type",
+            "index",
+            "currency",
+            "base_cpi",
+            "observation_lag_months",
+            "tenors"
+          ]
         }
       ]
     },

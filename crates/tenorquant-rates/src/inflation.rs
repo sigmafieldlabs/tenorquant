@@ -85,6 +85,21 @@ impl<T: Real> CpiCurve<T> {
         observations: Vec<(ReferenceMonth, T)>,
         seasonality: Option<[f64; 12]>,
     ) -> Result<Self> {
+        Self::with_extrapolation(valuation, observations, seasonality, Extrapolation::Error)
+    }
+
+    /// Creates a CPI curve with explicit endpoint extrapolation behaviour.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for unsorted months, non-positive CPI, invalid seasonal factors, or an
+    /// interpolation failure.
+    pub fn with_extrapolation(
+        valuation: Date,
+        observations: Vec<(ReferenceMonth, T)>,
+        seasonality: Option<[f64; 12]>,
+        extrapolation: Extrapolation,
+    ) -> Result<Self> {
         if observations.len() < 2
             || observations.windows(2).any(|pair| pair[0].0 >= pair[1].0)
             || observations
@@ -120,7 +135,7 @@ impl<T: Real> CpiCurve<T> {
                 valuation_date: valuation,
                 nodes: dates,
                 interpolation: InterpolationMethod::Linear,
-                extrapolation: Extrapolation::Error,
+                extrapolation,
                 day_count: DayCount::Act365F,
                 kind: CurveValueKind::Line,
             },
@@ -167,6 +182,8 @@ impl<T: Real> Curve<T> for CpiCurve<T> {
 pub struct CpiCurveBuilder {
     id: CurveId,
     valuation: Date,
+    base_anchor: Option<(ReferenceMonth, f64)>,
+    extrapolation: Extrapolation,
     months: Vec<ReferenceMonth>,
     initial_values: Vec<f64>,
     variables: Vec<VariableId>,
@@ -205,11 +222,40 @@ impl CpiCurveBuilder {
         Ok(Self {
             id,
             valuation,
+            base_anchor: None,
+            extrapolation: Extrapolation::Error,
             months,
             initial_values,
             variables,
             seasonality,
         })
+    }
+
+    /// Prepends a known base CPI reference-month anchor and sets curve extrapolation behaviour.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the base CPI value is not finite and positive or when the anchor
+    /// month does not precede the first calibrated reference month.
+    pub fn with_base_anchor(
+        mut self,
+        month: ReferenceMonth,
+        value: f64,
+        extrapolation: Extrapolation,
+    ) -> Result<Self> {
+        if !value.is_finite() || value <= 0.0 {
+            return Err(Error::InvalidSpecification(
+                "CPI base anchor must be finite and positive".into(),
+            ));
+        }
+        if self.months.first().is_some_and(|first| month >= *first) {
+            return Err(Error::InvalidSpecification(
+                "CPI base anchor month must precede calibrated tenor months".into(),
+            ));
+        }
+        self.base_anchor = Some((month, value));
+        self.extrapolation = extrapolation;
+        Ok(self)
     }
 }
 
@@ -233,13 +279,17 @@ impl<T: Real> MarketObjectBuilder<T> for CpiCurveBuilder {
                 "CPI builder parameter count differs from months".into(),
             ));
         }
-        let observations = self
-            .months
-            .iter()
-            .copied()
-            .zip(parameters.iter().cloned())
-            .collect();
-        let curve = CpiCurve::new(self.valuation, observations, self.seasonality)?;
+        let mut observations = Vec::with_capacity(self.months.len() + 1);
+        if let Some((anchor_month, anchor_val)) = self.base_anchor {
+            observations.push((anchor_month, T::from_f64(anchor_val)));
+        }
+        observations.extend(self.months.iter().copied().zip(parameters.iter().cloned()));
+        let curve = CpiCurve::with_extrapolation(
+            self.valuation,
+            observations,
+            self.seasonality,
+            self.extrapolation,
+        )?;
         let replacement = std::mem::take(market);
         *market = replacement.with_curve(self.id.clone(), Arc::new(curve))?;
         Ok(())

@@ -77,6 +77,7 @@ stage_python() {
       "$root/.venv/lib/python3.12/site-packages/tenorquant/tenorquant.cpython-312-darwin.so"
     cp "$root/bindings/python/tenorquant/__init__.py" \
       "$root/bindings/python/tenorquant/_types.py" \
+      "$root/bindings/python/tenorquant/bridge.py" \
       "$root/.venv/lib/python3.12/site-packages/tenorquant/"
   fi
   run .venv/bin/python -m pytest --quiet bindings/python/tests

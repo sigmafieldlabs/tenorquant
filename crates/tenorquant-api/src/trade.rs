@@ -14,7 +14,7 @@ use tenorquant_data::{
 };
 use tenorquant_equity::{
     IndexForward, IndexFuture, ListedIndexOption, equity_forward_price, equity_index,
-    listed_future_contract, listed_option_contract, parse_contract_month_code,
+    listed_future_contract, listed_option_contract, parse_contract_month_code, single_stock,
 };
 use tenorquant_fx::{
     CrossCurrencySwap, DigitalReplication, FxDigitalOption, FxDigitalPayoff, FxForward,
@@ -440,6 +440,7 @@ pub(crate) enum TradeKind {
         currency: Currency,
         structured: Option<Box<(crate::StructuredTemplate, Vec<crate::ModelTemplate>)>>,
     },
+    EnvelopePayload(Box<crate::TradePayloadSpec>),
 }
 
 pub(crate) struct ResolvedTrade {
@@ -1094,6 +1095,7 @@ impl Trade {
                     "Custom Instrument".to_owned()
                 }
             }
+            TradeKind::EnvelopePayload(spec) => crate::specialized::payload_summary(spec),
         }
     }
 
@@ -2261,50 +2263,57 @@ impl Trade {
                     index.trim().parse().map_err(|e: tenorquant_core::Error| {
                         single_validation("index", e.to_string())
                     })?;
-                let idx_meta = equity_index(reference, &idx_id)
-                    .map_err(|e| single_validation("index", e.to_string()))?;
-                enforce_convention_verification(
-                    idx_meta.status,
-                    "equity index",
-                    idx_meta.id.as_str(),
-                    "trade.index",
-                    allow_prov,
-                    &mut validation,
-                    &mut diagnostics,
-                );
+                let (eq_ccy, eq_cal) = match equity_index(reference, &idx_id) {
+                    Ok(idx_meta) => {
+                        enforce_convention_verification(
+                            idx_meta.status,
+                            "equity index",
+                            idx_meta.id.as_str(),
+                            "trade.index",
+                            allow_prov,
+                            &mut validation,
+                            &mut diagnostics,
+                        );
+                        (idx_meta.currency, idx_meta.calendar.clone())
+                    }
+                    Err(_) => {
+                        let stk = single_stock(reference, &idx_id)
+                            .map_err(|e| single_validation("index", e.to_string()))?;
+                        enforce_convention_verification(
+                            stk.status,
+                            "single stock",
+                            stk.id.as_str(),
+                            "trade.index",
+                            allow_prov,
+                            &mut validation,
+                            &mut diagnostics,
+                        );
+                        (stk.currency, stk.calendar.clone())
+                    }
+                };
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
-                let expiry = resolve_equity_index_date(
-                    reference,
-                    &idx_meta.calendar,
-                    t_date,
-                    expiry_or_tenor,
-                )?;
+                let expiry =
+                    resolve_equity_index_date(reference, &eq_cal, t_date, expiry_or_tenor)?;
                 let settlement = settlement_date.unwrap_or(expiry);
                 let fwd = IndexForward {
-                    index: idx_id,
-                    currency: idx_meta.currency,
+                    index: idx_id.clone(),
+                    currency: eq_ccy,
                     multiplier: *multiplier,
                     strike: *strike,
                     expiry,
                     settlement,
                     long: *long,
                     quote_key: dummy_template_key(
-                        &format!("EQ.FWD.{}", idx_meta.id),
+                        &format!("EQ.FWD.{idx_id}"),
                         Tenor::Months(3),
                         Measure::Price,
                     )?,
                 };
                 let fair_fwd = fwd.fair_forward(engine, context)?;
-                (
-                    Instrument::new(fwd),
-                    idx_meta.currency,
-                    Some(fair_fwd),
-                    None,
-                    None,
-                )
+                (Instrument::new(fwd), eq_ccy, Some(fair_fwd), None, None)
             }
             TradeKind::IndexFuture {
                 contract_id,
@@ -2399,17 +2408,29 @@ impl Trade {
                     &mut validation,
                     &mut diagnostics,
                 );
-                let idx_meta = equity_index(reference, &opt_spec.underlying)
-                    .map_err(|e| single_validation("contract_id", e.to_string()))?;
-                enforce_convention_verification(
-                    idx_meta.status,
-                    "equity index",
-                    idx_meta.id.as_str(),
-                    "trade.contract_id",
-                    allow_prov,
-                    &mut validation,
-                    &mut diagnostics,
-                );
+                if let Ok(idx_meta) = equity_index(reference, &opt_spec.underlying) {
+                    enforce_convention_verification(
+                        idx_meta.status,
+                        "equity index",
+                        idx_meta.id.as_str(),
+                        "trade.contract_id",
+                        allow_prov,
+                        &mut validation,
+                        &mut diagnostics,
+                    );
+                } else {
+                    let stk = single_stock(reference, &opt_spec.underlying)
+                        .map_err(|e| single_validation("contract_id", e.to_string()))?;
+                    enforce_convention_verification(
+                        stk.status,
+                        "single stock",
+                        stk.id.as_str(),
+                        "trade.contract_id",
+                        allow_prov,
+                        &mut validation,
+                        &mut diagnostics,
+                    );
+                }
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
@@ -2450,6 +2471,13 @@ impl Trade {
                 currency,
                 ..
             } => (instrument.clone(), *currency, None, None, None),
+            TradeKind::EnvelopePayload(spec) => crate::specialized::resolve_payload(
+                &self.id,
+                self.quantity,
+                spec,
+                market,
+                &mut diagnostics,
+            )?,
         };
 
         let mut analytics = AnalyticsTrade::new(&self.id, instrument, self.quantity, currency)?

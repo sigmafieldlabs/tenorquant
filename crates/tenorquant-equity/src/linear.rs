@@ -11,7 +11,7 @@ use tenorquant_pricing::{
 };
 
 use crate::{
-    DividendStoreKind, EQUITY_DIVIDENDS_ID, equity_forward_price, equity_index, equity_spot,
+    DividendStoreKind, EQUITY_DIVIDENDS_ID, equity_forward_price, equity_spot,
     equity_underlying_currency_and_calendar, listed_future_contract, single_stock,
 };
 
@@ -53,11 +53,12 @@ impl IndexForward {
                 "IndexForward multiplier, strike, or dates are invalid".into(),
             ));
         }
-        let idx = equity_index(&context.reference_data, &self.index)?;
-        if idx.currency != self.currency {
+        let (und_currency, _, _) =
+            equity_underlying_currency_and_calendar(&context.reference_data, &self.index)?;
+        if und_currency != self.currency {
             return Err(Error::InvalidSpecification(format!(
                 "IndexForward currency {} does not match {} currency {}",
-                self.currency, self.index, idx.currency
+                self.currency, self.index, und_currency
             )));
         }
         Ok(())

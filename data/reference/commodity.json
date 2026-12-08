@@ -26,7 +26,7 @@
       "sector": "energy",
       "currency": "USD",
       "unit": "barrel",
-      "pricing_calendar": "UK.LSE",
+      "pricing_calendar": "GB.LONDON",
       "settlement_type": {
         "kind": "cash"
       },
@@ -166,7 +166,7 @@
       "prompt_rule": {
         "kind": "ice_brent"
       },
-      "pricing_calendar": "UK.LSE",
+      "pricing_calendar": "GB.LONDON",
       "settlement_type": {
         "kind": "futures_style_margining"
       },

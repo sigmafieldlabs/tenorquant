@@ -9,8 +9,10 @@ mod market;
 mod quotes;
 mod registration;
 mod reports;
+mod specialized;
 mod structured;
 mod trade;
+mod workstation;
 
 pub use book::{Book, BookBuilder, BookExplain, BookRisk, BookValuation};
 pub use conventions::{
@@ -54,4 +56,8 @@ pub use trade::{
     IndexForwardTradeBuilder, IndexFutureTradeBuilder, IndexOptionTradeBuilder, OisTradeBuilder,
     RiskOptions, RiskyBondTradeBuilder, StandardCdsTradeBuilder, SwaptionTradeBuilder, Trade,
     TradeMetadata, TradeRisk, TradeValuation, XcsTradeBuilder,
+};
+pub use workstation::{
+    analyze_book_risk_json, analyze_book_xva_and_capital_json, evaluate_pre_trade_json,
+    explain_book_json, inspect_market_json, price_trade_detailed_json, reference_catalogue_json,
 };

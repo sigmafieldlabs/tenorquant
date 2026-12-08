@@ -96,11 +96,13 @@ impl RiskyBond {
             if flow.payment < context.valuation {
                 continue;
             }
-            let midpoint = period
-                .accrual_start
-                .add_days(period.accrual_start.days_until(period.accrual_end) / 2)?;
+            let eff_start = period.accrual_start.max(context.valuation);
+            if eff_start >= period.accrual_end {
+                continue;
+            }
+            let midpoint = eff_start.add_days(eff_start.days_until(period.accrual_end) / 2)?;
             let default_probability =
-                survival.value(period.accrual_start)? - survival.value(period.accrual_end)?;
+                survival.value(eff_start)? - survival.value(period.accrual_end)?;
             let notional = self.bond.notional;
             value = value
                 + T::from_f64(self.recovery_rate * notional)
@@ -126,8 +128,9 @@ impl RiskyBond {
     /// Propagates pricing and discounting errors.
     pub fn dirty_price<T: Real>(&self, market: &Market<T>, context: &MarketContext) -> Result<T> {
         let discount = market.discount(self.bond.currency, self.bond.currency)?;
+        let eff_settlement = self.bond.settlement.max(context.valuation);
         Ok(
-            self.value(market, context)? / discount.value(self.bond.settlement)?
+            self.value(market, context)? / discount.value(eff_settlement)?
                 * T::from_f64(100.0 / self.bond.notional),
         )
     }

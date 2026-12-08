@@ -476,6 +476,29 @@ class MarketStageSpecEquitySsviSurface:
         return _strip_none(asdict(self))
 
 @dataclass(frozen=True, kw_only=True)
+class MarketStageSpecCommodityForwardCurve:
+    type: Literal["commodity_forward_curve"] = "commodity_forward_curve"
+    index: str
+    contract_months: list[str]
+    seasonality: list[float] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class MarketStageSpecCpiCurve:
+    type: Literal["cpi_curve"] = "cpi_curve"
+    index: str
+    currency: str
+    base_cpi: float
+    observation_lag_months: int
+    tenors: list[str]
+    seasonality: list[float] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
 class ModelTemplate:
     schema_version: int
     id: StrongId
@@ -1363,6 +1386,474 @@ class TradePayloadSpecStructured:
         return _strip_none(asdict(self))
 
 @dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecDeposit:
+    type: Literal["deposit"] = "deposit"
+    convention: str
+    tenor: str
+    notional: float
+    rate: float | None = None
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecBill:
+    type: Literal["bill"] = "bill"
+    currency: str
+    settlement_date: Date
+    maturity_date: Date
+    notional: float
+    day_count: DayCount
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecFrn:
+    type: Literal["frn"] = "frn"
+    convention: str
+    issue_date: Date
+    maturity_date: Date
+    quoted_margin: float
+    notional: float
+    frequency: Frequency
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecRiskyBond:
+    type: Literal["risky_bond"] = "risky_bond"
+    credit_id: str
+    issue_date: Date
+    maturity_date: Date
+    coupon_rate: float
+    notional: float
+    recovery_rate: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecCapFloor:
+    type: Literal["cap_floor"] = "cap_floor"
+    convention: str
+    tenor: str
+    notional: float
+    cap_strike: float | None = None
+    floor_strike: float | None = None
+    long: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecCmsSwap:
+    type: Literal["cms_swap"] = "cms_swap"
+    convention: str
+    swap_tenor: str
+    cms_swap_tenor: str
+    notional: float
+    fixed_rate: float | None = None
+    pay_cms: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecFxDigital:
+    type: Literal["fx_digital"] = "fx_digital"
+    pair: str
+    expiry_or_tenor: str
+    strike: float
+    payout: float
+    call: bool
+    cash_or_nothing: bool
+    call_spread_width: float | None = None
+    settlement_currency: str | None = None
+    volatility: float | None = None
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecIborSwap:
+    type: Literal["ibor_swap"] = "ibor_swap"
+    convention: str
+    second_convention: str | None = None
+    tenor: str
+    notional: float
+    fixed_or_spread: float | None = None
+    pay_first: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecStirFuture:
+    type: Literal["stir_future"] = "stir_future"
+    convention: str
+    start_tenor: str
+    length_tenor: str
+    quoted_price: float
+    contracts: float
+    contract_notional: float
+    convexity_adjustment: float | None = None
+    long: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecBondFuture:
+    type: Literal["bond_future"] = "bond_future"
+    currency: str
+    delivery_date: Date
+    futures_price: float
+    contracts: float
+    contract_notional: float
+    bond_issue_date: Date
+    bond_maturity_date: Date
+    bond_coupon_rate: float
+    conversion_factor: float
+    long: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecBondAssetSwap:
+    type: Literal["bond_asset_swap"] = "bond_asset_swap"
+    currency: str
+    issue_date: Date
+    maturity_date: Date
+    coupon_rate: float
+    notional: float
+    bond_clean_price: float
+    spread: float | None = None
+    float_convention: str
+    market_value_mode: bool | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecZcInflationSwap:
+    type: Literal["zc_inflation_swap"] = "zc_inflation_swap"
+    cpi_index: str
+    currency: str
+    tenor: str
+    notional: float
+    fixed_rate: float | None = None
+    base_cpi: float
+    observation_lag_months: int
+    pay_fixed: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecYoyInflationSwap:
+    type: Literal["yoy_inflation_swap"] = "yoy_inflation_swap"
+    cpi_index: str
+    currency: str
+    tenor: str
+    notional: float
+    fixed_rate: float | None = None
+    observation_lag_months: int
+    pay_fixed: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecInflationLinkedBond:
+    type: Literal["inflation_linked_bond"] = "inflation_linked_bond"
+    cpi_index: str
+    currency: str
+    issue_date: Date
+    maturity_date: Date
+    real_coupon_rate: float
+    notional: float
+    base_cpi: float
+    observation_lag_months: int
+    deflation_floor: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecInflationCapFloor:
+    type: Literal["inflation_cap_floor"] = "inflation_cap_floor"
+    cpi_index: str
+    currency: str
+    tenor: str
+    notional: float
+    strike: float
+    is_cap: bool
+    is_yoy: bool
+    cpi_volatility: float
+    base_cpi: float
+    observation_lag_months: int
+    long: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecFxNdf:
+    type: Literal["fx_ndf"] = "fx_ndf"
+    pair: str
+    fixing_index: str | None = None
+    settlement_or_tenor: str
+    base_notional: float
+    fixed_forward: float | None = None
+    long_base: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecMtmCrossCurrencySwap:
+    type: Literal["mtm_cross_currency_swap"] = "mtm_cross_currency_swap"
+    base_ois_convention: str
+    quote_ois_convention: str
+    tenor: str
+    base_notional: float
+    base_spread: float | None = None
+    pay_base: bool
+    clearing_profile: str
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecCdsOption:
+    type: Literal["cds_option"] = "cds_option"
+    credit_id: str
+    expiry_or_tenor: str
+    cds_maturity_or_tenor: str
+    notional: float
+    strike_spread: float
+    running_coupon: float
+    recovery_rate: float
+    spread_volatility: float
+    payer: bool
+    front_end_protection: bool
+    long: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecEquityTrs:
+    type: Literal["equity_trs"] = "equity_trs"
+    underlying: str
+    funding_convention: str
+    tenor: str
+    shares: float
+    initial_price: float | None = None
+    funding_spread: float | None = None
+    dividend_pass_through: float
+    receive_equity: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecDividendSwap:
+    type: Literal["dividend_swap"] = "dividend_swap"
+    underlying: str
+    start_date: Date
+    maturity_date: Date
+    multiplier: float
+    dividend_strike: float | None = None
+    realised_dividends: float | None = None
+    long_dividends: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecAmericanStockOption:
+    type: Literal["american_stock_option"] = "american_stock_option"
+    underlying: str
+    surface_contract_id: str | None = None
+    expiry_or_tenor: str
+    strike: float
+    call: bool
+    contracts: float
+    multiplier: float
+    flat_volatility: float | None = None
+    use_tree: bool | None = None
+    long: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecVarianceSwap:
+    type: Literal["variance_swap"] = "variance_swap"
+    underlying: str
+    surface_contract_id: str
+    expiry_or_month: str
+    strike_vol: float
+    vega_notional: float
+    is_volatility_swap: bool | None = None
+    vol_of_vol: float | None = None
+    realised_variance: float | None = None
+    elapsed_days: int | None = None
+    total_days: int
+    long_variance: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecDispersionSwap:
+    type: Literal["dispersion_swap"] = "dispersion_swap"
+    index_underlying: str
+    index_surface_id: str
+    expiry_or_month: str
+    index_strike_vol: float
+    constituents: list[tuple[str, float, float, float]]
+    vega_notional: float
+    long_dispersion: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecCommodityForward:
+    type: Literal["commodity_forward"] = "commodity_forward"
+    index: str
+    contract_month: str
+    quantity: float
+    strike: float
+    contract_id: str | None = None
+    long: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecAveragePriceSwap:
+    type: Literal["average_price_swap"] = "average_price_swap"
+    index: str
+    start_date: Date
+    end_date: Date
+    payment_date: Date
+    quantity: float
+    fixed_price: float
+    pay_fixed: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecAveragePriceOption:
+    type: Literal["average_price_option"] = "average_price_option"
+    index: str
+    start_date: Date
+    end_date: Date
+    payment_date: Date
+    quantity: float
+    strike: float
+    call: bool
+    volatility: float
+    past_fixing_count: int | None = None
+    past_running_sum: float | None = None
+    long: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecCommoditySpreadOption:
+    type: Literal["commodity_spread_option"] = "commodity_spread_option"
+    leg1_index: str
+    leg1_month: str
+    leg1_vol: float
+    leg2_index: str
+    leg2_month: str
+    leg2_vol: float
+    expiry_date: Date
+    quantity: float
+    strike: float
+    correlation: float
+    call: bool
+    use_exact_quadrature: bool | None = None
+    long: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecCommoditySwing:
+    type: Literal["commodity_swing"] = "commodity_swing"
+    index: str
+    contract_month: str
+    maturity_date: Date
+    strike: float
+    volatility: float
+    min_daily_quantity: float
+    max_daily_quantity: float
+    min_cumulative_quantity: float
+    max_cumulative_quantity: float
+    exercise_dates_count: int
+    long: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecQuantoCds:
+    type: Literal["quanto_cds"] = "quanto_cds"
+    credit_id: str
+    settlement_currency: str
+    maturity_or_tenor: str
+    notional_settle_ccy: float
+    running_coupon: float
+    recovery_rate: float
+    fx_jump_on_default: float
+    protection_buyer: bool
+    trade_date: Date | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class TradePayloadSpecCrossAssetWorstOf:
+    type: Literal["cross_asset_worst_of"] = "cross_asset_worst_of"
+    currency: str
+    notional: float
+    maturity_date: Date
+    redemption_floor_pct: float
+    upside_participation: float
+    strike_ratio: float
+    legs: list[tuple[str, float, float, float, float]]
+    correlation: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
 class VolatilityModelNormal:
     type: Literal["normal"] = "normal"
 
@@ -1399,13 +1890,13 @@ Expr: TypeAlias = ExprConst | ExprVar | ExprObserve | ExprUnary | ExprBinary | E
 Frequency: TypeAlias = Literal["daily"] | Literal["weekly"] | Literal["monthly"] | Literal["quarterly"] | Literal["semi_annual"] | Literal["annual"]
 FxTouchKind: TypeAlias = FxTouchKindOneTouch | FxTouchKindNoTouch | FxTouchKindDoubleNoTouch | FxTouchKindDoubleOneTouch
 LsmcBasisSpec: TypeAlias = LsmcBasisSpecMonomial | LsmcBasisSpecLaguerre | LsmcBasisSpecWeightedLaguerre
-MarketStageSpec: TypeAlias = MarketStageSpecRateCurve | MarketStageSpecFxSpot | MarketStageSpecXcsCurve | MarketStageSpecCdsCurve | MarketStageSpecSwaptionAtmCube | MarketStageSpecCapletSurface | MarketStageSpecFxVolSurface | MarketStageSpecEquitySpot | MarketStageSpecEquityDividendCurve | MarketStageSpecEquitySsviSurface
+MarketStageSpec: TypeAlias = MarketStageSpecRateCurve | MarketStageSpecFxSpot | MarketStageSpecXcsCurve | MarketStageSpecCdsCurve | MarketStageSpecSwaptionAtmCube | MarketStageSpecCapletSurface | MarketStageSpecFxVolSurface | MarketStageSpecEquitySpot | MarketStageSpecEquityDividendCurve | MarketStageSpecEquitySsviSurface | MarketStageSpecCommodityForwardCurve | MarketStageSpecCpiCurve
 ModelTemplateSpec: TypeAlias = ModelTemplateSpecHullWhite1F | ModelTemplateSpecG2PlusPlus | ModelTemplateSpecCheyette | ModelTemplateSpecJarrowYildirim | ModelTemplateSpecGarmanKohlhagen | ModelTemplateSpecHeston | ModelTemplateSpecDupireLocalVol | ModelTemplateSpecLocalStochasticVol | ModelTemplateSpecEquityBlackScholes | ModelTemplateSpecEquityHeston | ModelTemplateSpecTwoCurrencyRatesFx | ModelTemplateSpecAssetStochasticRates
 OptionType: TypeAlias = Literal["call"] | Literal["put"]
 Stmt: TypeAlias = StmtLet | StmtSetState | StmtPay | StmtIf | StmtTerminate
 StrongId: TypeAlias = str
 StructuredTemplateSpec: TypeAlias = StructuredTemplateSpecBermudanSwaption | StructuredTemplateSpecCallableBond | StructuredTemplateSpecRangeAccrual | StructuredTemplateSpecSnowball | StructuredTemplateSpecTargetRedemptionNote | StructuredTemplateSpecFxBarrierOption | StructuredTemplateSpecFxTouchOption | StructuredTemplateSpecDualCurrencyInvestment | StructuredTemplateSpecFxAccumulator | StructuredTemplateSpecFxTarf | StructuredTemplateSpecFxPivot | StructuredTemplateSpecFxKiko | StructuredTemplateSpecCreditLinkedNote | StructuredTemplateSpecNthToDefaultBasket | StructuredTemplateSpecCdsIndexTranche | StructuredTemplateSpecPayoffDsl | StructuredTemplateSpecPayoffAst | StructuredTemplateSpecEquityAutocallable | StructuredTemplateSpecCommodityLinkedNote | StructuredTemplateSpecStrategyLinkedNote | StructuredTemplateSpecQuantoOption | StructuredTemplateSpecCompositeOption | StructuredTemplateSpecCallablePrdc | StructuredTemplateSpecConvertibleBond
 SwaptionSettlement: TypeAlias = SwaptionSettlementPhysical | SwaptionSettlementCollateralizedCashPrice | SwaptionSettlementParYieldCurve
-TradePayloadSpec: TypeAlias = TradePayloadSpecOis | TradePayloadSpecFra | TradePayloadSpecFixedBond | TradePayloadSpecFxForward | TradePayloadSpecFxSwap | TradePayloadSpecCrossCurrencySwap | TradePayloadSpecStandardCds | TradePayloadSpecSwaption | TradePayloadSpecFxOption | TradePayloadSpecIndexForward | TradePayloadSpecIndexFuture | TradePayloadSpecIndexOption | TradePayloadSpecStructured
+TradePayloadSpec: TypeAlias = TradePayloadSpecOis | TradePayloadSpecFra | TradePayloadSpecFixedBond | TradePayloadSpecFxForward | TradePayloadSpecFxSwap | TradePayloadSpecCrossCurrencySwap | TradePayloadSpecStandardCds | TradePayloadSpecSwaption | TradePayloadSpecFxOption | TradePayloadSpecIndexForward | TradePayloadSpecIndexFuture | TradePayloadSpecIndexOption | TradePayloadSpecStructured | TradePayloadSpecDeposit | TradePayloadSpecBill | TradePayloadSpecFrn | TradePayloadSpecRiskyBond | TradePayloadSpecCapFloor | TradePayloadSpecCmsSwap | TradePayloadSpecFxDigital | TradePayloadSpecIborSwap | TradePayloadSpecStirFuture | TradePayloadSpecBondFuture | TradePayloadSpecBondAssetSwap | TradePayloadSpecZcInflationSwap | TradePayloadSpecYoyInflationSwap | TradePayloadSpecInflationLinkedBond | TradePayloadSpecInflationCapFloor | TradePayloadSpecFxNdf | TradePayloadSpecMtmCrossCurrencySwap | TradePayloadSpecCdsOption | TradePayloadSpecEquityTrs | TradePayloadSpecDividendSwap | TradePayloadSpecAmericanStockOption | TradePayloadSpecVarianceSwap | TradePayloadSpecDispersionSwap | TradePayloadSpecCommodityForward | TradePayloadSpecAveragePriceSwap | TradePayloadSpecAveragePriceOption | TradePayloadSpecCommoditySpreadOption | TradePayloadSpecCommoditySwing | TradePayloadSpecQuantoCds | TradePayloadSpecCrossAssetWorstOf
 UnaryOp: TypeAlias = Literal["neg"] | Literal["abs"] | Literal["exp"] | Literal["ln"] | Literal["sqrt"]
 VolatilityModel: TypeAlias = VolatilityModelNormal | VolatilityModelBlack76 | VolatilityModelShiftedBlack76

@@ -485,24 +485,36 @@ impl CrossCurrencySwap {
         )?;
         let base_annuity = rfr_annuity(&self.base_leg, context, &base_discount)? * spot.clone();
         if self.exchange_notionals {
-            base_total = base_total
-                - T::from_f64(initial_base)
-                    * base_discount.value(base_start.accrual_start)?
-                    * spot.clone();
-            base_total = base_total
-                + T::from_f64(self.base_leg.notional_on(base_end.accrual_start))
-                    * base_discount.value(base_end.payment)?
-                    * spot;
+            if base_start.accrual_start >= context.valuation {
+                base_total = base_total
+                    - T::from_f64(initial_base)
+                        * base_discount.value(base_start.accrual_start)?
+                        * spot.clone();
+            }
+            if base_end.payment >= context.valuation {
+                base_total = base_total
+                    + T::from_f64(self.base_leg.notional_on(base_end.accrual_start))
+                        * base_discount.value(base_end.payment)?
+                        * spot;
+            }
             let initial_quote = T::from_f64(initial_quote);
-            quote_total = quote_total
-                - initial_quote.clone() * quote_discount.value(base_start.accrual_start)?;
+            if base_start.accrual_start >= context.valuation {
+                quote_total = quote_total
+                    - initial_quote.clone() * quote_discount.value(base_start.accrual_start)?;
+            }
             let final_quote = self.quote_notional_on(base_end.accrual_start, market, context)?;
-            quote_total = quote_total + final_quote * quote_discount.value(quote_end.payment)?;
+            if quote_end.payment >= context.valuation {
+                quote_total =
+                    quote_total + final_quote * quote_discount.value(quote_end.payment)?;
+            }
             let mut previous = initial_quote;
             for reset in &self.mtm_resets {
                 let current = self.quote_notional_on(reset.payment_date, market, context)?;
-                quote_total = quote_total
-                    - (current.clone() - previous) * quote_discount.value(reset.payment_date)?;
+                if reset.payment_date >= context.valuation {
+                    quote_total = quote_total
+                        - (current.clone() - previous)
+                            * quote_discount.value(reset.payment_date)?;
+                }
                 previous = current;
             }
         }

@@ -345,12 +345,22 @@ impl QuotesBuilder {
         self
     }
 
-    /// Adds one canonical quote in decimal/price units using shorthand syntax.
+    /// Adds one canonical quote in decimal/price units using shorthand syntax (or `"FIXING:<INDEX>:<YYYY-MM-DD>"`).
     pub fn quote(mut self, shorthand: impl Into<String>, value: f64) -> Self {
+        let s = shorthand.into();
+        if let Some(rest) = s.trim().strip_prefix("FIXING:") {
+            let parts: Vec<&str> = rest.split(':').collect();
+            if let [idx_raw, date_raw] = parts.as_slice()
+                && !idx_raw.is_empty()
+                && let Ok(fix_date) = date_raw.parse::<Date>()
+            {
+                return self.fixing(*idx_raw, fix_date, value);
+            }
+        }
         let index = self.quotes.len();
         self.quotes.push(PendingQuote {
             path: format!("quotes[{index}]"),
-            shorthand: shorthand.into(),
+            shorthand: s,
             value,
             unit: None,
         });
@@ -729,6 +739,26 @@ pub fn parse_shorthand_key(shorthand: &str) -> std::result::Result<QuoteKey, Str
                 .map_err(|e: tenorquant_data::Error| e.to_string())?;
             build_template_key(&format!("EQ.FWD.{idx}"), term, Measure::Price, Side::Mid)
         }
+        ["CM.FWD" | "COMMOD.FWD", idx_raw, term_raw] => {
+            let idx: IndexId = idx_raw
+                .trim()
+                .parse()
+                .map_err(|e: tenorquant_core::Error| e.to_string())?;
+            let term: Term = term_raw
+                .parse()
+                .map_err(|e: tenorquant_data::Error| e.to_string())?;
+            build_template_key(&format!("CM.FWD.{idx}"), term, Measure::Price, Side::Mid)
+        }
+        ["ZCINF", idx_raw, term_raw] => {
+            let idx: IndexId = idx_raw
+                .trim()
+                .parse()
+                .map_err(|e: tenorquant_core::Error| e.to_string())?;
+            let term: Term = term_raw
+                .parse()
+                .map_err(|e: tenorquant_data::Error| e.to_string())?;
+            build_template_key(&format!("ZCINF.{idx}"), term, Measure::ParRate, Side::Mid)
+        }
         ["EQOPT" | "EQ.OPT", conv_raw, term_raw, strike_raw] => {
             let term: Term = term_raw
                 .parse()
@@ -871,6 +901,12 @@ pub fn format_shorthand_key(key: &QuoteKey) -> String {
             }
             if let Some(idx) = conv.strip_prefix("EQ.FWD.") {
                 return format!("EQ.FWD:{idx}:{}", template.term);
+            }
+            if let Some(idx) = conv.strip_prefix("CM.FWD.") {
+                return format!("CM.FWD:{idx}:{}", template.term);
+            }
+            if let Some(idx) = conv.strip_prefix("ZCINF.") {
+                return format!("ZCINF:{idx}:{}", template.term);
             }
             if let Some(rest) = conv.strip_prefix("FX.")
                 && let Some(pair) = rest.strip_suffix(".OPT")
@@ -1071,6 +1107,7 @@ fn default_measure_for_convention(convention: &str) -> Measure {
         || convention.ends_with(".BOND")
         || convention.starts_with("EQ.SPOT.")
         || convention.starts_with("EQ.FWD.")
+        || convention.starts_with("CM.FWD.")
     {
         Measure::Price
     } else if convention.ends_with(".BASIS") || convention.ends_with(".XCS") {

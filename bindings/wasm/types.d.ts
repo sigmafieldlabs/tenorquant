@@ -347,7 +347,24 @@ export interface MarketStageSpecEquitySsviSurface {
   readonly strikes: number[];
 }
 
-export type MarketStageSpec = MarketStageSpecRateCurve | MarketStageSpecFxSpot | MarketStageSpecXcsCurve | MarketStageSpecCdsCurve | MarketStageSpecSwaptionAtmCube | MarketStageSpecCapletSurface | MarketStageSpecFxVolSurface | MarketStageSpecEquitySpot | MarketStageSpecEquityDividendCurve | MarketStageSpecEquitySsviSurface;
+export interface MarketStageSpecCommodityForwardCurve {
+  readonly type: "commodity_forward_curve";
+  readonly index: string;
+  readonly contract_months: string[];
+  readonly seasonality?: number[] | null;
+}
+
+export interface MarketStageSpecCpiCurve {
+  readonly type: "cpi_curve";
+  readonly index: string;
+  readonly currency: string;
+  readonly base_cpi: number;
+  readonly observation_lag_months: number;
+  readonly tenors: string[];
+  readonly seasonality?: number[] | null;
+}
+
+export type MarketStageSpec = MarketStageSpecRateCurve | MarketStageSpecFxSpot | MarketStageSpecXcsCurve | MarketStageSpecCdsCurve | MarketStageSpecSwaptionAtmCube | MarketStageSpecCapletSurface | MarketStageSpecFxVolSurface | MarketStageSpecEquitySpot | MarketStageSpecEquityDividendCurve | MarketStageSpecEquitySsviSurface | MarketStageSpecCommodityForwardCurve | MarketStageSpecCpiCurve;
 
 export interface ModelTemplate {
   readonly schema_version: number;
@@ -1044,7 +1061,385 @@ export interface TradePayloadSpecStructured {
   readonly models?: ModelTemplate[];
 }
 
-export type TradePayloadSpec = TradePayloadSpecOis | TradePayloadSpecFra | TradePayloadSpecFixedBond | TradePayloadSpecFxForward | TradePayloadSpecFxSwap | TradePayloadSpecCrossCurrencySwap | TradePayloadSpecStandardCds | TradePayloadSpecSwaption | TradePayloadSpecFxOption | TradePayloadSpecIndexForward | TradePayloadSpecIndexFuture | TradePayloadSpecIndexOption | TradePayloadSpecStructured;
+export interface TradePayloadSpecDeposit {
+  readonly type: "deposit";
+  readonly convention: string;
+  readonly tenor: string;
+  readonly notional: number;
+  readonly rate?: number | null;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecBill {
+  readonly type: "bill";
+  readonly currency: string;
+  readonly settlement_date: Date;
+  readonly maturity_date: Date;
+  readonly notional: number;
+  readonly day_count: DayCount;
+}
+
+export interface TradePayloadSpecFrn {
+  readonly type: "frn";
+  readonly convention: string;
+  readonly issue_date: Date;
+  readonly maturity_date: Date;
+  readonly quoted_margin: number;
+  readonly notional: number;
+  readonly frequency: Frequency;
+}
+
+export interface TradePayloadSpecRiskyBond {
+  readonly type: "risky_bond";
+  readonly credit_id: string;
+  readonly issue_date: Date;
+  readonly maturity_date: Date;
+  readonly coupon_rate: number;
+  readonly notional: number;
+  readonly recovery_rate: number;
+}
+
+export interface TradePayloadSpecCapFloor {
+  readonly type: "cap_floor";
+  readonly convention: string;
+  readonly tenor: string;
+  readonly notional: number;
+  readonly cap_strike?: number | null;
+  readonly floor_strike?: number | null;
+  readonly long: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecCmsSwap {
+  readonly type: "cms_swap";
+  readonly convention: string;
+  readonly swap_tenor: string;
+  readonly cms_swap_tenor: string;
+  readonly notional: number;
+  readonly fixed_rate?: number | null;
+  readonly pay_cms: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecFxDigital {
+  readonly type: "fx_digital";
+  readonly pair: string;
+  readonly expiry_or_tenor: string;
+  readonly strike: number;
+  readonly payout: number;
+  readonly call: boolean;
+  readonly cash_or_nothing: boolean;
+  readonly call_spread_width?: number | null;
+  readonly settlement_currency?: string | null;
+  readonly volatility?: number | null;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecIborSwap {
+  readonly type: "ibor_swap";
+  readonly convention: string;
+  readonly second_convention?: string | null;
+  readonly tenor: string;
+  readonly notional: number;
+  readonly fixed_or_spread?: number | null;
+  readonly pay_first: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecStirFuture {
+  readonly type: "stir_future";
+  readonly convention: string;
+  readonly start_tenor: string;
+  readonly length_tenor: string;
+  readonly quoted_price: number;
+  readonly contracts: number;
+  readonly contract_notional: number;
+  readonly convexity_adjustment?: number;
+  readonly long: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecBondFuture {
+  readonly type: "bond_future";
+  readonly currency: string;
+  readonly delivery_date: Date;
+  readonly futures_price: number;
+  readonly contracts: number;
+  readonly contract_notional: number;
+  readonly bond_issue_date: Date;
+  readonly bond_maturity_date: Date;
+  readonly bond_coupon_rate: number;
+  readonly conversion_factor: number;
+  readonly long: boolean;
+}
+
+export interface TradePayloadSpecBondAssetSwap {
+  readonly type: "bond_asset_swap";
+  readonly currency: string;
+  readonly issue_date: Date;
+  readonly maturity_date: Date;
+  readonly coupon_rate: number;
+  readonly notional: number;
+  readonly bond_clean_price: number;
+  readonly spread?: number | null;
+  readonly float_convention: string;
+  readonly market_value_mode?: boolean;
+}
+
+export interface TradePayloadSpecZcInflationSwap {
+  readonly type: "zc_inflation_swap";
+  readonly cpi_index: string;
+  readonly currency: string;
+  readonly tenor: string;
+  readonly notional: number;
+  readonly fixed_rate?: number | null;
+  readonly base_cpi: number;
+  readonly observation_lag_months: number;
+  readonly pay_fixed: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecYoyInflationSwap {
+  readonly type: "yoy_inflation_swap";
+  readonly cpi_index: string;
+  readonly currency: string;
+  readonly tenor: string;
+  readonly notional: number;
+  readonly fixed_rate?: number | null;
+  readonly observation_lag_months: number;
+  readonly pay_fixed: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecInflationLinkedBond {
+  readonly type: "inflation_linked_bond";
+  readonly cpi_index: string;
+  readonly currency: string;
+  readonly issue_date: Date;
+  readonly maturity_date: Date;
+  readonly real_coupon_rate: number;
+  readonly notional: number;
+  readonly base_cpi: number;
+  readonly observation_lag_months: number;
+  readonly deflation_floor: boolean;
+}
+
+export interface TradePayloadSpecInflationCapFloor {
+  readonly type: "inflation_cap_floor";
+  readonly cpi_index: string;
+  readonly currency: string;
+  readonly tenor: string;
+  readonly notional: number;
+  readonly strike: number;
+  readonly is_cap: boolean;
+  readonly is_yoy: boolean;
+  readonly cpi_volatility: number;
+  readonly base_cpi: number;
+  readonly observation_lag_months: number;
+  readonly long: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecFxNdf {
+  readonly type: "fx_ndf";
+  readonly pair: string;
+  readonly fixing_index?: string | null;
+  readonly settlement_or_tenor: string;
+  readonly base_notional: number;
+  readonly fixed_forward?: number | null;
+  readonly long_base: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecMtmCrossCurrencySwap {
+  readonly type: "mtm_cross_currency_swap";
+  readonly base_ois_convention: string;
+  readonly quote_ois_convention: string;
+  readonly tenor: string;
+  readonly base_notional: number;
+  readonly base_spread?: number | null;
+  readonly pay_base: boolean;
+  readonly clearing_profile: string;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecCdsOption {
+  readonly type: "cds_option";
+  readonly credit_id: string;
+  readonly expiry_or_tenor: string;
+  readonly cds_maturity_or_tenor: string;
+  readonly notional: number;
+  readonly strike_spread: number;
+  readonly running_coupon: number;
+  readonly recovery_rate: number;
+  readonly spread_volatility: number;
+  readonly payer: boolean;
+  readonly front_end_protection: boolean;
+  readonly long: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecEquityTrs {
+  readonly type: "equity_trs";
+  readonly underlying: string;
+  readonly funding_convention: string;
+  readonly tenor: string;
+  readonly shares: number;
+  readonly initial_price?: number | null;
+  readonly funding_spread?: number | null;
+  readonly dividend_pass_through: number;
+  readonly receive_equity: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecDividendSwap {
+  readonly type: "dividend_swap";
+  readonly underlying: string;
+  readonly start_date: Date;
+  readonly maturity_date: Date;
+  readonly multiplier: number;
+  readonly dividend_strike?: number | null;
+  readonly realised_dividends?: number;
+  readonly long_dividends: boolean;
+}
+
+export interface TradePayloadSpecAmericanStockOption {
+  readonly type: "american_stock_option";
+  readonly underlying: string;
+  readonly surface_contract_id?: string | null;
+  readonly expiry_or_tenor: string;
+  readonly strike: number;
+  readonly call: boolean;
+  readonly contracts: number;
+  readonly multiplier: number;
+  readonly flat_volatility?: number | null;
+  readonly use_tree?: boolean;
+  readonly long: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecVarianceSwap {
+  readonly type: "variance_swap";
+  readonly underlying: string;
+  readonly surface_contract_id: string;
+  readonly expiry_or_month: string;
+  readonly strike_vol: number;
+  readonly vega_notional: number;
+  readonly is_volatility_swap?: boolean;
+  readonly vol_of_vol?: number;
+  readonly realised_variance?: number;
+  readonly elapsed_days?: number;
+  readonly total_days: number;
+  readonly long_variance: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecDispersionSwap {
+  readonly type: "dispersion_swap";
+  readonly index_underlying: string;
+  readonly index_surface_id: string;
+  readonly expiry_or_month: string;
+  readonly index_strike_vol: number;
+  readonly constituents: [string, number, number, number][];
+  readonly vega_notional: number;
+  readonly long_dispersion: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecCommodityForward {
+  readonly type: "commodity_forward";
+  readonly index: string;
+  readonly contract_month: string;
+  readonly quantity: number;
+  readonly strike: number;
+  readonly contract_id?: string | null;
+  readonly long: boolean;
+}
+
+export interface TradePayloadSpecAveragePriceSwap {
+  readonly type: "average_price_swap";
+  readonly index: string;
+  readonly start_date: Date;
+  readonly end_date: Date;
+  readonly payment_date: Date;
+  readonly quantity: number;
+  readonly fixed_price: number;
+  readonly pay_fixed: boolean;
+}
+
+export interface TradePayloadSpecAveragePriceOption {
+  readonly type: "average_price_option";
+  readonly index: string;
+  readonly start_date: Date;
+  readonly end_date: Date;
+  readonly payment_date: Date;
+  readonly quantity: number;
+  readonly strike: number;
+  readonly call: boolean;
+  readonly volatility: number;
+  readonly past_fixing_count?: number;
+  readonly past_running_sum?: number;
+  readonly long: boolean;
+}
+
+export interface TradePayloadSpecCommoditySpreadOption {
+  readonly type: "commodity_spread_option";
+  readonly leg1_index: string;
+  readonly leg1_month: string;
+  readonly leg1_vol: number;
+  readonly leg2_index: string;
+  readonly leg2_month: string;
+  readonly leg2_vol: number;
+  readonly expiry_date: Date;
+  readonly quantity: number;
+  readonly strike: number;
+  readonly correlation: number;
+  readonly call: boolean;
+  readonly use_exact_quadrature?: boolean;
+  readonly long: boolean;
+}
+
+export interface TradePayloadSpecCommoditySwing {
+  readonly type: "commodity_swing";
+  readonly index: string;
+  readonly contract_month: string;
+  readonly maturity_date: Date;
+  readonly strike: number;
+  readonly volatility: number;
+  readonly min_daily_quantity: number;
+  readonly max_daily_quantity: number;
+  readonly min_cumulative_quantity: number;
+  readonly max_cumulative_quantity: number;
+  readonly exercise_dates_count: number;
+  readonly long: boolean;
+}
+
+export interface TradePayloadSpecQuantoCds {
+  readonly type: "quanto_cds";
+  readonly credit_id: string;
+  readonly settlement_currency: string;
+  readonly maturity_or_tenor: string;
+  readonly notional_settle_ccy: number;
+  readonly running_coupon: number;
+  readonly recovery_rate: number;
+  readonly fx_jump_on_default: number;
+  readonly protection_buyer: boolean;
+  readonly trade_date?: Date | null;
+}
+
+export interface TradePayloadSpecCrossAssetWorstOf {
+  readonly type: "cross_asset_worst_of";
+  readonly currency: string;
+  readonly notional: number;
+  readonly maturity_date: Date;
+  readonly redemption_floor_pct: number;
+  readonly upside_participation: number;
+  readonly strike_ratio: number;
+  readonly legs: [string, number, number, number, number][];
+  readonly correlation: number;
+}
+
+export type TradePayloadSpec = TradePayloadSpecOis | TradePayloadSpecFra | TradePayloadSpecFixedBond | TradePayloadSpecFxForward | TradePayloadSpecFxSwap | TradePayloadSpecCrossCurrencySwap | TradePayloadSpecStandardCds | TradePayloadSpecSwaption | TradePayloadSpecFxOption | TradePayloadSpecIndexForward | TradePayloadSpecIndexFuture | TradePayloadSpecIndexOption | TradePayloadSpecStructured | TradePayloadSpecDeposit | TradePayloadSpecBill | TradePayloadSpecFrn | TradePayloadSpecRiskyBond | TradePayloadSpecCapFloor | TradePayloadSpecCmsSwap | TradePayloadSpecFxDigital | TradePayloadSpecIborSwap | TradePayloadSpecStirFuture | TradePayloadSpecBondFuture | TradePayloadSpecBondAssetSwap | TradePayloadSpecZcInflationSwap | TradePayloadSpecYoyInflationSwap | TradePayloadSpecInflationLinkedBond | TradePayloadSpecInflationCapFloor | TradePayloadSpecFxNdf | TradePayloadSpecMtmCrossCurrencySwap | TradePayloadSpecCdsOption | TradePayloadSpecEquityTrs | TradePayloadSpecDividendSwap | TradePayloadSpecAmericanStockOption | TradePayloadSpecVarianceSwap | TradePayloadSpecDispersionSwap | TradePayloadSpecCommodityForward | TradePayloadSpecAveragePriceSwap | TradePayloadSpecAveragePriceOption | TradePayloadSpecCommoditySpreadOption | TradePayloadSpecCommoditySwing | TradePayloadSpecQuantoCds | TradePayloadSpecCrossAssetWorstOf;
 
 export type UnaryOp = "neg" | "abs" | "exp" | "ln" | "sqrt";
 

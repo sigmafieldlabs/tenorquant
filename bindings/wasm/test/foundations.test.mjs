@@ -17,7 +17,7 @@ const module = await readFile(new URL('../pkg/tenorquant_bg.wasm', import.meta.u
 await init({ module_or_path: module });
 
 test('the package exposes its version and numerical functions', () => {
-  assert.equal(version(), '0.1.0');
+  assert.equal(version(), '0.1.1');
   assert.equal(date_add_days('2026-02-28', 1), '2026-03-01');
   assert.ok(Math.abs(discount_factor(0.04, 2.0) - Math.exp(-0.08)) < 1e-14);
   assert.ok(Math.abs(covered_interest_forward(1.2, 0.98, 0.95) - 1.2 * 0.98 / 0.95) < 1e-14);

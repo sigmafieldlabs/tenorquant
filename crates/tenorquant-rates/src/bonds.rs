@@ -126,10 +126,11 @@ impl FixedRateBond {
     /// Propagates cashflow and discounting errors.
     pub fn dirty_price<T: Real>(&self, market: &Market<T>, context: &MarketContext) -> Result<T> {
         let discount = market.discount(self.currency, self.currency)?;
-        let settlement_discount = discount.value(self.settlement)?;
+        let eff_settlement = self.settlement.max(context.valuation);
+        let settlement_discount = discount.value(eff_settlement)?;
         let mut value = T::from_f64(0.0);
         for flow in self.cashflows(context)? {
-            if flow.payment >= self.settlement {
+            if flow.payment >= eff_settlement {
                 value = value
                     + T::from_f64(100.0 * flow.amount / self.notional)
                         * discount.value(flow.payment)?
@@ -1251,11 +1252,7 @@ impl BondAssetSwap {
         market: &Market<T>,
         context: &MarketContext,
     ) -> Result<BondAssetSwapValuation<T>> {
-        if self.bond.settlement < context.valuation {
-            return Err(Error::InvalidSpecification(
-                "BondAssetSwap settlement cannot precede valuation date".into(),
-            ));
-        }
+        let eff_settle = self.bond.settlement.max(context.valuation);
         let gearing = match self.kind {
             BondAssetSwapKind::SeasonedParPar | BondAssetSwapKind::MarketValue => 1.0,
             BondAssetSwapKind::Geared { gearing } => {
@@ -1268,7 +1265,7 @@ impl BondAssetSwap {
             }
         };
         let discount = market.discount(self.bond.currency, self.bond.currency)?;
-        let accrued = self.bond.accrued_interest(self.bond.settlement, context)?;
+        let accrued = self.bond.accrued_interest(eff_settle, context)?;
         let dirty_price = bond_clean_price + T::from_f64(accrued);
 
         let flows = self.bond.cashflows(context)?;
@@ -1278,7 +1275,7 @@ impl BondAssetSwap {
             .ok_or_else(|| Error::InvalidSpecification("bond has no cashflows".into()))?;
         let mut fixed_leg_pv = T::from_f64(0.0);
         for flow in &flows {
-            if flow.payment > self.bond.settlement {
+            if flow.payment > eff_settle && flow.payment >= context.valuation {
                 fixed_leg_pv =
                     fixed_leg_pv + T::from_f64(flow.amount) * discount.value(flow.payment)?;
             }
@@ -1287,9 +1284,13 @@ impl BondAssetSwap {
         let (float_notional, upfront_pv) = match self.kind {
             BondAssetSwapKind::SeasonedParPar => (
                 T::from_f64(self.bond.notional),
-                (dirty_price - T::from_f64(100.0))
-                    * T::from_f64(self.bond.notional / 100.0)
-                    * discount.value(self.bond.settlement)?,
+                if self.bond.settlement >= context.valuation {
+                    (dirty_price - T::from_f64(100.0))
+                        * T::from_f64(self.bond.notional / 100.0)
+                        * discount.value(self.bond.settlement)?
+                } else {
+                    T::from_f64(0.0)
+                },
             ),
             BondAssetSwapKind::MarketValue | BondAssetSwapKind::Geared { .. } => (
                 dirty_price * T::from_f64(self.bond.notional / 100.0),
@@ -1303,10 +1304,10 @@ impl BondAssetSwap {
         let mut floating_coupons_pv = T::from_f64(0.0);
         let mut spread_annuity = T::from_f64(0.0);
         for period in schedule.periods() {
-            if period.accrual_end <= self.bond.settlement {
+            if period.accrual_end <= eff_settle {
                 continue;
             }
-            let start = period.accrual_start.max(self.bond.settlement);
+            let start = period.accrual_start.max(eff_settle);
             let tau = self.floating_day_count.year_fraction(
                 start,
                 period.accrual_end,

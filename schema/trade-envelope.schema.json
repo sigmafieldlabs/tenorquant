@@ -816,6 +816,1992 @@
             "type",
             "template"
           ]
+        },
+        {
+          "description": "Money-market term deposit.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "deposit"
+            },
+            "convention": {
+              "description": "Rate convention ID (`\"USD.SOFR.OIS\"`).",
+              "type": "string"
+            },
+            "tenor": {
+              "description": "Deposit tenor (`\"3M\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "rate": {
+              "description": "Fixed deposit rate (`None` = par).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "tenor",
+            "notional"
+          ]
+        },
+        {
+          "description": "Zero-coupon Treasury bill / discount paper.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "bill"
+            },
+            "currency": {
+              "description": "Currency code.",
+              "type": "string"
+            },
+            "settlement_date": {
+              "description": "Settlement date.",
+              "$ref": "#/$defs/Date"
+            },
+            "maturity_date": {
+              "description": "Maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "notional": {
+              "description": "Face notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "day_count": {
+              "description": "Discount day count.",
+              "$ref": "#/$defs/DayCount"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "settlement_date",
+            "maturity_date",
+            "notional",
+            "day_count"
+          ]
+        },
+        {
+          "description": "Floating-rate note (`FRN`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "frn"
+            },
+            "convention": {
+              "description": "Floating rate convention ID (`\"USD.SOFR.OIS\"`).",
+              "type": "string"
+            },
+            "issue_date": {
+              "description": "Issue date.",
+              "$ref": "#/$defs/Date"
+            },
+            "maturity_date": {
+              "description": "Maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "quoted_margin": {
+              "description": "Quoted margin over floating index (decimal).",
+              "type": "number",
+              "format": "double"
+            },
+            "notional": {
+              "description": "Face notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "frequency": {
+              "description": "Coupon frequency.",
+              "$ref": "#/$defs/Frequency"
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "issue_date",
+            "maturity_date",
+            "quoted_margin",
+            "notional",
+            "frequency"
+          ]
+        },
+        {
+          "description": "Defaultable corporate or sovereign bond (`CR03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "risky_bond"
+            },
+            "credit_id": {
+              "description": "Canonical credit curve key (`\"ACME.SNRFOR.USD.XR14\"`).",
+              "type": "string"
+            },
+            "issue_date": {
+              "description": "Issue date.",
+              "$ref": "#/$defs/Date"
+            },
+            "maturity_date": {
+              "description": "Maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "coupon_rate": {
+              "description": "Annual coupon rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "notional": {
+              "description": "Face notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "recovery_rate": {
+              "description": "Assumed recovery rate in `[0, 1)`.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "credit_id",
+            "issue_date",
+            "maturity_date",
+            "coupon_rate",
+            "notional",
+            "recovery_rate"
+          ]
+        },
+        {
+          "description": "Interest-rate cap, floor, or collar (`RT06`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cap_floor"
+            },
+            "convention": {
+              "description": "Rate convention ID.",
+              "type": "string"
+            },
+            "tenor": {
+              "description": "Term tenor (`\"2Y\"`, `\"5Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "cap_strike": {
+              "description": "Cap strike (`Some` for Cap or Collar).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "floor_strike": {
+              "description": "Floor strike (`Some` for Floor or Collar).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "tenor",
+            "notional",
+            "long"
+          ]
+        },
+        {
+          "description": "Constant-Maturity Swap (`CMS`) or CMS cap/floor with Hagan replication (`RT06`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cms_swap"
+            },
+            "convention": {
+              "description": "Underlying OIS convention ID.",
+              "type": "string"
+            },
+            "swap_tenor": {
+              "description": "Swap maturity tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "cms_swap_tenor": {
+              "description": "Referenced CMS rate tenor (`\"10Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_rate": {
+              "description": "Fixed leg rate (`None` = par CMS swap rate).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "pay_cms": {
+              "description": "Pay CMS leg (`true`) vs receive CMS leg (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "swap_tenor",
+            "cms_swap_tenor",
+            "notional",
+            "pay_cms"
+          ]
+        },
+        {
+          "description": "European FX cash-or-nothing / asset-or-nothing digital option (`FX03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_digital"
+            },
+            "pair": {
+              "description": "Currency pair (`\"EURUSD\"`).",
+              "type": "string"
+            },
+            "expiry_or_tenor": {
+              "description": "Expiry date or tenor (`\"6M\"`).",
+              "type": "string"
+            },
+            "strike": {
+              "description": "Strike FX rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "payout": {
+              "description": "Digital payout amount (`quote` currency when `cash_or_nothing = true`, `base` otherwise).",
+              "type": "number",
+              "format": "double"
+            },
+            "call": {
+              "description": "Digital call (`true`) vs digital put (`false`).",
+              "type": "boolean"
+            },
+            "cash_or_nothing": {
+              "description": "Cash-or-nothing in quote currency (`true`) vs asset-or-nothing in base currency (`false`).",
+              "type": "boolean"
+            },
+            "call_spread_width": {
+              "description": "Optional tight call-spread overhedge width (`None` = exact analytical digital).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "settlement_currency": {
+              "description": "Optional settlement currency override.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "volatility": {
+              "description": "Optional flat volatility override.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "expiry_or_tenor",
+            "strike",
+            "payout",
+            "call",
+            "cash_or_nothing"
+          ]
+        },
+        {
+          "description": "Fixed-vs-IBOR interest-rate swap or float-vs-float IBOR/RFR basis swap (`RT03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "ibor_swap"
+            },
+            "convention": {
+              "description": "Primary rate convention (`\"EUR.EURIBOR.6M.IRS\"` or `\"USD.SOFR.OIS\"`).",
+              "type": "string"
+            },
+            "second_convention": {
+              "description": "Optional second floating convention for float/float basis swaps (`None` = fixed-vs-float).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tenor": {
+              "description": "Swap tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_or_spread": {
+              "description": "Fixed rate (fixed-float) or basis spread (float-float), `None` = par.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "pay_first": {
+              "description": "Pay fixed / pay first leg (`true`) vs receive (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "tenor",
+            "notional",
+            "pay_first"
+          ]
+        },
+        {
+          "description": "Short-Term Interest-Rate (`STIR`) future (`CME SR3`, `ICE ER`, `RT03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "stir_future"
+            },
+            "convention": {
+              "description": "Underlying rate convention (`\"USD.SOFR.OIS\"`, `\"EUR.ESTR.OIS\"`).",
+              "type": "string"
+            },
+            "start_tenor": {
+              "description": "Forward start tenor (`\"3M\"`, `\"6M\"`).",
+              "type": "string"
+            },
+            "length_tenor": {
+              "description": "Accrual length tenor (`\"3M\"`).",
+              "type": "string"
+            },
+            "quoted_price": {
+              "description": "Traded IMM price (`e.g. 95.85`).",
+              "type": "number",
+              "format": "double"
+            },
+            "contracts": {
+              "description": "Number of contracts (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "contract_notional": {
+              "description": "Reference notional per contract (`1_000_000.0` for 3M `$25`/bp STIR).",
+              "type": "number",
+              "format": "double"
+            },
+            "convexity_adjustment": {
+              "description": "Futures-vs-forward convexity adjustment in price points (`e.g. 0.015`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "convention",
+            "start_tenor",
+            "length_tenor",
+            "quoted_price",
+            "contracts",
+            "contract_notional",
+            "long"
+          ]
+        },
+        {
+          "description": "Deliverable Treasury bond future (`TY`, `US`, `FGBL`) with conversion-factor basis (`RT04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "bond_future"
+            },
+            "currency": {
+              "description": "Bond currency (`\"USD\"`, `\"EUR\"`, `\"GBP\"`).",
+              "type": "string"
+            },
+            "delivery_date": {
+              "description": "Futures delivery date.",
+              "$ref": "#/$defs/Date"
+            },
+            "futures_price": {
+              "description": "Quoted futures price (`e.g. 109.75`).",
+              "type": "number",
+              "format": "double"
+            },
+            "contracts": {
+              "description": "Number of contracts (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "contract_notional": {
+              "description": "Face notional per contract (`100_000.0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "bond_issue_date": {
+              "description": "CTD deliverable bond issue date.",
+              "$ref": "#/$defs/Date"
+            },
+            "bond_maturity_date": {
+              "description": "CTD deliverable bond maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "bond_coupon_rate": {
+              "description": "CTD deliverable bond annual coupon rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "conversion_factor": {
+              "description": "Exchange conversion factor (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "delivery_date",
+            "futures_price",
+            "contracts",
+            "contract_notional",
+            "bond_issue_date",
+            "bond_maturity_date",
+            "bond_coupon_rate",
+            "conversion_factor",
+            "long"
+          ]
+        },
+        {
+          "description": "Par-par, market-value, or geared fixed-rate bond asset swap (`RT04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "bond_asset_swap"
+            },
+            "currency": {
+              "description": "Bond currency.",
+              "type": "string"
+            },
+            "issue_date": {
+              "description": "Underlying bond issue date.",
+              "$ref": "#/$defs/Date"
+            },
+            "maturity_date": {
+              "description": "Underlying bond maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "coupon_rate": {
+              "description": "Bond annual coupon rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "notional": {
+              "description": "Face notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "bond_clean_price": {
+              "description": "Observed clean market price per `100` face (`e.g. 98.40`).",
+              "type": "number",
+              "format": "double"
+            },
+            "spread": {
+              "description": "Asset-swap spread over floating index (`None` = solve par ASW spread).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "float_convention": {
+              "description": "Floating leg OIS convention (`\"USD.SOFR.OIS\"`).",
+              "type": "string"
+            },
+            "market_value_mode": {
+              "description": "`true` = market-value (proceeds) ASW, `false` = seasoned par-par ASW.",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "issue_date",
+            "maturity_date",
+            "coupon_rate",
+            "notional",
+            "bond_clean_price",
+            "float_convention"
+          ]
+        },
+        {
+          "description": "Zero-Coupon Inflation-Indexed Swap (`ZCIIS`, `RT05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "zc_inflation_swap"
+            },
+            "cpi_index": {
+              "description": "Calibrated CPI curve index (`\"US.CPI.U\"`, `\"EU.HICP.EX.TOBACCO\"`, `\"UK.RPI\"`).",
+              "type": "string"
+            },
+            "currency": {
+              "description": "Swap currency (`\"USD\"`, `\"EUR\"`, `\"GBP\"`).",
+              "type": "string"
+            },
+            "tenor": {
+              "description": "Swap tenor (`\"5Y\"`, `\"10Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_rate": {
+              "description": "Compounded fixed inflation rate (`None` = par breakeven).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "base_cpi": {
+              "description": "Base CPI fixing (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "observation_lag_months": {
+              "description": "Observation lag in months (`3` US/EU, `2` UK).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "pay_fixed": {
+              "description": "Pay fixed / receive inflation (`true`) vs receive fixed (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "cpi_index",
+            "currency",
+            "tenor",
+            "notional",
+            "base_cpi",
+            "observation_lag_months",
+            "pay_fixed"
+          ]
+        },
+        {
+          "description": "Year-on-Year Inflation-Indexed Swap (`YoYIIS`, `RT05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "yoy_inflation_swap"
+            },
+            "cpi_index": {
+              "description": "Calibrated CPI curve index.",
+              "type": "string"
+            },
+            "currency": {
+              "description": "Swap currency.",
+              "type": "string"
+            },
+            "tenor": {
+              "description": "Swap tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Principal notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_rate": {
+              "description": "Fixed annual YoY rate (`None` = par YoY rate).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "observation_lag_months": {
+              "description": "Observation lag in months.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "pay_fixed": {
+              "description": "Pay fixed / receive YoY inflation (`true`) vs receive fixed (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "cpi_index",
+            "currency",
+            "tenor",
+            "notional",
+            "observation_lag_months",
+            "pay_fixed"
+          ]
+        },
+        {
+          "description": "Inflation-linked sovereign bond (`TIPS`, `OATi`, `Linker`, `RT05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "inflation_linked_bond"
+            },
+            "cpi_index": {
+              "description": "Calibrated CPI curve index.",
+              "type": "string"
+            },
+            "currency": {
+              "description": "Bond currency.",
+              "type": "string"
+            },
+            "issue_date": {
+              "description": "Issue date.",
+              "$ref": "#/$defs/Date"
+            },
+            "maturity_date": {
+              "description": "Maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "real_coupon_rate": {
+              "description": "Annual real coupon rate.",
+              "type": "number",
+              "format": "double"
+            },
+            "notional": {
+              "description": "Real face notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "base_cpi": {
+              "description": "Base reference CPI at issue (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "observation_lag_months": {
+              "description": "Observation lag in months (`3` TIPS).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "deflation_floor": {
+              "description": "`true` = `100%` original-principal deflation floor (`TIPS` standard).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "cpi_index",
+            "currency",
+            "issue_date",
+            "maturity_date",
+            "real_coupon_rate",
+            "notional",
+            "base_cpi",
+            "observation_lag_months",
+            "deflation_floor"
+          ]
+        },
+        {
+          "description": "Zero-Coupon or Year-on-Year Inflation Cap / Floor (`RT05`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "inflation_cap_floor"
+            },
+            "cpi_index": {
+              "description": "Calibrated CPI curve index.",
+              "type": "string"
+            },
+            "currency": {
+              "description": "Currency.",
+              "type": "string"
+            },
+            "tenor": {
+              "description": "Option/cap tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "strike": {
+              "description": "Annualized inflation strike (`e.g. 0.00` for 0% deflation floor or `0.03` for 3% cap).",
+              "type": "number",
+              "format": "double"
+            },
+            "is_cap": {
+              "description": "Cap (`true`) vs Floor (`false`).",
+              "type": "boolean"
+            },
+            "is_yoy": {
+              "description": "Multi-period YoY (`true`) vs bullet Zero-Coupon (`false`).",
+              "type": "boolean"
+            },
+            "cpi_volatility": {
+              "description": "Annualized CPI / YoY volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "base_cpi": {
+              "description": "Base CPI (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "observation_lag_months": {
+              "description": "Observation lag in months.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "cpi_index",
+            "currency",
+            "tenor",
+            "notional",
+            "strike",
+            "is_cap",
+            "is_yoy",
+            "cpi_volatility",
+            "base_cpi",
+            "observation_lag_months",
+            "long"
+          ]
+        },
+        {
+          "description": "Emerging-markets Non-Deliverable FX Forward (`NDF`, `FX02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fx_ndf"
+            },
+            "pair": {
+              "description": "Non-deliverable pair (`\"USDCNY\"`, `\"USDBRL\"`, `\"USDKRW\"`, or `\"EURUSD\"`).",
+              "type": "string"
+            },
+            "fixing_index": {
+              "description": "Optional EMTA / benchmark FX fixing index (`None` projects off forward curve).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "settlement_or_tenor": {
+              "description": "Settlement date or tenor (`\"3M\"`).",
+              "type": "string"
+            },
+            "base_notional": {
+              "description": "Base-currency notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_forward": {
+              "description": "Contracted NDF rate (`None` = par forward).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "long_base": {
+              "description": "Long base / short quote (`true`) vs short base (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pair",
+            "settlement_or_tenor",
+            "base_notional",
+            "long_base"
+          ]
+        },
+        {
+          "description": "Mark-to-Market (`MTM`) principal-resetting cross-currency basis swap (`FX02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "mtm_cross_currency_swap"
+            },
+            "base_ois_convention": {
+              "description": "Resetting leg OIS convention (`\"EUR.ESTR.OIS\"`).",
+              "type": "string"
+            },
+            "quote_ois_convention": {
+              "description": "Constant-notional leg OIS convention (`\"USD.SOFR.OIS\"`).",
+              "type": "string"
+            },
+            "tenor": {
+              "description": "Swap tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "base_notional": {
+              "description": "Constant quote-leg notional (or initial base notional).",
+              "type": "number",
+              "format": "double"
+            },
+            "base_spread": {
+              "description": "Basis spread on base leg (`None` = par basis).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "pay_base": {
+              "description": "Pay base leg (`true`) vs receive base leg (`false`).",
+              "type": "boolean"
+            },
+            "clearing_profile": {
+              "description": "Interdealer clearing profile (`\"INTERDEALER.RFR.XCS.2D\"`).",
+              "type": "string"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "base_ois_convention",
+            "quote_ois_convention",
+            "tenor",
+            "base_notional",
+            "pay_base",
+            "clearing_profile"
+          ]
+        },
+        {
+          "description": "Single-name knock-out or index Front-End-Protected (`FEP`) CDS swaption (`CR04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cds_option"
+            },
+            "credit_id": {
+              "description": "Canonical credit curve key (`\"ACME.SNRFOR.USD.XR14\"`).",
+              "type": "string"
+            },
+            "expiry_or_tenor": {
+              "description": "Option expiry date or tenor (`\"6M\"`).",
+              "type": "string"
+            },
+            "cds_maturity_or_tenor": {
+              "description": "Underlying CDS maturity date or tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Underlying protected notional.",
+              "type": "number",
+              "format": "double"
+            },
+            "strike_spread": {
+              "description": "Strike credit spread in decimal (`0.0105` = 105bp).",
+              "type": "number",
+              "format": "double"
+            },
+            "running_coupon": {
+              "description": "Standard running coupon (`0.01` = 100bp).",
+              "type": "number",
+              "format": "double"
+            },
+            "recovery_rate": {
+              "description": "Recovery rate in `[0, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "spread_volatility": {
+              "description": "Lognormal spread volatility (`e.g. 0.45`).",
+              "type": "number",
+              "format": "double"
+            },
+            "payer": {
+              "description": "Payer = option to buy protection (`true`) vs Receiver = sell protection (`false`).",
+              "type": "boolean"
+            },
+            "front_end_protection": {
+              "description": "Include pre-expiry Front-End Protection (`true` for index options, `false` for single-name KO).",
+              "type": "boolean"
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "credit_id",
+            "expiry_or_tenor",
+            "cds_maturity_or_tenor",
+            "notional",
+            "strike_spread",
+            "running_coupon",
+            "recovery_rate",
+            "spread_volatility",
+            "payer",
+            "front_end_protection",
+            "long"
+          ]
+        },
+        {
+          "description": "Resettable Equity Total-Return Swap (`TRS`, `EQ03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "equity_trs"
+            },
+            "underlying": {
+              "description": "Underlying equity index or single stock (`\"SPX\"`, `\"AAPL\"`).",
+              "type": "string"
+            },
+            "funding_convention": {
+              "description": "Funding rate convention (`\"USD.SOFR.OIS\"`).",
+              "type": "string"
+            },
+            "tenor": {
+              "description": "Swap tenor (`\"1Y\"`).",
+              "type": "string"
+            },
+            "shares": {
+              "description": "Number of shares / units (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "initial_price": {
+              "description": "Initial reference equity price (`None` = current spot).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "funding_spread": {
+              "description": "Annualized funding spread over RFR (`None` = par TRS spread).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "dividend_pass_through": {
+              "description": "Dividend pass-through fraction (`1.0` for Total Return, `0.0` for Price Return).",
+              "type": "number",
+              "format": "double"
+            },
+            "receive_equity": {
+              "description": "Receive equity total return (`true`) vs pay equity total return (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "funding_convention",
+            "tenor",
+            "shares",
+            "dividend_pass_through",
+            "receive_equity"
+          ]
+        },
+        {
+          "description": "Single-stock or equity-index Dividend Swap (`EQ03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "dividend_swap"
+            },
+            "underlying": {
+              "description": "Underlying equity index or single stock (`\"SPX\"`, `\"AAPL\"`).",
+              "type": "string"
+            },
+            "start_date": {
+              "description": "Accrual window start date.",
+              "$ref": "#/$defs/Date"
+            },
+            "maturity_date": {
+              "description": "Accrual window maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "multiplier": {
+              "description": "Notional multiplier / shares (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "dividend_strike": {
+              "description": "Fixed dividend strike in index/currency points (`None` = par dividend strike).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "realised_dividends": {
+              "description": "Realised cumulative dividends accrued to date (`>= 0`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "long_dividends": {
+              "description": "Long realised dividends (`true`) vs short (`false`).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "start_date",
+            "maturity_date",
+            "multiplier",
+            "long_dividends"
+          ]
+        },
+        {
+          "description": "Discrete-dividend American single-stock option (`EQ04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "american_stock_option"
+            },
+            "underlying": {
+              "description": "Single-stock or index underlying (`\"AAPL\"`, `\"MSFT\"`, `\"NVDA\"`, `\"SPX\"`).",
+              "type": "string"
+            },
+            "surface_contract_id": {
+              "description": "Optional calibrated SSVI surface contract ID (`\"OCC.AAPL.OPT\"`, `\"CBOE.SPX.OPT\"`).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "expiry_or_tenor": {
+              "description": "Expiry date or tenor (`\"6M\"`, `\"2027-06-18\"`).",
+              "type": "string"
+            },
+            "strike": {
+              "description": "Strike price per share (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "call": {
+              "description": "Call (`true`) vs Put (`false`).",
+              "type": "boolean"
+            },
+            "contracts": {
+              "description": "Number of contracts (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "multiplier": {
+              "description": "Shares per contract (`100.0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "flat_volatility": {
+              "description": "Flat volatility override (`> 0` when no `surface_contract_id` is calibrated).",
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "use_tree": {
+              "description": "Use Vellekoop–Nieuwenhuis trinomial tree (`true`) vs Crank–Nicolson 1D PDE (`false`).",
+              "type": "boolean",
+              "default": false
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "expiry_or_tenor",
+            "strike",
+            "call",
+            "contracts",
+            "multiplier",
+            "long"
+          ]
+        },
+        {
+          "description": "Model-free Carr–Madan SSVI Variance Swap or Broadie–Jain Volatility Swap (`EQ04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "variance_swap"
+            },
+            "underlying": {
+              "description": "Equity index underlying (`\"SPX\"`, `\"HSI\"`).",
+              "type": "string"
+            },
+            "surface_contract_id": {
+              "description": "Calibrated SSVI option surface contract ID (`\"CBOE.SPX.OPT\"`).",
+              "type": "string"
+            },
+            "expiry_or_month": {
+              "description": "Expiry date, contract month (`\"Z27\"`), or tenor (`\"1Y\"`).",
+              "type": "string"
+            },
+            "strike_vol": {
+              "description": "Volatility strike in decimal (`0.185` = 18.5 vol pts).",
+              "type": "number",
+              "format": "double"
+            },
+            "vega_notional": {
+              "description": "Vega notional in currency per `1.0` (`100%`) volatility point (`e.g. 50_000.0` per vol pt = `5_000_000.0` per `1.0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "is_volatility_swap": {
+              "description": "`true` = Volatility Swap, `false` = Variance Swap.",
+              "type": "boolean",
+              "default": false
+            },
+            "vol_of_vol": {
+              "description": "Vol-of-vol convexity parameter (`>= 0`, used when `is_volatility_swap = true`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "realised_variance": {
+              "description": "Realised annualised variance accrued to date (`>= 0`).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "elapsed_days": {
+              "description": "Elapsed observation days (`0` when unseasoned).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0,
+              "default": 0
+            },
+            "total_days": {
+              "description": "Total observation days (`252` default).",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "long_variance": {
+              "description": "Long variance/vol (`true`) vs short (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "underlying",
+            "surface_contract_id",
+            "expiry_or_month",
+            "strike_vol",
+            "vega_notional",
+            "total_days",
+            "long_variance"
+          ]
+        },
+        {
+          "description": "Index-vs-constituents Variance-Swap Dispersion package (`EQ07`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "dispersion_swap"
+            },
+            "index_underlying": {
+              "description": "Index underlying (`\"SPX\"`).",
+              "type": "string"
+            },
+            "index_surface_id": {
+              "description": "Calibrated index SSVI surface ID (`\"CBOE.SPX.OPT\"`).",
+              "type": "string"
+            },
+            "expiry_or_month": {
+              "description": "Expiry date, contract month (`\"Z27\"`), or tenor (`\"1Y\"`).",
+              "type": "string"
+            },
+            "index_strike_vol": {
+              "description": "Index volatility strike (`0.18`).",
+              "type": "number",
+              "format": "double"
+            },
+            "constituents": {
+              "description": "Constituent `(stock_id, weight, flat_vol, strike_vol)` legs.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  }
+                ],
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            "vega_notional": {
+              "description": "Index leg vega notional in currency per `1.0` decimal vol.",
+              "type": "number",
+              "format": "double"
+            },
+            "long_dispersion": {
+              "description": "Long dispersion = short index variance / long constituent variance (`true`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "index_underlying",
+            "index_surface_id",
+            "expiry_or_month",
+            "index_strike_vol",
+            "constituents",
+            "vega_notional",
+            "long_dispersion"
+          ]
+        },
+        {
+          "description": "OTC commodity forward or exchange-listed commodity future (`CM03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "commodity_forward"
+            },
+            "index": {
+              "description": "Commodity benchmark index (`\"WTI\"`, `\"BRENT\"`, `\"HENRY_HUB\"`, `\"GOLD\"`).",
+              "type": "string"
+            },
+            "contract_month": {
+              "description": "Delivery contract month (`\"H27\"`, `\"M27\"`, `\"Z27\"`).",
+              "type": "string"
+            },
+            "quantity": {
+              "description": "Physical quantity in index units (barrels, MMBtu, troy oz) or contract count when `contract_id` is set.",
+              "type": "number",
+              "format": "double"
+            },
+            "strike": {
+              "description": "Fixed forward / trade price (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "contract_id": {
+              "description": "Optional listed futures contract ID (`\"NYMEX.CL.FUT\"`, `\"ICE.BRN.FUT\"`).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "index",
+            "contract_month",
+            "quantity",
+            "strike",
+            "long"
+          ]
+        },
+        {
+          "description": "Seasoned or unseasoned Commodity Calendar-Month Average Price Swap (`APS` / `CMA`, `CM03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "average_price_swap"
+            },
+            "index": {
+              "description": "Commodity benchmark index (`\"WTI\"`, `\"BRENT\"`).",
+              "type": "string"
+            },
+            "start_date": {
+              "description": "Averaging period start date.",
+              "$ref": "#/$defs/Date"
+            },
+            "end_date": {
+              "description": "Averaging period end date.",
+              "$ref": "#/$defs/Date"
+            },
+            "payment_date": {
+              "description": "Cash settlement date (`>= end_date`).",
+              "$ref": "#/$defs/Date"
+            },
+            "quantity": {
+              "description": "Total volume across the averaging period in index units (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "fixed_price": {
+              "description": "Fixed swap strike price (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "pay_fixed": {
+              "description": "Pay fixed / receive floating average (`true`) vs receive fixed (`false`).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "index",
+            "start_date",
+            "end_date",
+            "payment_date",
+            "quantity",
+            "fixed_price",
+            "pay_fixed"
+          ]
+        },
+        {
+          "description": "Turnbull–Wakeman Commodity Average Price Option (`APO`, `CM04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "average_price_option"
+            },
+            "index": {
+              "description": "Commodity benchmark index (`\"WTI\"`, `\"BRENT\"`).",
+              "type": "string"
+            },
+            "start_date": {
+              "description": "Averaging period start date.",
+              "$ref": "#/$defs/Date"
+            },
+            "end_date": {
+              "description": "Averaging period end date.",
+              "$ref": "#/$defs/Date"
+            },
+            "payment_date": {
+              "description": "Cash settlement date (`>= end_date`).",
+              "$ref": "#/$defs/Date"
+            },
+            "quantity": {
+              "description": "Physical quantity in index units (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "strike": {
+              "description": "Asian strike price (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "call": {
+              "description": "Call (`true`) vs Put (`false`).",
+              "type": "boolean"
+            },
+            "volatility": {
+              "description": "Black-76 implied volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "past_fixing_count": {
+              "description": "Number of already-settled historical fixings (`0` when unseasoned).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0,
+              "default": 0
+            },
+            "past_running_sum": {
+              "description": "Sum of already-settled historical fixings (`0.0` when unseasoned).",
+              "type": "number",
+              "format": "double",
+              "default": 0.0
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "index",
+            "start_date",
+            "end_date",
+            "payment_date",
+            "quantity",
+            "strike",
+            "call",
+            "volatility",
+            "long"
+          ]
+        },
+        {
+          "description": "Crack, spark, location, or calendar Commodity Spread Option (`Kirk` / `Gauss–Hermite`, `CM04`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "commodity_spread_option"
+            },
+            "leg1_index": {
+              "description": "Leg-1 commodity index (`\"BRENT\"`, `\"RBOB\"`).",
+              "type": "string"
+            },
+            "leg1_month": {
+              "description": "Leg-1 contract month (`\"M27\"`).",
+              "type": "string"
+            },
+            "leg1_vol": {
+              "description": "Leg-1 annualised volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "leg2_index": {
+              "description": "Leg-2 commodity index (`\"WTI\"`).",
+              "type": "string"
+            },
+            "leg2_month": {
+              "description": "Leg-2 contract month (`\"M27\"` or `\"Z27\"` for calendar spread).",
+              "type": "string"
+            },
+            "leg2_vol": {
+              "description": "Leg-2 annualised volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "expiry_date": {
+              "description": "Option expiry date.",
+              "$ref": "#/$defs/Date"
+            },
+            "quantity": {
+              "description": "Physical quantity in leg-1 index units (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "strike": {
+              "description": "Spread strike $K$ (`F_1 - F_2 - K`).",
+              "type": "number",
+              "format": "double"
+            },
+            "correlation": {
+              "description": "Log-return correlation $\\rho \\in [-1, 1]$.",
+              "type": "number",
+              "format": "double"
+            },
+            "call": {
+              "description": "Call on spread (`true`) vs Put on spread (`false`).",
+              "type": "boolean"
+            },
+            "use_exact_quadrature": {
+              "description": "Use exact 32-node Gauss–Hermite quadrature (`true`) vs Kirk approximation (`false`).",
+              "type": "boolean",
+              "default": false
+            },
+            "long": {
+              "description": "Long (`true`) vs short (`false`).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "leg1_index",
+            "leg1_month",
+            "leg1_vol",
+            "leg2_index",
+            "leg2_month",
+            "leg2_vol",
+            "expiry_date",
+            "quantity",
+            "strike",
+            "correlation",
+            "call",
+            "long"
+          ]
+        },
+        {
+          "description": "Decoupled daily/monthly gas & power Swing / Take-or-Pay contract with `CM06` volume-coupling guard.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "commodity_swing"
+            },
+            "index": {
+              "description": "Commodity benchmark index (`\"HENRY_HUB\"`, `\"WTI\"`).",
+              "type": "string"
+            },
+            "contract_month": {
+              "description": "Reference contract month (`\"F27\"`).",
+              "type": "string"
+            },
+            "maturity_date": {
+              "description": "Delivery/option expiry date.",
+              "$ref": "#/$defs/Date"
+            },
+            "strike": {
+              "description": "Contract offtake strike price (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "volatility": {
+              "description": "Black-76 implied volatility (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "min_daily_quantity": {
+              "description": "Minimum daily offtake (`DCQ_min >= 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "max_daily_quantity": {
+              "description": "Maximum daily offtake (`DCQ_max >= DCQ_min`).",
+              "type": "number",
+              "format": "double"
+            },
+            "min_cumulative_quantity": {
+              "description": "Minimum cumulative period volume (`ACQ_min`).",
+              "type": "number",
+              "format": "double"
+            },
+            "max_cumulative_quantity": {
+              "description": "Maximum cumulative period volume (`ACQ_max`).",
+              "type": "number",
+              "format": "double"
+            },
+            "exercise_dates_count": {
+              "description": "Number of exercise dates (`>= 1`).",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "long": {
+              "description": "Long offtake flexibility (`true`) vs short (`false`).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "index",
+            "contract_month",
+            "maturity_date",
+            "strike",
+            "volatility",
+            "min_daily_quantity",
+            "max_daily_quantity",
+            "min_cumulative_quantity",
+            "max_cumulative_quantity",
+            "exercise_dates_count",
+            "long"
+          ]
+        },
+        {
+          "description": "Quanto Credit Default Swap with default-contingent FX jump (`QuantoCds`, `HY02`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "quanto_cds"
+            },
+            "credit_id": {
+              "description": "Liquid benchmark credit curve key (`\"ACME.SNRFOR.USD.XR14\"`).",
+              "type": "string"
+            },
+            "settlement_currency": {
+              "description": "Protection settlement currency (`\"EUR\"`, `\"JPY\"`).",
+              "type": "string"
+            },
+            "maturity_or_tenor": {
+              "description": "Protection maturity date or tenor (`\"5Y\"`).",
+              "type": "string"
+            },
+            "notional_settle_ccy": {
+              "description": "Protected notional in `settlement_currency` (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "running_coupon": {
+              "description": "Contractual running spread (`0.01` = 100bp).",
+              "type": "number",
+              "format": "double"
+            },
+            "recovery_rate": {
+              "description": "Assumed recovery rate in `[0, 1)`.",
+              "type": "number",
+              "format": "double"
+            },
+            "fx_jump_on_default": {
+              "description": "Relative FX jump $\\gamma_{\\mathrm{FX}} \\in (-0.95, 0.95)$ upon credit default.",
+              "type": "number",
+              "format": "double"
+            },
+            "protection_buyer": {
+              "description": "Protection buyer (`true`) vs seller (`false`).",
+              "type": "boolean"
+            },
+            "trade_date": {
+              "description": "Optional trade date.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "credit_id",
+            "settlement_currency",
+            "maturity_or_tenor",
+            "notional_settle_ccy",
+            "running_coupon",
+            "recovery_rate",
+            "fx_jump_on_default",
+            "protection_buyer"
+          ]
+        },
+        {
+          "description": "Multi-asset or cross-asset Worst-Of participation / reverse-convertible note (`EQ06` / `HY03`).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cross_asset_worst_of"
+            },
+            "currency": {
+              "description": "Note denomination currency (`\"USD\"`, `\"EUR\"`).",
+              "type": "string"
+            },
+            "notional": {
+              "description": "Face notional (`> 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "maturity_date": {
+              "description": "Note maturity date.",
+              "$ref": "#/$defs/Date"
+            },
+            "redemption_floor_pct": {
+              "description": "Principal redemption floor (`1.0` for `100%` protected worst-of call).",
+              "type": "number",
+              "format": "double"
+            },
+            "upside_participation": {
+              "description": "Upside participation on the worst-performing asset (`>= 0`).",
+              "type": "number",
+              "format": "double"
+            },
+            "strike_ratio": {
+              "description": "Worst-of call strike ratio (`1.0` = ATM).",
+              "type": "number",
+              "format": "double"
+            },
+            "legs": {
+              "description": "Basket legs `(asset_id, initial_spot, volatility, quanto_fx_vol, quanto_corr)` where\n`asset_id` is an equity spot (`\"SPX\"`, `\"AAPL\"`), `\"FX:<PAIR>\"`, or `\"CM:<INDEX>:<MONTH>\"`.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  }
+                ],
+                "minItems": 5,
+                "maxItems": 5
+              }
+            },
+            "correlation": {
+              "description": "Pairwise equicorrelation $\\rho \\in (-0.49, 0.99)$ across basket legs.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "type",
+            "currency",
+            "notional",
+            "maturity_date",
+            "redemption_floor_pct",
+            "upside_participation",
+            "strike_ratio",
+            "legs",
+            "correlation"
+          ]
         }
       ]
     },

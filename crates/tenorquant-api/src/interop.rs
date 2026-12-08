@@ -8,6 +8,8 @@
 
 use serde::{Deserialize, Serialize};
 use tenorquant_core::{Date, DayCount, Frequency};
+use tenorquant_fx::{DigitalReplication, FxDigitalPayoff};
+use tenorquant_rates::{CapFloorKind, CmsReplicationConfig};
 
 use crate::trade::TradeKind;
 use crate::{
@@ -303,6 +305,662 @@ pub enum TradePayloadSpec {
         #[serde(default)]
         models: Vec<ModelTemplate>,
     },
+    /// Money-market term deposit.
+    Deposit {
+        /// Rate convention ID (`"USD.SOFR.OIS"`).
+        convention: String,
+        /// Deposit tenor (`"3M"`).
+        tenor: String,
+        /// Principal notional.
+        notional: f64,
+        /// Fixed deposit rate (`None` = par).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        rate: Option<f64>,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Zero-coupon Treasury bill / discount paper.
+    Bill {
+        /// Currency code.
+        currency: String,
+        /// Settlement date.
+        settlement_date: Date,
+        /// Maturity date.
+        maturity_date: Date,
+        /// Face notional.
+        notional: f64,
+        /// Discount day count.
+        day_count: DayCount,
+    },
+    /// Floating-rate note (`FRN`).
+    Frn {
+        /// Floating rate convention ID (`"USD.SOFR.OIS"`).
+        convention: String,
+        /// Issue date.
+        issue_date: Date,
+        /// Maturity date.
+        maturity_date: Date,
+        /// Quoted margin over floating index (decimal).
+        quoted_margin: f64,
+        /// Face notional.
+        notional: f64,
+        /// Coupon frequency.
+        frequency: Frequency,
+    },
+    /// Defaultable corporate or sovereign bond (`CR03`).
+    RiskyBond {
+        /// Canonical credit curve key (`"ACME.SNRFOR.USD.XR14"`).
+        credit_id: String,
+        /// Issue date.
+        issue_date: Date,
+        /// Maturity date.
+        maturity_date: Date,
+        /// Annual coupon rate.
+        coupon_rate: f64,
+        /// Face notional.
+        notional: f64,
+        /// Assumed recovery rate in `[0, 1)`.
+        recovery_rate: f64,
+    },
+    /// Interest-rate cap, floor, or collar (`RT06`).
+    CapFloor {
+        /// Rate convention ID.
+        convention: String,
+        /// Term tenor (`"2Y"`, `"5Y"`).
+        tenor: String,
+        /// Principal notional.
+        notional: f64,
+        /// Cap strike (`Some` for Cap or Collar).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cap_strike: Option<f64>,
+        /// Floor strike (`Some` for Floor or Collar).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        floor_strike: Option<f64>,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Constant-Maturity Swap (`CMS`) or CMS cap/floor with Hagan replication (`RT06`).
+    CmsSwap {
+        /// Underlying OIS convention ID.
+        convention: String,
+        /// Swap maturity tenor (`"5Y"`).
+        swap_tenor: String,
+        /// Referenced CMS rate tenor (`"10Y"`).
+        cms_swap_tenor: String,
+        /// Principal notional.
+        notional: f64,
+        /// Fixed leg rate (`None` = par CMS swap rate).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fixed_rate: Option<f64>,
+        /// Pay CMS leg (`true`) vs receive CMS leg (`false`).
+        pay_cms: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// European FX cash-or-nothing / asset-or-nothing digital option (`FX03`).
+    FxDigital {
+        /// Currency pair (`"EURUSD"`).
+        pair: String,
+        /// Expiry date or tenor (`"6M"`).
+        expiry_or_tenor: String,
+        /// Strike FX rate.
+        strike: f64,
+        /// Digital payout amount (`quote` currency when `cash_or_nothing = true`, `base` otherwise).
+        payout: f64,
+        /// Digital call (`true`) vs digital put (`false`).
+        call: bool,
+        /// Cash-or-nothing in quote currency (`true`) vs asset-or-nothing in base currency (`false`).
+        cash_or_nothing: bool,
+        /// Optional tight call-spread overhedge width (`None` = exact analytical digital).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        call_spread_width: Option<f64>,
+        /// Optional settlement currency override.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        settlement_currency: Option<String>,
+        /// Optional flat volatility override.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        volatility: Option<f64>,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Fixed-vs-IBOR interest-rate swap or float-vs-float IBOR/RFR basis swap (`RT03`).
+    IborSwap {
+        /// Primary rate convention (`"EUR.EURIBOR.6M.IRS"` or `"USD.SOFR.OIS"`).
+        convention: String,
+        /// Optional second floating convention for float/float basis swaps (`None` = fixed-vs-float).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        second_convention: Option<String>,
+        /// Swap tenor (`"5Y"`).
+        tenor: String,
+        /// Principal notional.
+        notional: f64,
+        /// Fixed rate (fixed-float) or basis spread (float-float), `None` = par.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fixed_or_spread: Option<f64>,
+        /// Pay fixed / pay first leg (`true`) vs receive (`false`).
+        pay_first: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Short-Term Interest-Rate (`STIR`) future (`CME SR3`, `ICE ER`, `RT03`).
+    StirFuture {
+        /// Underlying rate convention (`"USD.SOFR.OIS"`, `"EUR.ESTR.OIS"`).
+        convention: String,
+        /// Forward start tenor (`"3M"`, `"6M"`).
+        start_tenor: String,
+        /// Accrual length tenor (`"3M"`).
+        length_tenor: String,
+        /// Traded IMM price (`e.g. 95.85`).
+        quoted_price: f64,
+        /// Number of contracts (`> 0`).
+        contracts: f64,
+        /// Reference notional per contract (`1_000_000.0` for 3M `$25`/bp STIR).
+        contract_notional: f64,
+        /// Futures-vs-forward convexity adjustment in price points (`e.g. 0.015`).
+        #[serde(default)]
+        convexity_adjustment: f64,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Deliverable Treasury bond future (`TY`, `US`, `FGBL`) with conversion-factor basis (`RT04`).
+    BondFuture {
+        /// Bond currency (`"USD"`, `"EUR"`, `"GBP"`).
+        currency: String,
+        /// Futures delivery date.
+        delivery_date: Date,
+        /// Quoted futures price (`e.g. 109.75`).
+        futures_price: f64,
+        /// Number of contracts (`> 0`).
+        contracts: f64,
+        /// Face notional per contract (`100_000.0`).
+        contract_notional: f64,
+        /// CTD deliverable bond issue date.
+        bond_issue_date: Date,
+        /// CTD deliverable bond maturity date.
+        bond_maturity_date: Date,
+        /// CTD deliverable bond annual coupon rate.
+        bond_coupon_rate: f64,
+        /// Exchange conversion factor (`> 0`).
+        conversion_factor: f64,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+    },
+    /// Par-par, market-value, or geared fixed-rate bond asset swap (`RT04`).
+    BondAssetSwap {
+        /// Bond currency.
+        currency: String,
+        /// Underlying bond issue date.
+        issue_date: Date,
+        /// Underlying bond maturity date.
+        maturity_date: Date,
+        /// Bond annual coupon rate.
+        coupon_rate: f64,
+        /// Face notional.
+        notional: f64,
+        /// Observed clean market price per `100` face (`e.g. 98.40`).
+        bond_clean_price: f64,
+        /// Asset-swap spread over floating index (`None` = solve par ASW spread).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        spread: Option<f64>,
+        /// Floating leg OIS convention (`"USD.SOFR.OIS"`).
+        float_convention: String,
+        /// `true` = market-value (proceeds) ASW, `false` = seasoned par-par ASW.
+        #[serde(default)]
+        market_value_mode: bool,
+    },
+    /// Zero-Coupon Inflation-Indexed Swap (`ZCIIS`, `RT05`).
+    ZcInflationSwap {
+        /// Calibrated CPI curve index (`"US.CPI.U"`, `"EU.HICP.EX.TOBACCO"`, `"UK.RPI"`).
+        cpi_index: String,
+        /// Swap currency (`"USD"`, `"EUR"`, `"GBP"`).
+        currency: String,
+        /// Swap tenor (`"5Y"`, `"10Y"`).
+        tenor: String,
+        /// Principal notional.
+        notional: f64,
+        /// Compounded fixed inflation rate (`None` = par breakeven).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fixed_rate: Option<f64>,
+        /// Base CPI fixing (`> 0`).
+        base_cpi: f64,
+        /// Observation lag in months (`3` US/EU, `2` UK).
+        observation_lag_months: u32,
+        /// Pay fixed / receive inflation (`true`) vs receive fixed (`false`).
+        pay_fixed: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Year-on-Year Inflation-Indexed Swap (`YoYIIS`, `RT05`).
+    YoyInflationSwap {
+        /// Calibrated CPI curve index.
+        cpi_index: String,
+        /// Swap currency.
+        currency: String,
+        /// Swap tenor (`"5Y"`).
+        tenor: String,
+        /// Principal notional.
+        notional: f64,
+        /// Fixed annual YoY rate (`None` = par YoY rate).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fixed_rate: Option<f64>,
+        /// Observation lag in months.
+        observation_lag_months: u32,
+        /// Pay fixed / receive YoY inflation (`true`) vs receive fixed (`false`).
+        pay_fixed: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Inflation-linked sovereign bond (`TIPS`, `OATi`, `Linker`, `RT05`).
+    InflationLinkedBond {
+        /// Calibrated CPI curve index.
+        cpi_index: String,
+        /// Bond currency.
+        currency: String,
+        /// Issue date.
+        issue_date: Date,
+        /// Maturity date.
+        maturity_date: Date,
+        /// Annual real coupon rate.
+        real_coupon_rate: f64,
+        /// Real face notional.
+        notional: f64,
+        /// Base reference CPI at issue (`> 0`).
+        base_cpi: f64,
+        /// Observation lag in months (`3` TIPS).
+        observation_lag_months: u32,
+        /// `true` = `100%` original-principal deflation floor (`TIPS` standard).
+        deflation_floor: bool,
+    },
+    /// Zero-Coupon or Year-on-Year Inflation Cap / Floor (`RT05`).
+    InflationCapFloor {
+        /// Calibrated CPI curve index.
+        cpi_index: String,
+        /// Currency.
+        currency: String,
+        /// Option/cap tenor (`"5Y"`).
+        tenor: String,
+        /// Notional.
+        notional: f64,
+        /// Annualized inflation strike (`e.g. 0.00` for 0% deflation floor or `0.03` for 3% cap).
+        strike: f64,
+        /// Cap (`true`) vs Floor (`false`).
+        is_cap: bool,
+        /// Multi-period YoY (`true`) vs bullet Zero-Coupon (`false`).
+        is_yoy: bool,
+        /// Annualized CPI / YoY volatility (`> 0`).
+        cpi_volatility: f64,
+        /// Base CPI (`> 0`).
+        base_cpi: f64,
+        /// Observation lag in months.
+        observation_lag_months: u32,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Emerging-markets Non-Deliverable FX Forward (`NDF`, `FX02`).
+    FxNdf {
+        /// Non-deliverable pair (`"USDCNY"`, `"USDBRL"`, `"USDKRW"`, or `"EURUSD"`).
+        pair: String,
+        /// Optional EMTA / benchmark FX fixing index (`None` projects off forward curve).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fixing_index: Option<String>,
+        /// Settlement date or tenor (`"3M"`).
+        settlement_or_tenor: String,
+        /// Base-currency notional.
+        base_notional: f64,
+        /// Contracted NDF rate (`None` = par forward).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fixed_forward: Option<f64>,
+        /// Long base / short quote (`true`) vs short base (`false`).
+        long_base: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Mark-to-Market (`MTM`) principal-resetting cross-currency basis swap (`FX02`).
+    MtmCrossCurrencySwap {
+        /// Resetting leg OIS convention (`"EUR.ESTR.OIS"`).
+        base_ois_convention: String,
+        /// Constant-notional leg OIS convention (`"USD.SOFR.OIS"`).
+        quote_ois_convention: String,
+        /// Swap tenor (`"5Y"`).
+        tenor: String,
+        /// Constant quote-leg notional (or initial base notional).
+        base_notional: f64,
+        /// Basis spread on base leg (`None` = par basis).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        base_spread: Option<f64>,
+        /// Pay base leg (`true`) vs receive base leg (`false`).
+        pay_base: bool,
+        /// Interdealer clearing profile (`"INTERDEALER.RFR.XCS.2D"`).
+        clearing_profile: String,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Single-name knock-out or index Front-End-Protected (`FEP`) CDS swaption (`CR04`).
+    CdsOption {
+        /// Canonical credit curve key (`"ACME.SNRFOR.USD.XR14"`).
+        credit_id: String,
+        /// Option expiry date or tenor (`"6M"`).
+        expiry_or_tenor: String,
+        /// Underlying CDS maturity date or tenor (`"5Y"`).
+        cds_maturity_or_tenor: String,
+        /// Underlying protected notional.
+        notional: f64,
+        /// Strike credit spread in decimal (`0.0105` = 105bp).
+        strike_spread: f64,
+        /// Standard running coupon (`0.01` = 100bp).
+        running_coupon: f64,
+        /// Recovery rate in `[0, 1)`.
+        recovery_rate: f64,
+        /// Lognormal spread volatility (`e.g. 0.45`).
+        spread_volatility: f64,
+        /// Payer = option to buy protection (`true`) vs Receiver = sell protection (`false`).
+        payer: bool,
+        /// Include pre-expiry Front-End Protection (`true` for index options, `false` for single-name KO).
+        front_end_protection: bool,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Resettable Equity Total-Return Swap (`TRS`, `EQ03`).
+    EquityTrs {
+        /// Underlying equity index or single stock (`"SPX"`, `"AAPL"`).
+        underlying: String,
+        /// Funding rate convention (`"USD.SOFR.OIS"`).
+        funding_convention: String,
+        /// Swap tenor (`"1Y"`).
+        tenor: String,
+        /// Number of shares / units (`> 0`).
+        shares: f64,
+        /// Initial reference equity price (`None` = current spot).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        initial_price: Option<f64>,
+        /// Annualized funding spread over RFR (`None` = par TRS spread).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        funding_spread: Option<f64>,
+        /// Dividend pass-through fraction (`1.0` for Total Return, `0.0` for Price Return).
+        dividend_pass_through: f64,
+        /// Receive equity total return (`true`) vs pay equity total return (`false`).
+        receive_equity: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Single-stock or equity-index Dividend Swap (`EQ03`).
+    DividendSwap {
+        /// Underlying equity index or single stock (`"SPX"`, `"AAPL"`).
+        underlying: String,
+        /// Accrual window start date.
+        start_date: Date,
+        /// Accrual window maturity date.
+        maturity_date: Date,
+        /// Notional multiplier / shares (`> 0`).
+        multiplier: f64,
+        /// Fixed dividend strike in index/currency points (`None` = par dividend strike).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        dividend_strike: Option<f64>,
+        /// Realised cumulative dividends accrued to date (`>= 0`).
+        #[serde(default)]
+        realised_dividends: f64,
+        /// Long realised dividends (`true`) vs short (`false`).
+        long_dividends: bool,
+    },
+    /// Discrete-dividend American single-stock option (`EQ04`).
+    AmericanStockOption {
+        /// Single-stock or index underlying (`"AAPL"`, `"MSFT"`, `"NVDA"`, `"SPX"`).
+        underlying: String,
+        /// Optional calibrated SSVI surface contract ID (`"OCC.AAPL.OPT"`, `"CBOE.SPX.OPT"`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        surface_contract_id: Option<String>,
+        /// Expiry date or tenor (`"6M"`, `"2027-06-18"`).
+        expiry_or_tenor: String,
+        /// Strike price per share (`> 0`).
+        strike: f64,
+        /// Call (`true`) vs Put (`false`).
+        call: bool,
+        /// Number of contracts (`> 0`).
+        contracts: f64,
+        /// Shares per contract (`100.0`).
+        multiplier: f64,
+        /// Flat volatility override (`> 0` when no `surface_contract_id` is calibrated).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        flat_volatility: Option<f64>,
+        /// Use Vellekoop–Nieuwenhuis trinomial tree (`true`) vs Crank–Nicolson 1D PDE (`false`).
+        #[serde(default)]
+        use_tree: bool,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Model-free Carr–Madan SSVI Variance Swap or Broadie–Jain Volatility Swap (`EQ04`).
+    VarianceSwap {
+        /// Equity index underlying (`"SPX"`, `"HSI"`).
+        underlying: String,
+        /// Calibrated SSVI option surface contract ID (`"CBOE.SPX.OPT"`).
+        surface_contract_id: String,
+        /// Expiry date, contract month (`"Z27"`), or tenor (`"1Y"`).
+        expiry_or_month: String,
+        /// Volatility strike in decimal (`0.185` = 18.5 vol pts).
+        strike_vol: f64,
+        /// Vega notional in currency per `1.0` (`100%`) volatility point (`e.g. 50_000.0` per vol pt = `5_000_000.0` per `1.0`).
+        vega_notional: f64,
+        /// `true` = Volatility Swap, `false` = Variance Swap.
+        #[serde(default)]
+        is_volatility_swap: bool,
+        /// Vol-of-vol convexity parameter (`>= 0`, used when `is_volatility_swap = true`).
+        #[serde(default)]
+        vol_of_vol: f64,
+        /// Realised annualised variance accrued to date (`>= 0`).
+        #[serde(default)]
+        realised_variance: f64,
+        /// Elapsed observation days (`0` when unseasoned).
+        #[serde(default)]
+        elapsed_days: u32,
+        /// Total observation days (`252` default).
+        total_days: u32,
+        /// Long variance/vol (`true`) vs short (`false`).
+        long_variance: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Index-vs-constituents Variance-Swap Dispersion package (`EQ07`).
+    DispersionSwap {
+        /// Index underlying (`"SPX"`).
+        index_underlying: String,
+        /// Calibrated index SSVI surface ID (`"CBOE.SPX.OPT"`).
+        index_surface_id: String,
+        /// Expiry date, contract month (`"Z27"`), or tenor (`"1Y"`).
+        expiry_or_month: String,
+        /// Index volatility strike (`0.18`).
+        index_strike_vol: f64,
+        /// Constituent `(stock_id, weight, flat_vol, strike_vol)` legs.
+        constituents: Vec<(String, f64, f64, f64)>,
+        /// Index leg vega notional in currency per `1.0` decimal vol.
+        vega_notional: f64,
+        /// Long dispersion = short index variance / long constituent variance (`true`).
+        long_dispersion: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// OTC commodity forward or exchange-listed commodity future (`CM03`).
+    CommodityForward {
+        /// Commodity benchmark index (`"WTI"`, `"BRENT"`, `"HENRY_HUB"`, `"GOLD"`).
+        index: String,
+        /// Delivery contract month (`"H27"`, `"M27"`, `"Z27"`).
+        contract_month: String,
+        /// Physical quantity in index units (barrels, MMBtu, troy oz) or contract count when `contract_id` is set.
+        quantity: f64,
+        /// Fixed forward / trade price (`> 0`).
+        strike: f64,
+        /// Optional listed futures contract ID (`"NYMEX.CL.FUT"`, `"ICE.BRN.FUT"`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        contract_id: Option<String>,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+    },
+    /// Seasoned or unseasoned Commodity Calendar-Month Average Price Swap (`APS` / `CMA`, `CM03`).
+    AveragePriceSwap {
+        /// Commodity benchmark index (`"WTI"`, `"BRENT"`).
+        index: String,
+        /// Averaging period start date.
+        start_date: Date,
+        /// Averaging period end date.
+        end_date: Date,
+        /// Cash settlement date (`>= end_date`).
+        payment_date: Date,
+        /// Total volume across the averaging period in index units (`> 0`).
+        quantity: f64,
+        /// Fixed swap strike price (`> 0`).
+        fixed_price: f64,
+        /// Pay fixed / receive floating average (`true`) vs receive fixed (`false`).
+        pay_fixed: bool,
+    },
+    /// Turnbull–Wakeman Commodity Average Price Option (`APO`, `CM04`).
+    AveragePriceOption {
+        /// Commodity benchmark index (`"WTI"`, `"BRENT"`).
+        index: String,
+        /// Averaging period start date.
+        start_date: Date,
+        /// Averaging period end date.
+        end_date: Date,
+        /// Cash settlement date (`>= end_date`).
+        payment_date: Date,
+        /// Physical quantity in index units (`> 0`).
+        quantity: f64,
+        /// Asian strike price (`> 0`).
+        strike: f64,
+        /// Call (`true`) vs Put (`false`).
+        call: bool,
+        /// Black-76 implied volatility (`> 0`).
+        volatility: f64,
+        /// Number of already-settled historical fixings (`0` when unseasoned).
+        #[serde(default)]
+        past_fixing_count: usize,
+        /// Sum of already-settled historical fixings (`0.0` when unseasoned).
+        #[serde(default)]
+        past_running_sum: f64,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+    },
+    /// Crack, spark, location, or calendar Commodity Spread Option (`Kirk` / `Gauss–Hermite`, `CM04`).
+    CommoditySpreadOption {
+        /// Leg-1 commodity index (`"BRENT"`, `"RBOB"`).
+        leg1_index: String,
+        /// Leg-1 contract month (`"M27"`).
+        leg1_month: String,
+        /// Leg-1 annualised volatility (`> 0`).
+        leg1_vol: f64,
+        /// Leg-2 commodity index (`"WTI"`).
+        leg2_index: String,
+        /// Leg-2 contract month (`"M27"` or `"Z27"` for calendar spread).
+        leg2_month: String,
+        /// Leg-2 annualised volatility (`> 0`).
+        leg2_vol: f64,
+        /// Option expiry date.
+        expiry_date: Date,
+        /// Physical quantity in leg-1 index units (`> 0`).
+        quantity: f64,
+        /// Spread strike $K$ (`F_1 - F_2 - K`).
+        strike: f64,
+        /// Log-return correlation $\rho \in [-1, 1]$.
+        correlation: f64,
+        /// Call on spread (`true`) vs Put on spread (`false`).
+        call: bool,
+        /// Use exact 32-node Gauss–Hermite quadrature (`true`) vs Kirk approximation (`false`).
+        #[serde(default)]
+        use_exact_quadrature: bool,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+    },
+    /// Decoupled daily/monthly gas & power Swing / Take-or-Pay contract with `CM06` volume-coupling guard.
+    CommoditySwing {
+        /// Commodity benchmark index (`"HENRY_HUB"`, `"WTI"`).
+        index: String,
+        /// Reference contract month (`"F27"`).
+        contract_month: String,
+        /// Delivery/option expiry date.
+        maturity_date: Date,
+        /// Contract offtake strike price (`> 0`).
+        strike: f64,
+        /// Black-76 implied volatility (`> 0`).
+        volatility: f64,
+        /// Minimum daily offtake (`DCQ_min >= 0`).
+        min_daily_quantity: f64,
+        /// Maximum daily offtake (`DCQ_max >= DCQ_min`).
+        max_daily_quantity: f64,
+        /// Minimum cumulative period volume (`ACQ_min`).
+        min_cumulative_quantity: f64,
+        /// Maximum cumulative period volume (`ACQ_max`).
+        max_cumulative_quantity: f64,
+        /// Number of exercise dates (`>= 1`).
+        exercise_dates_count: usize,
+        /// Long offtake flexibility (`true`) vs short (`false`).
+        long: bool,
+    },
+    /// Quanto Credit Default Swap with default-contingent FX jump (`QuantoCds`, `HY02`).
+    QuantoCds {
+        /// Liquid benchmark credit curve key (`"ACME.SNRFOR.USD.XR14"`).
+        credit_id: String,
+        /// Protection settlement currency (`"EUR"`, `"JPY"`).
+        settlement_currency: String,
+        /// Protection maturity date or tenor (`"5Y"`).
+        maturity_or_tenor: String,
+        /// Protected notional in `settlement_currency` (`> 0`).
+        notional_settle_ccy: f64,
+        /// Contractual running spread (`0.01` = 100bp).
+        running_coupon: f64,
+        /// Assumed recovery rate in `[0, 1)`.
+        recovery_rate: f64,
+        /// Relative FX jump $\gamma_{\mathrm{FX}} \in (-0.95, 0.95)$ upon credit default.
+        fx_jump_on_default: f64,
+        /// Protection buyer (`true`) vs seller (`false`).
+        protection_buyer: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Multi-asset or cross-asset Worst-Of participation / reverse-convertible note (`EQ06` / `HY03`).
+    CrossAssetWorstOf {
+        /// Note denomination currency (`"USD"`, `"EUR"`).
+        currency: String,
+        /// Face notional (`> 0`).
+        notional: f64,
+        /// Note maturity date.
+        maturity_date: Date,
+        /// Principal redemption floor (`1.0` for `100%` protected worst-of call).
+        redemption_floor_pct: f64,
+        /// Upside participation on the worst-performing asset (`>= 0`).
+        upside_participation: f64,
+        /// Worst-of call strike ratio (`1.0` = ATM).
+        strike_ratio: f64,
+        /// Basket legs `(asset_id, initial_spot, volatility, quanto_fx_vol, quanto_corr)` where
+        /// `asset_id` is an equity spot (`"SPX"`, `"AAPL"`), `"FX:<PAIR>"`, or `"CM:<INDEX>:<MONTH>"`.
+        legs: Vec<(String, f64, f64, f64, f64)>,
+        /// Pairwise equicorrelation $\rho \in (-0.49, 0.99)$ across basket legs.
+        correlation: f64,
+    },
 }
 
 /// Versioned single-trade portability envelope (`schema/trade-envelope.schema.json`, `AN02`).
@@ -564,6 +1222,135 @@ impl TradeEnvelope {
                 template: Box::new(boxed.0.clone()),
                 models: boxed.1.clone(),
             },
+            TradeKind::Deposit {
+                convention,
+                tenor,
+                notional,
+                rate,
+                trade_date,
+            } => TradePayloadSpec::Deposit {
+                convention: convention.clone(),
+                tenor: tenor.clone(),
+                notional: *notional,
+                rate: *rate,
+                trade_date: *trade_date,
+            },
+            TradeKind::Bill {
+                currency,
+                settlement_date,
+                maturity_date,
+                notional,
+                day_count,
+            } => TradePayloadSpec::Bill {
+                currency: currency.clone(),
+                settlement_date: *settlement_date,
+                maturity_date: *maturity_date,
+                notional: *notional,
+                day_count: *day_count,
+            },
+            TradeKind::Frn {
+                convention,
+                issue_date,
+                maturity_date,
+                quoted_margin,
+                notional,
+                frequency,
+            } => TradePayloadSpec::Frn {
+                convention: convention.clone(),
+                issue_date: *issue_date,
+                maturity_date: *maturity_date,
+                quoted_margin: *quoted_margin,
+                notional: *notional,
+                frequency: *frequency,
+            },
+            TradeKind::RiskyBond {
+                credit_id,
+                issue_date,
+                maturity_date,
+                coupon_rate,
+                notional,
+                recovery_rate,
+            } => TradePayloadSpec::RiskyBond {
+                credit_id: credit_id.clone(),
+                issue_date: *issue_date,
+                maturity_date: *maturity_date,
+                coupon_rate: *coupon_rate,
+                notional: *notional,
+                recovery_rate: *recovery_rate,
+            },
+            TradeKind::CapFloor {
+                convention,
+                tenor,
+                notional,
+                kind,
+                long,
+                trade_date,
+            } => {
+                let (cap_strike, floor_strike) = match kind {
+                    CapFloorKind::Cap { strike } => (Some(*strike), None),
+                    CapFloorKind::Floor { strike } => (None, Some(*strike)),
+                    CapFloorKind::Collar {
+                        cap_strike,
+                        floor_strike,
+                    } => (Some(*cap_strike), Some(*floor_strike)),
+                };
+                TradePayloadSpec::CapFloor {
+                    convention: convention.clone(),
+                    tenor: tenor.clone(),
+                    notional: *notional,
+                    cap_strike,
+                    floor_strike,
+                    long: *long,
+                    trade_date: *trade_date,
+                }
+            }
+            TradeKind::CmsSwap {
+                convention,
+                swap_tenor,
+                cms_swap_tenor,
+                notional,
+                fixed_rate,
+                pay_cms,
+                trade_date,
+                ..
+            } => TradePayloadSpec::CmsSwap {
+                convention: convention.clone(),
+                swap_tenor: swap_tenor.clone(),
+                cms_swap_tenor: cms_swap_tenor.clone(),
+                notional: *notional,
+                fixed_rate: *fixed_rate,
+                pay_cms: *pay_cms,
+                trade_date: *trade_date,
+            },
+            TradeKind::FxDigital {
+                pair,
+                expiry_or_tenor,
+                strike,
+                payout,
+                call,
+                payoff,
+                replication,
+                settlement_currency,
+                volatility,
+                trade_date,
+            } => TradePayloadSpec::FxDigital {
+                pair: pair.clone(),
+                expiry_or_tenor: expiry_or_tenor.clone(),
+                strike: *strike,
+                payout: *payout,
+                call: *call,
+                cash_or_nothing: matches!(payoff, FxDigitalPayoff::DomesticCashOrNothing),
+                call_spread_width: match replication {
+                    DigitalReplication::Analytic => None,
+                    DigitalReplication::CallSpread {
+                        relative_half_width,
+                    } => Some(*relative_half_width * 2.0),
+                },
+                settlement_currency: settlement_currency.clone(),
+                volatility: *volatility,
+                trade_date: *trade_date,
+            },
+            TradeKind::EnvelopePayload(spec) => (**spec).clone(),
             _ => {
                 let mut r = ValidationReport::new();
                 r.push(
@@ -852,8 +1639,152 @@ impl TradeEnvelope {
                         volatility,
                         trade_date,
                     },
+                    TradePayloadSpec::Deposit {
+                        convention,
+                        tenor,
+                        notional,
+                        rate,
+                        trade_date,
+                    } => TradeKind::Deposit {
+                        convention,
+                        tenor,
+                        notional,
+                        rate,
+                        trade_date,
+                    },
+                    TradePayloadSpec::Bill {
+                        currency,
+                        settlement_date,
+                        maturity_date,
+                        notional,
+                        day_count,
+                    } => TradeKind::Bill {
+                        currency,
+                        settlement_date,
+                        maturity_date,
+                        notional,
+                        day_count,
+                    },
+                    TradePayloadSpec::Frn {
+                        convention,
+                        issue_date,
+                        maturity_date,
+                        quoted_margin,
+                        notional,
+                        frequency,
+                    } => TradeKind::Frn {
+                        convention,
+                        issue_date,
+                        maturity_date,
+                        quoted_margin,
+                        notional,
+                        frequency,
+                    },
+                    TradePayloadSpec::RiskyBond {
+                        credit_id,
+                        issue_date,
+                        maturity_date,
+                        coupon_rate,
+                        notional,
+                        recovery_rate,
+                    } => TradeKind::RiskyBond {
+                        credit_id,
+                        issue_date,
+                        maturity_date,
+                        coupon_rate,
+                        notional,
+                        recovery_rate,
+                    },
+                    TradePayloadSpec::CapFloor {
+                        convention,
+                        tenor,
+                        notional,
+                        cap_strike,
+                        floor_strike,
+                        long,
+                        trade_date,
+                    } => {
+                        let kind = match (cap_strike, floor_strike) {
+                            (Some(cap), Some(floor)) => CapFloorKind::Collar {
+                                cap_strike: cap,
+                                floor_strike: floor,
+                            },
+                            (Some(cap), None) => CapFloorKind::Cap { strike: cap },
+                            (None, Some(floor)) => CapFloorKind::Floor { strike: floor },
+                            (None, None) => {
+                                let mut r = ValidationReport::new();
+                                r.push(
+                                    "payload.cap_floor",
+                                    "cap_floor requires cap_strike and/or floor_strike",
+                                );
+                                return Err(Error::Validation(r));
+                            }
+                        };
+                        TradeKind::CapFloor {
+                            convention,
+                            tenor,
+                            notional,
+                            kind,
+                            long,
+                            trade_date,
+                        }
+                    }
+                    TradePayloadSpec::CmsSwap {
+                        convention,
+                        swap_tenor,
+                        cms_swap_tenor,
+                        notional,
+                        fixed_rate,
+                        pay_cms,
+                        trade_date,
+                    } => TradeKind::CmsSwap {
+                        convention,
+                        swap_tenor,
+                        cms_swap_tenor,
+                        notional,
+                        fixed_rate,
+                        pay_cms,
+                        replication: CmsReplicationConfig::default(),
+                        trade_date,
+                    },
+                    TradePayloadSpec::FxDigital {
+                        pair,
+                        expiry_or_tenor,
+                        strike,
+                        payout,
+                        call,
+                        cash_or_nothing,
+                        call_spread_width,
+                        settlement_currency,
+                        volatility,
+                        trade_date,
+                    } => TradeKind::FxDigital {
+                        pair,
+                        expiry_or_tenor,
+                        strike,
+                        payout,
+                        call,
+                        payoff: if cash_or_nothing {
+                            FxDigitalPayoff::DomesticCashOrNothing
+                        } else {
+                            FxDigitalPayoff::ForeignCashOrNothing
+                        },
+                        replication: match call_spread_width {
+                            Some(w) if w > 0.0 => DigitalReplication::CallSpread {
+                                relative_half_width: w * 0.5,
+                            },
+                            _ => DigitalReplication::Analytic,
+                        },
+                        settlement_currency,
+                        volatility,
+                        trade_date,
+                    },
                     TradePayloadSpec::Structured { .. } => {
                         return Err(Error::Validation(ValidationReport::new()));
+                    }
+                    specialized => {
+                        crate::specialized::validate_payload_static(&specialized)?;
+                        TradeKind::EnvelopePayload(Box::new(specialized))
                     }
                 };
                 Ok(Trade::from_parts(id, qty, conv, Vec::new(), meta, kind))

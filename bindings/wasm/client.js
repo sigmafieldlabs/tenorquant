@@ -99,6 +99,38 @@ export class TenorQuantWorkerClient {
     return this.request('runSampleG10Explain', params);
   }
 
+  getReferenceCatalogue() {
+    return this.request('getReferenceCatalogue');
+  }
+
+  importInteropTrade(format, payload) {
+    return this.request('importInteropTrade', { format, payload });
+  }
+
+  inspectMarket(params) {
+    return this.request('inspectMarket', params);
+  }
+
+  priceTradeDetailed(params) {
+    return this.request('priceTradeDetailed', params);
+  }
+
+  evaluatePreTrade(params) {
+    return this.request('evaluatePreTrade', params);
+  }
+
+  explainBook(params) {
+    return this.request('explainBook', params);
+  }
+
+  analyzeBookRisk(params) {
+    return this.request('analyzeBookRisk', params);
+  }
+
+  analyzeBookXvaAndCapital(params) {
+    return this.request('analyzeBookXvaAndCapital', params);
+  }
+
   async terminate() {
     if (this.#isNodeWorker) {
       await this.#worker.terminate();
