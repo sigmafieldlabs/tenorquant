@@ -383,7 +383,7 @@ pub enum TradePayloadSpec {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         trade_date: Option<Date>,
     },
-    /// Constant-Maturity Swap (`CMS`) or CMS cap/floor with Hagan replication (`RT06`).
+    /// Constant-Maturity Swap (`CMS`) with Hagan replication (`RT06`).
     CmsSwap {
         /// Underlying OIS convention ID.
         convention: String,
@@ -398,6 +398,9 @@ pub enum TradePayloadSpec {
         fixed_rate: Option<f64>,
         /// Pay CMS leg (`true`) vs receive CMS leg (`false`).
         pay_cms: bool,
+        /// Optional Hagan static swaption replication bounds and quadrature settings.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        replication: Option<CmsReplicationConfig>,
         /// Optional trade date.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         trade_date: Option<Date>,
@@ -746,6 +749,12 @@ pub enum TradePayloadSpec {
         /// Use Vellekoop–Nieuwenhuis trinomial tree (`true`) vs Crank–Nicolson 1D PDE (`false`).
         #[serde(default)]
         use_tree: bool,
+        /// Optional trinomial tree step count (`160` default).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        tree_steps: Option<usize>,
+        /// Optional 1D PDE `(space_steps, time_steps)` grid (`(180, 140)` default).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pde_grid: Option<(usize, usize)>,
         /// Long (`true`) vs short (`false`).
         long: bool,
         /// Optional trade date.
@@ -960,7 +969,704 @@ pub enum TradePayloadSpec {
         legs: Vec<(String, f64, f64, f64, f64)>,
         /// Pairwise equicorrelation $\rho \in (-0.49, 0.99)$ across basket legs.
         correlation: f64,
+        /// Optional Monte Carlo simulation path count (`512` default).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mc_paths: Option<usize>,
+        /// Optional Monte Carlo PRNG seed (`42` default).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mc_seed: Option<u64>,
     },
+    /// Dated intrinsic CDS Index (`CDX.NA.IG`, `ITRAXX.EUROPE`, `CR04` / `CR05`).
+    CreditIndex {
+        /// Index family identifier (`"CDX.NA.IG"`, `"ITRAXX.EUROPE"`).
+        family: String,
+        /// Positive series number (`45`).
+        series: u32,
+        /// Constituent version number (`1`).
+        version: u32,
+        /// Index settlement currency (`"USD"`, `"EUR"`).
+        currency: String,
+        /// Optional explicit effective date (`None` = valuation / IMM start).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        effective_date: Option<Date>,
+        /// Maturity date or tenor (`"5Y"`).
+        maturity_or_tenor: String,
+        /// Protected index notional (`> 0`).
+        notional: f64,
+        /// Standard running coupon (`0.01` = 100bp).
+        coupon: f64,
+        /// Optional market-quoted index spread for intrinsic basis analysis.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        quoted_index_spread: Option<f64>,
+        /// Constituent `(credit_id, weight, recovery_rate)` rows summing to `1.0`.
+        constituents: Vec<(String, f64, f64)>,
+        /// Protection buyer (`true`) vs seller (`false`).
+        protection_buyer: bool,
+        /// Settle accrued premium upon constituent default (`true` standard).
+        #[serde(default = "default_true_interop")]
+        settles_accrual: bool,
+        /// Pay protection at period-midpoint default time (`true` standard).
+        #[serde(default = "default_true_interop")]
+        pays_at_default_time: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Defaultable Corporate Bond Par / Market-Value Asset Swap & Bond–CDS Basis (`CR03` / `CR05`).
+    CreditAssetSwap {
+        /// Canonical issuer survival curve key (`"ACME.SNRFOR.USD.XR14"`).
+        credit_id: String,
+        /// Bond issue / effective date.
+        issue_date: Date,
+        /// Bond maturity date.
+        maturity_date: Date,
+        /// Bond annual coupon rate.
+        coupon_rate: f64,
+        /// Face notional (`> 0`).
+        notional: f64,
+        /// Assumed issuer recovery rate in `[0, 1)`.
+        recovery_rate: f64,
+        /// Optional market clean price per 100 face (`None` = model-implied risky clean price from credit curve).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        bond_clean_price: Option<f64>,
+        /// Asset-swap spread over floating leg (`None` = solve par ASW spread).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        spread: Option<f64>,
+        /// Floating leg OIS/IBOR convention (`"USD.SOFR.OIS"`).
+        float_convention: String,
+        /// Optional fixed-leg coupon frequency (`SemiAnnual` default).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        frequency: Option<Frequency>,
+        /// Optional fixed-leg accrual day count (`ActActIcma` default).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        day_count: Option<DayCount>,
+        /// `true` = market-value (proceeds) ASW, `false` = par-par ASW.
+        #[serde(default)]
+        market_value_mode: bool,
+    },
+    /// Compounded Zero-Coupon Interest-Rate Swap (`ZCS`, `RT03`).
+    ZeroCouponSwap {
+        /// Swap currency (`"USD"`, `"EUR"`, `"GBP"`, `"JPY"`).
+        currency: String,
+        /// Swap tenor (`"5Y"`, `"10Y"`) or ISO maturity date.
+        tenor_or_maturity: String,
+        /// Optional explicit effective start date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        effective_date: Option<Date>,
+        /// Principal notional (`> 0`).
+        notional: f64,
+        /// Annually compounded fixed rate (`None` = solve par ZCS rate).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fixed_rate: Option<f64>,
+        /// Compounding day-count convention (`Act365F` or `Act360`).
+        day_count: DayCount,
+        /// Pay fixed at maturity (`true`) vs receive fixed (`false`).
+        pay_fixed: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Classic / Reverse Bond Repurchase Agreement (`Repo`, `RT04`).
+    BondRepo {
+        /// Collateral bond currency (`"USD"`, `"EUR"`, `"GBP"`).
+        currency: String,
+        /// Collateral bond issue date.
+        bond_issue_date: Date,
+        /// Collateral bond maturity date.
+        bond_maturity_date: Date,
+        /// Collateral bond annual coupon rate.
+        bond_coupon_rate: f64,
+        /// Collateral bond coupon frequency.
+        bond_frequency: Frequency,
+        /// Collateral bond accrual day count.
+        bond_day_count: DayCount,
+        /// Collateral bond face notional (`> 0`).
+        notional: f64,
+        /// Repo purchase / start date.
+        start_date: Date,
+        /// Repo repurchase / end date (`> start_date`).
+        end_date: Date,
+        /// Contracted simple annualised repo rate (`None` = curve-implied break-even repo rate).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        repo_rate: Option<f64>,
+        /// Fractional collateral haircut in `[0, 1)` (`0.02` = 2%).
+        haircut: f64,
+        /// Repo money-market day count (`Act360` US/EUR, `Act365F` GBP/JPY).
+        repo_day_count: DayCount,
+        /// Reverse repo / cash lender (`true`) vs classic repo / cash borrower (`false`).
+        reverse_repo: bool,
+    },
+    /// Multi-period Constant-Maturity Swap (`CMS`) Cap, Floor, or Collar (`RT06`).
+    CmsCapFloor {
+        /// Underlying OIS convention (`"USD.SOFR.OIS"`, `"EUR.ESTR.OIS"`).
+        convention: String,
+        /// Option strip maturity tenor (`"5Y"`).
+        tenor: String,
+        /// Referenced CMS swap rate tenor (`"10Y"`).
+        cms_swap_tenor: String,
+        /// Principal notional (`> 0`).
+        notional: f64,
+        /// CMS rate gearing multiplier (`1.0` default).
+        #[serde(default = "default_one_f64")]
+        gearing: f64,
+        /// Optional CMS cap strike (`Some` for Cap or Collar).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cap_strike: Option<f64>,
+        /// Optional CMS floor strike (`Some` for Floor or Collar).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        floor_strike: Option<f64>,
+        /// Optional coupon frequency override (`Annual` or `SemiAnnual`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        frequency: Option<Frequency>,
+        /// Optional coupon accrual day-count override.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        day_count: Option<DayCount>,
+        /// Optional Hagan static swaption replication bounds and quadrature intervals.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        replication: Option<CmsReplicationConfig>,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// European or Multi-Period CMS Curve Spread Cap/Floor (`w_1 * CMS_1 - w_2 * CMS_2`, `RT08`).
+    CmsSpreadOption {
+        /// Underlying OIS swaption convention (`"USD.SOFR.OIS"`, `"EUR.ESTR.OIS"`).
+        convention: String,
+        /// Option expiry or multi-period strip tenor (`"2Y"`, `"5Y"`).
+        option_tenor: String,
+        /// Long-end CMS tenor (`"10Y"`).
+        cms_tenor_1: String,
+        /// Weight on first CMS rate (`1.0` default).
+        #[serde(default = "default_one_f64")]
+        weight_1: f64,
+        /// Short-end CMS tenor (`"2Y"`).
+        cms_tenor_2: String,
+        /// Weight on second CMS rate (`1.0` default).
+        #[serde(default = "default_one_f64")]
+        weight_2: f64,
+        /// Principal notional (`> 0`).
+        notional: f64,
+        /// Spread strike (`0.0025` = 25bp).
+        strike: f64,
+        /// Instantaneous correlation $\rho \in (-1, 1)$ between the two CMS rates.
+        correlation: f64,
+        /// Call / Cap on spread (`true`) vs Put / Floor on spread (`false`).
+        is_cap: bool,
+        /// Multi-period strip (`true`) vs single bullet expiry (`false`).
+        #[serde(default = "default_true_interop")]
+        multi_period: bool,
+        /// Use 24x16 Gauss–Hermite lognormal copula (`true`) vs Bachelier normal closed-form (`false`).
+        #[serde(default)]
+        use_lognormal_copula: bool,
+        /// Optional flat normal/lognormal volatility override for leg 1.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        vol_1_override: Option<f64>,
+        /// Optional flat normal/lognormal volatility override for leg 2.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        vol_2_override: Option<f64>,
+        /// Optional Hagan CMS convexity replication settings.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        replication: Option<CmsReplicationConfig>,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Exchange-Traded Option on a STIR Future (`CME SR3`, `ICE ER`, `RT06`).
+    StirFutureOption {
+        /// Underlying rate convention (`"USD.SOFR.OIS"`, `"EUR.ESTR.OIS"`).
+        convention: String,
+        /// Underlying future start tenor (`"6M"`).
+        start_tenor: String,
+        /// Underlying future accrual length (`"3M"`).
+        length_tenor: String,
+        /// Optional explicit option expiry date (`None` = start of future accrual).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        expiry_date: Option<Date>,
+        /// Strike in IMM futures price points (`96.25` = 3.75% rate strike).
+        price_strike: f64,
+        /// Call on futures price (`true`) vs Put on futures price (`false`).
+        call: bool,
+        /// Number of option contracts (`> 0`).
+        contracts: f64,
+        /// Currency value per `1.00` futures price point per contract (`2500.0` for 3M `$1M` SR3).
+        point_value: f64,
+        /// Futures convexity adjustment in price points (`0.015`).
+        #[serde(default)]
+        convexity_adjustment: f64,
+        /// Variation-margined futures-style option (`true`) vs discounted upfront premium (`false`).
+        #[serde(default)]
+        futures_margined: bool,
+        /// Optional flat normal rate volatility override (`None` = calibrated CapletSurface).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        normal_vol_override: Option<f64>,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Exchange-Traded Option on a Deliverable Bond Future (`CME ZN/ZB`, `Eurex FGBL`, `RT06`).
+    BondFutureOption {
+        /// Bond currency (`"USD"`, `"EUR"`, `"GBP"`).
+        currency: String,
+        /// Option expiry date (`<= delivery_date`).
+        expiry_date: Date,
+        /// Underlying bond future delivery date.
+        delivery_date: Date,
+        /// Reference futures price (`109.75`).
+        futures_price: f64,
+        /// Option strike in 100-face futures price points (`110.0`).
+        price_strike: f64,
+        /// Call (`true`) vs Put (`false`).
+        call: bool,
+        /// Number of contracts (`> 0`).
+        contracts: f64,
+        /// Face notional per contract (`100_000.0`).
+        contract_notional: f64,
+        /// CTD deliverable bond issue date.
+        bond_issue_date: Date,
+        /// CTD deliverable bond maturity date.
+        bond_maturity_date: Date,
+        /// CTD deliverable bond annual coupon rate.
+        bond_coupon_rate: f64,
+        /// Exchange conversion factor (`> 0`).
+        conversion_factor: f64,
+        /// Black-76 futures price volatility (`0.065` = 6.5%).
+        price_volatility: f64,
+        /// American early exercise (`true` via CRR binomial tree) vs European Black-76 (`false`).
+        #[serde(default = "default_true_interop")]
+        is_american: bool,
+        /// Binomial tree steps when `is_american = true` (`128` default).
+        #[serde(default = "default_crr_steps")]
+        tree_steps: usize,
+        /// Eurex futures-style variation margining (`true`) vs CME upfront discounting (`false`).
+        #[serde(default)]
+        futures_margined: bool,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+    },
+    /// Offshore / Eurocurrency Money-Market FX Term Deposit (`FX02`).
+    FxDeposit {
+        /// Deposit currency (`"USD"`, `"EUR"`, `"GBP"`, `"JPY"`).
+        currency: String,
+        /// Optional explicit accrual start date (`None` = spot/valuation date).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        start_date: Option<Date>,
+        /// Maturity tenor (`"3M"`, `"6M"`) or ISO maturity date.
+        end_or_tenor: String,
+        /// Principal notional (`> 0`).
+        notional: f64,
+        /// Simple annualised deposit rate (`None` = curve-implied par deposit rate).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        rate: Option<f64>,
+        /// Money-market day count (`Act360` or `Act365F`).
+        day_count: DayCount,
+        /// Cash placer / lender (`true`) vs borrower / taker (`false`).
+        #[serde(default = "default_true_interop")]
+        placer: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Fixed/Floating Non-Deliverable Interest-Rate / Cross-Currency Swap settled in quote currency (`NDS`, `FX02`).
+    NonDeliverableSwap {
+        /// Base/settlement currency pair (`"EURUSD"`, `"JPYUSD"`).
+        pair: String,
+        /// Base-currency rate convention (`"EUR.ESTR.OIS"`, `"JPY.TONA.OIS"`).
+        base_ois_convention: String,
+        /// Optional EMTA / WMR FX fixing index (`None` = standard pair fixing).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fixing_index: Option<String>,
+        /// Swap tenor (`"2Y"`, `"5Y"`).
+        tenor: String,
+        /// Non-deliverable base-currency notional (`> 0`).
+        base_notional: f64,
+        /// Fixed coupon rate (`None` = solve par NDS fixed rate).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fixed_rate: Option<f64>,
+        /// Additive floating-leg spread (`0.0` default).
+        #[serde(default)]
+        floating_spread: f64,
+        /// Pay fixed / receive floating (`true`) vs receive fixed (`false`).
+        pay_fixed: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Principal-Protected Shark-Fin / Capped Participation / Reverse-Convertible Equity-Linked Note (`ELN`, `EQ06`).
+    EquityLinkedNote {
+        /// Underlying index or single stock (`"SPX"`, `"AAPL"`, `"NVDA"`).
+        underlying: String,
+        /// Principal face notional (`> 0`).
+        notional: f64,
+        /// Optional initial reference spot (`None` = current spot).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        initial_spot: Option<f64>,
+        /// Maturity tenor (`"1Y"`, `"2Y"`) or ISO date.
+        expiry_or_tenor: String,
+        /// Guaranteed fixed coupon fraction paid at maturity (`>= 0`).
+        fixed_coupon: f64,
+        /// Upside call strike ratio (`1.0` = ATM).
+        upside_strike_ratio: f64,
+        /// Upside participation factor (`1.25` = 125%).
+        participation: f64,
+        /// Optional upside return cap (`Some(0.25)` = +25% shark-fin cap; `None` = uncapped).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        upside_cap_return: Option<f64>,
+        /// Optional short downside put strike ratio (`None` = 100% principal protected; `Some(0.85)` = 85% reverse convertible).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        downside_put_strike_ratio: Option<f64>,
+        /// Optional flat Black–Scholes volatility override (`None` = calibrated SSVI ATM vol or `0.20`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        volatility_override: Option<f64>,
+        /// Continuous dividend + borrow yield (`0.015` default).
+        #[serde(default)]
+        dividend_yield: f64,
+        /// Optional Heston stochastic-volatility parameters `(v0, kappa, theta, xi, rho)` (`Some` uses COS Fourier Heston!).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        heston_params: Option<(f64, f64, f64, f64, f64)>,
+        /// Optional COS Fourier series expansion terms (`128` default when Heston is active).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cos_terms: Option<usize>,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Equity Accumulator / Decumulator with Guaranteed Periods, Double-Up Gearing & Smooth AD Barrier (`EQ06`).
+    EquityAccumulator {
+        /// Underlying index or single stock (`"AAPL"`, `"NVDA"`, `"SPX"`).
+        underlying: String,
+        /// Base shares accumulated per fixing period (`> 0`).
+        shares_per_period: f64,
+        /// Discounted accumulation strike price (`> 0`).
+        accumulation_strike: f64,
+        /// Up-and-out knock-out barrier price (`> accumulation_strike`).
+        knock_out_barrier: f64,
+        /// Downside leverage multiplier below strike (`2.0` standard double-up).
+        downside_gearing: f64,
+        /// Initial periods guaranteed regardless of knock-out (`0..=N`).
+        guaranteed_periods: usize,
+        /// Strictly ascending fixing times in years (`e.g. [0.0833, 0.1667, ..., 1.0]`).
+        observation_times: Vec<f64>,
+        /// Fuzzy barrier smoothing half-width in share price units for smooth AD Greeks.
+        smoothing_half_width: f64,
+        /// Optional flat volatility override.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        volatility_override: Option<f64>,
+        /// Continuous dividend + borrow yield.
+        #[serde(default)]
+        dividend_yield: f64,
+        /// Optional Heston parameters `(v0, kappa, theta, xi, rho)`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        heston_params: Option<(f64, f64, f64, f64, f64)>,
+        /// Monte Carlo path count (`2048` default).
+        #[serde(default = "default_mc_paths")]
+        mc_paths: usize,
+        /// Monte Carlo PRNG seed (`42` default).
+        #[serde(default = "default_mc_seed")]
+        mc_seed: u64,
+        /// Investor long accumulation (`true`) vs dealer short (`false`).
+        #[serde(default = "default_true_interop")]
+        long: bool,
+    },
+    /// Single- or Double-Barrier Continuous/Discrete Equity Option (`EQ06`).
+    EquityBarrierOption {
+        /// Underlying index or single stock (`"SPX"`, `"AAPL"`, `"NVDA"`).
+        underlying: String,
+        /// Call (`true`) vs Put (`false`).
+        call: bool,
+        /// Option strike price (`> 0`).
+        strike: f64,
+        /// Share / notional multiplier (`> 0`).
+        multiplier: f64,
+        /// Expiry tenor (`"1Y"`) or ISO date.
+        expiry_or_tenor: String,
+        /// Up barrier (`true`) vs Down barrier (`false`).
+        barrier_direction_up: bool,
+        /// Knock-In (`true`) vs Knock-Out (`false`).
+        barrier_knock_in: bool,
+        /// Primary (or lower, when `upper_barrier_level` is set) barrier price (`> 0`).
+        barrier_level: f64,
+        /// Optional upper barrier price for double-barrier knock-in / knock-out options.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        upper_barrier_level: Option<f64>,
+        /// Cash rebate paid on knock-out / un-triggered knock-in (`0.0` default).
+        #[serde(default)]
+        rebate: f64,
+        /// Optional discrete observation count (`None` = continuous barrier; `Some(n)` = `n` equally spaced fixings).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        discrete_monitoring_count: Option<usize>,
+        /// Optional flat volatility override.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        volatility_override: Option<f64>,
+        /// Continuous dividend + borrow yield.
+        #[serde(default)]
+        dividend_yield: f64,
+        /// Optional Heston parameters `(v0, kappa, theta, xi, rho)`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        heston_params: Option<(f64, f64, f64, f64, f64)>,
+        /// Use Monte Carlo engine (`true`) vs Crank–Nicolson 1D PDE (`false`).
+        #[serde(default)]
+        use_mc: bool,
+        /// 1D PDE spatial grid steps (`180` default).
+        #[serde(default = "default_pde_space")]
+        pde_space_steps: usize,
+        /// 1D PDE time steps (`140` default).
+        #[serde(default = "default_pde_time")]
+        pde_time_steps: usize,
+        /// Monte Carlo path count (`2048` default).
+        #[serde(default = "default_mc_paths")]
+        mc_paths: usize,
+        /// Monte Carlo PRNG seed (`42` default).
+        #[serde(default = "default_mc_seed")]
+        mc_seed: u64,
+        /// Long (`true`) vs short (`false`).
+        #[serde(default = "default_true_interop")]
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Forward-Starting Ratchet / Napoleon Equity Cliquet Option (`EQ06`).
+    EquityCliquet {
+        /// Underlying index or single stock (`"SPX"`, `"HSI"`).
+        underlying: String,
+        /// Principal notional (`> 0`).
+        notional: f64,
+        /// Strictly ascending reset times in years (`e.g. [0.25, 0.50, 0.75, 1.00]`).
+        reset_times: Vec<f64>,
+        /// Periodic local return floor (`e.g. -0.05` or `0.0`).
+        local_floor: f64,
+        /// Periodic local return cap (`e.g. 0.04`).
+        local_cap: f64,
+        /// Cumulative global payoff floor (`0.0` standard).
+        global_floor: f64,
+        /// Optional cumulative global payoff cap.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        global_cap: Option<f64>,
+        /// Fixed base coupon (`0.0` for ratchet cliquet; `0.08` for Napoleon cliquet).
+        #[serde(default)]
+        base_coupon: f64,
+        /// Optional flat volatility override.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        volatility_override: Option<f64>,
+        /// Continuous dividend + borrow yield.
+        #[serde(default)]
+        dividend_yield: f64,
+        /// Optional Heston parameters `(v0, kappa, theta, xi, rho)` exposing forward-smile sensitivity!
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        heston_params: Option<(f64, f64, f64, f64, f64)>,
+        /// Monte Carlo path count (`2048` default).
+        #[serde(default = "default_mc_paths")]
+        mc_paths: usize,
+        /// Sub-steps per reset period (`12` default).
+        #[serde(default = "default_cliquet_steps")]
+        steps_per_period: usize,
+        /// Monte Carlo PRNG seed (`42` default).
+        #[serde(default = "default_mc_seed")]
+        mc_seed: u64,
+        /// Long (`true`) vs short (`false`).
+        #[serde(default = "default_true_interop")]
+        long: bool,
+    },
+    /// Listed European or American Option on Commodity Futures (`NYMEX LO/LN`, `ICE BRN`, `CM04`).
+    CommodityFutureOption {
+        /// Commodity benchmark index (`"WTI"`, `"BRENT"`, `"HENRY_HUB"`, `"GOLD"`).
+        index: String,
+        /// Optional listed option contract convention (`"NYMEX.LO.OPT"`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        option_contract_id: Option<String>,
+        /// Delivery contract month (`"M27"`, `"Z27"`).
+        contract_month: String,
+        /// Option strike in commodity price units (`> 0`).
+        strike: f64,
+        /// Call (`true`) vs Put (`false`).
+        call: bool,
+        /// Number of option contracts (`> 0`).
+        contracts: f64,
+        /// Optional lot size per contract (`1000.0` bbl default when `option_contract_id` is omitted).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        lot_size_override: Option<f64>,
+        /// Black-76 implied futures volatility (`> 0`).
+        volatility: f64,
+        /// American early exercise (`true`) vs European Black-76 (`false`).
+        #[serde(default)]
+        is_american: bool,
+        /// Use recombining tree (`true`) vs 1D Crank–Nicolson PDE (`false`) when `is_american = true`.
+        #[serde(default)]
+        use_tree: bool,
+        /// Recombining tree steps (`160` default).
+        #[serde(default = "default_crr_steps")]
+        tree_steps: usize,
+        /// Long (`true`) vs short (`false`).
+        long: bool,
+    },
+    /// Zero-Cost Producer/Consumer Commodity Collar or 3-Way Seagull Producer Hedge (`CM06`).
+    CommodityCollar {
+        /// Commodity benchmark index (`"WTI"`, `"BRENT"`, `"HENRY_HUB"`).
+        index: String,
+        /// Delivery contract month (`"Z27"`).
+        contract_month: String,
+        /// Physical hedged volume in index units (`> 0`).
+        quantity: f64,
+        /// Primary put floor strike (`> 0`).
+        put_strike: f64,
+        /// Call ceiling strike (`None` = solve exact zero-cost ceiling call strike!).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        call_strike: Option<f64>,
+        /// Optional sub-floor short put strike (`Some(k_sub)` with `k_sub < put_strike` creates a 3-Way Producer Seagull!).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sub_put_strike: Option<f64>,
+        /// Put floor Black-76 volatility (`> 0`).
+        vol_put: f64,
+        /// Call ceiling Black-76 volatility (`> 0`).
+        vol_call: f64,
+        /// Optional sub-put wing Black-76 volatility (`None` = `vol_put + 0.03`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        vol_sub_put: Option<f64>,
+        /// Producer hedge = long put / short call (`true`) vs consumer hedge = long call / short put (`false`).
+        #[serde(default = "default_true_interop")]
+        producer_hedge: bool,
+    },
+    /// Consumer or Producer Commodity Accumulator / Decumulator with Smooth AD Barrier (`CM06`).
+    CommodityAccumulator {
+        /// Commodity benchmark index (`"WTI"`, `"BRENT"`, `"HENRY_HUB"`).
+        index: String,
+        /// Reference contract month (`"Z27"`).
+        contract_month: String,
+        /// Consumer buy accumulator (`true`) vs producer sell decumulator (`false`).
+        is_consumer_buy: bool,
+        /// Accumulation strike price (`> 0`).
+        strike: f64,
+        /// Knock-out barrier (`> strike` for consumer, `< strike` for producer).
+        knock_out_barrier: f64,
+        /// Base physical volume per fixing period (`> 0`).
+        base_quantity_per_period: f64,
+        /// Gearing multiplier when price moves against client (`2.0` standard).
+        gearing_ratio: f64,
+        /// Strictly ascending fixing times in years (`[0.0833, ..., 1.0]`).
+        fixing_times: Vec<f64>,
+        /// Black-76 volatility (`> 0`).
+        volatility: f64,
+        /// Smooth AD barrier half-width (`0.25` price units default).
+        #[serde(default = "default_cmd_smooth")]
+        smoothing_half_width: f64,
+        /// Monte Carlo path count (`2048` default).
+        #[serde(default = "default_mc_paths")]
+        mc_paths: usize,
+        /// Monte Carlo PRNG seed (`42` default).
+        #[serde(default = "default_mc_seed")]
+        mc_seed: u64,
+    },
+    /// Cross-Currency Quanto Equity / Index Forward settled at a fixed domestic multiplier (`HY02`).
+    QuantoForward {
+        /// Foreign asset index or stock (`"NKY"`, `"SX5E"`, `"HSI"`, `"SPX"`).
+        underlying: String,
+        /// FX pair `"FORDOM"` (`BASE = FOR`, `QUOTE = DOM`, e.g. `"EURUSD"`, `"JPYUSD"`).
+        fx_pair: String,
+        /// Maturity tenor (`"1Y"`) or ISO date.
+        expiry_or_tenor: String,
+        /// Contracted strike in foreign asset units (`None` = solve fair quanto-adjusted forward!).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        strike_foreign: Option<f64>,
+        /// Fixed domestic currency conversion multiplier (`> 0`).
+        quanto_multiplier: f64,
+        /// Foreign asset volatility (`> 0`).
+        sigma_asset: f64,
+        /// FX (`DOM/FOR`) volatility (`>= 0`).
+        sigma_fx: f64,
+        /// Correlation $\rho_{SX} \in (-1, 1)$ between foreign asset and FX rate.
+        rho_asset_fx: f64,
+        /// Continuous foreign asset dividend yield.
+        #[serde(default)]
+        dividend_yield: f64,
+        /// Long (`true`) vs short (`false`).
+        #[serde(default = "default_true_interop")]
+        long: bool,
+        /// Optional trade date.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trade_date: Option<Date>,
+    },
+    /// Contingent Credit Default Swap (`CCDS`) on Stochastic Swap/FX MTM with Wrong-Way Risk (`HY03`).
+    ContingentCds {
+        /// Optional calibrated counterparty survival curve key (`"ACME.SNRFOR.USD.XR14"`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        credit_id: Option<String>,
+        /// Settlement currency (`"USD"`, `"EUR"`).
+        currency: String,
+        /// Reference derivative notional (`> 0`).
+        notional: f64,
+        /// Initial reference derivative mark-to-market (`0.0` for at-market swap).
+        initial_mtm: f64,
+        /// Annualised normal MTM volatility per unit notional (`0.045` = 4.5%/yr).
+        mtm_normal_vol: f64,
+        /// Baseline counterparty hazard intensity (`0.0150` = 150bp when `credit_id` is omitted).
+        base_hazard: f64,
+        /// Ornstein–Uhlenbeck log-hazard volatility (`0.45`).
+        hazard_vol: f64,
+        /// Exposure–hazard correlation $\rho \in (-1, 1)$ (`> 0` = Wrong-Way Risk).
+        rho_exposure_hazard: f64,
+        /// Counterparty recovery rate in `[0, 1)`.
+        recovery_rate: f64,
+        /// Protection horizon in years (`> 0`).
+        maturity_years: f64,
+        /// Simulation time steps (`40` default).
+        #[serde(default = "default_ccds_steps")]
+        mc_steps: usize,
+        /// Simulation path count (`2048` default).
+        #[serde(default = "default_mc_paths")]
+        mc_paths: usize,
+        /// Simulation PRNG seed (`42` default).
+        #[serde(default = "default_mc_seed")]
+        mc_seed: u64,
+        /// Protection buyer (`true`) vs seller (`false`).
+        #[serde(default = "default_true_interop")]
+        protection_buyer: bool,
+    },
+}
+
+fn default_true_interop() -> bool {
+    true
+}
+
+fn default_one_f64() -> f64 {
+    1.0
+}
+
+fn default_crr_steps() -> usize {
+    128
+}
+
+fn default_pde_space() -> usize {
+    180
+}
+
+fn default_pde_time() -> usize {
+    140
+}
+
+fn default_mc_paths() -> usize {
+    2048
+}
+
+fn default_mc_seed() -> u64 {
+    42
+}
+
+fn default_cliquet_steps() -> usize {
+    12
+}
+
+fn default_cmd_smooth() -> f64 {
+    0.25
+}
+
+fn default_ccds_steps() -> usize {
+    40
 }
 
 /// Versioned single-trade portability envelope (`schema/trade-envelope.schema.json`, `AN02`).
@@ -1311,8 +2017,8 @@ impl TradeEnvelope {
                 notional,
                 fixed_rate,
                 pay_cms,
+                replication,
                 trade_date,
-                ..
             } => TradePayloadSpec::CmsSwap {
                 convention: convention.clone(),
                 swap_tenor: swap_tenor.clone(),
@@ -1320,6 +2026,11 @@ impl TradeEnvelope {
                 notional: *notional,
                 fixed_rate: *fixed_rate,
                 pay_cms: *pay_cms,
+                replication: if *replication == CmsReplicationConfig::default() {
+                    None
+                } else {
+                    Some(*replication)
+                },
                 trade_date: *trade_date,
             },
             TradeKind::FxDigital {
@@ -1736,6 +2447,7 @@ impl TradeEnvelope {
                         notional,
                         fixed_rate,
                         pay_cms,
+                        replication,
                         trade_date,
                     } => TradeKind::CmsSwap {
                         convention,
@@ -1744,7 +2456,7 @@ impl TradeEnvelope {
                         notional,
                         fixed_rate,
                         pay_cms,
-                        replication: CmsReplicationConfig::default(),
+                        replication: replication.unwrap_or_default(),
                         trade_date,
                     },
                     TradePayloadSpec::FxDigital {

@@ -869,3 +869,69 @@ pub fn analyze_book_xva_and_capital_json(
     )
     .map_err(wasm_err)
 }
+
+/// Fast multi-currency book blotter valuation, desk/strategy/currency/counterparty/CSA subtotals, and HTML report on a pre-calibrated `Market` (`D2`).
+#[wasm_bindgen]
+pub fn value_book_detailed_json(
+    market: &WasmMarket,
+    book_json: &str,
+    options_json: &str,
+) -> Result<String, JsValue> {
+    tenorquant::value_book_detailed_json(&market.inner, book_json, options_json).map_err(wasm_err)
+}
+
+/// Evaluates pre-trade marginal impact and `solve_hedge` auto-hedge orders on a pre-calibrated `Market` (`D4`).
+#[wasm_bindgen]
+pub fn evaluate_pre_trade_with_market_json(
+    market: &WasmMarket,
+    book_json: &str,
+    candidate_trade_json: &str,
+    options_json: &str,
+) -> Result<String, JsValue> {
+    tenorquant::evaluate_pre_trade_with_market_json(
+        &market.inner,
+        book_json,
+        candidate_trade_json,
+        options_json,
+    )
+    .map_err(wasm_err)
+}
+
+/// Computes `T-1 -> T` close-to-close P&L attribution across two pre-calibrated `Market` handles (`D6`).
+#[wasm_bindgen]
+pub fn explain_book_with_markets_json(
+    prev_market: &WasmMarket,
+    curr_market: &WasmMarket,
+    book_json: &str,
+    options_json: &str,
+) -> Result<String, JsValue> {
+    tenorquant::explain_book_with_markets_json(
+        &prev_market.inner,
+        &curr_market.inner,
+        book_json,
+        options_json,
+    )
+    .map_err(wasm_err)
+}
+
+/// Computes enterprise book risk (`Dual` Delta, optional `Dual2` Cross-Gamma, `PCA`, optional Stress Scenarios, `VaR/ES`, `Component VaR`, backtests) on a pre-calibrated `Market` (`D5`).
+#[wasm_bindgen]
+pub fn analyze_book_risk_with_market_json(
+    market: &WasmMarket,
+    book_json: &str,
+    options_json: &str,
+) -> Result<String, JsValue> {
+    tenorquant::analyze_book_risk_with_market_json(&market.inner, book_json, options_json)
+        .map_err(wasm_err)
+}
+
+/// Computes `ExposureCube`, bilateral `XVA`, `WWR CVA`, `ISDA SIMM`, `SA-CCR`, and `FRTB SBM` on a pre-calibrated `Market` (`D6`).
+#[wasm_bindgen]
+pub fn analyze_book_xva_with_market_json(
+    market: &WasmMarket,
+    book_json: &str,
+    options_json: &str,
+) -> Result<String, JsValue> {
+    tenorquant::analyze_book_xva_with_market_json(&market.inner, book_json, options_json)
+        .map_err(wasm_err)
+}

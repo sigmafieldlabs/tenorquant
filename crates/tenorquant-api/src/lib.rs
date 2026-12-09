@@ -58,6 +58,9 @@ pub use trade::{
     TradeMetadata, TradeRisk, TradeValuation, XcsTradeBuilder,
 };
 pub use workstation::{
-    analyze_book_risk_json, analyze_book_xva_and_capital_json, evaluate_pre_trade_json,
-    explain_book_json, inspect_market_json, price_trade_detailed_json, reference_catalogue_json,
+    analyze_book_risk_json, analyze_book_risk_with_market_json, analyze_book_xva_and_capital_json,
+    analyze_book_xva_with_market_json, evaluate_pre_trade_json,
+    evaluate_pre_trade_with_market_json, explain_book_json, explain_book_with_markets_json,
+    inspect_market_json, price_trade_detailed_json, reference_catalogue_json,
+    value_book_detailed_json,
 };

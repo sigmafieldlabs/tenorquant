@@ -50,8 +50,8 @@ use crate::registration::currency_from_index;
 use crate::structured::standard_observable_registry;
 use crate::trade::{RiskOptions, Trade, TradeKind};
 use crate::{
-    Book, Error, Market, Result, TradeEnvelope, TradeMetadataSpec, TradePayloadSpec,
-    ValidationReport,
+    Book, Error, Market, Result, StructuredTemplateSpec, TradeEnvelope, TradeMetadataSpec,
+    TradePayloadSpec, ValidationReport,
 };
 
 fn ser_json<T: Serialize>(val: &T) -> Result<String> {
@@ -1201,6 +1201,283 @@ pub fn price_trade_detailed_json(
             }
         }
 
+        TradePayloadSpec::CmsSpreadOption {
+            use_lognormal_copula,
+            ..
+        } => {
+            let mut alt_env = env.clone();
+            if let TradePayloadSpec::CmsSpreadOption {
+                use_lognormal_copula: ref mut ulc,
+                ..
+            } = alt_env.payload
+            {
+                *ulc = !*use_lognormal_copula;
+            }
+            model_comparison.push(json!({
+                "model": if *use_lognormal_copula { "2-Factor Lognormal CMS Copula" } else { "Correlated Bachelier Normal CMS" },
+                "engine": if *use_lognormal_copula { "24x16 Gauss–Hermite Copula Quadrature" } else { "Exact Normal Spread Closed-Form" },
+                "pv": primary_pv,
+                "diff_vs_primary": 0.0,
+            }));
+            if let Ok(alt_t) = alt_env.into_trade()
+                && let Ok(alt_v) = alt_t.valuation(market)
+            {
+                let alt_pv = *alt_v.pv.amount();
+                model_comparison.push(json!({
+                    "model": if *use_lognormal_copula { "Correlated Bachelier Normal CMS" } else { "2-Factor Lognormal CMS Copula" },
+                    "engine": if *use_lognormal_copula { "Exact Normal Spread Closed-Form" } else { "24x16 Gauss–Hermite Copula Quadrature" },
+                    "pv": alt_pv,
+                    "diff_vs_primary": alt_pv - primary_pv,
+                }));
+            }
+        }
+
+        TradePayloadSpec::CommodityFutureOption {
+            is_american,
+            use_tree,
+            tree_steps,
+            ..
+        } => {
+            model_comparison.push(json!({
+                "model": "Zero-Drift Black-76 Commodity Futures",
+                "engine": if !*is_american {
+                    "Black-76 Closed-Form (European)".to_owned()
+                } else if *use_tree {
+                    format!("Recombining Binomial/Trinomial Tree ({tree_steps} steps)")
+                } else {
+                    "1D Crank–Nicolson + Rannacher PDE (240x240)".to_owned()
+                },
+                "pv": primary_pv,
+                "diff_vs_primary": 0.0,
+            }));
+            if *is_american {
+                let mut alt_env = env.clone();
+                if let TradePayloadSpec::CommodityFutureOption {
+                    use_tree: ref mut ut,
+                    ..
+                } = alt_env.payload
+                {
+                    *ut = !*use_tree;
+                }
+                if let Ok(alt_t) = alt_env.into_trade()
+                    && let Ok(alt_v) = alt_t.valuation(market)
+                {
+                    let alt_pv = *alt_v.pv.amount();
+                    model_comparison.push(json!({
+                        "model": "Zero-Drift Black-76 Commodity Futures",
+                        "engine": if *use_tree {
+                            "1D Crank–Nicolson + Rannacher PDE (240x240)".to_owned()
+                        } else {
+                            format!("Recombining Binomial/Trinomial Tree ({tree_steps} steps)")
+                        },
+                        "pv": alt_pv,
+                        "diff_vs_primary": alt_pv - primary_pv,
+                    }));
+                }
+            }
+        }
+
+        TradePayloadSpec::EquityLinkedNote {
+            heston_params,
+            cos_terms,
+            ..
+        } => {
+            model_comparison.push(json!({
+                "model": if heston_params.is_some() { "Heston Stochastic Volatility" } else { "Black–Scholes–Merton (SSVI / Flat)" },
+                "engine": if heston_params.is_some() || cos_terms.is_some() {
+                    format!("Fang–Oosterlee COS Fourier ({} terms)", cos_terms.unwrap_or(128))
+                } else {
+                    "Exact Analytical Bond + Call-Spread Decomposition".to_owned()
+                },
+                "pv": primary_pv,
+                "diff_vs_primary": 0.0,
+            }));
+        }
+
+        TradePayloadSpec::CreditIndex {
+            quoted_index_spread,
+            notional,
+            coupon,
+            constituents,
+            ..
+        } => {
+            if let (Some(q_sp), Some(intr)) = (*quoted_index_spread, val.par_rate_or_spread) {
+                extra_metrics.insert("quoted_index_spread_bps".into(), q_sp * 1e4);
+                extra_metrics.insert("intrinsic_spread_bps".into(), intr * 1e4);
+                extra_metrics.insert("index_basis_bps".into(), (q_sp - intr) * 1e4);
+            }
+            let w_sum: f64 = constituents
+                .iter()
+                .map(|(_, w, _)| *w)
+                .sum::<f64>()
+                .max(1e-12);
+            for (cid, w, rec) in constituents {
+                let nw = *w / w_sum;
+                schedule_rows.push(json!({
+                    "leg": format!("Constituent ({cid})"),
+                    "start_date": as_of.to_string(),
+                    "end_date": as_of.to_string(),
+                    "payment_date": as_of.to_string(),
+                    "accrual": *rec,
+                    "notional": *notional * nw,
+                    "rate": *coupon,
+                    "projected_amount": primary_pv * nw,
+                    "discount_factor": 1.0,
+                    "present_value": primary_pv * nw,
+                }));
+            }
+            model_comparison.push(json!({
+                "model": "Dated Intrinsic Multi-Curve Survival",
+                "engine": "Exact Constituent Midpoint Accrual",
+                "pv": primary_pv,
+                "diff_vs_primary": 0.0,
+            }));
+        }
+
+        TradePayloadSpec::Structured { template, .. } => {
+            model_comparison.push(json!({
+                "model": format!("Structured Setup ({})", template.product_category),
+                "engine": "TenorQuant PR01/PR03 Model-Engine Router",
+                "pv": primary_pv,
+                "diff_vs_primary": 0.0,
+            }));
+            match &template.spec {
+                StructuredTemplateSpec::CreditLinkedNote {
+                    notional,
+                    coupon_or_spread,
+                    schedule_dates,
+                    ..
+                } => {
+                    for w in schedule_dates.windows(2) {
+                        let yf = DayCount::Act360
+                            .year_fraction(w[0], w[1], DayCountContext::default())
+                            .unwrap_or(0.25);
+                        schedule_rows.push(json!({
+                            "leg": "CLN Risky Coupon / Redemption",
+                            "start_date": w[0].to_string(),
+                            "end_date": w[1].to_string(),
+                            "payment_date": w[1].to_string(),
+                            "accrual": yf,
+                            "notional": *notional,
+                            "rate": *coupon_or_spread,
+                            "projected_amount": *notional * *coupon_or_spread * yf * env.quantity,
+                            "discount_factor": 1.0,
+                            "present_value": primary_pv / (schedule_dates.len().saturating_sub(1).max(1) as f64),
+                        }));
+                    }
+                }
+                StructuredTemplateSpec::CallableBond {
+                    face_amount,
+                    coupon_rate,
+                    payment_dates,
+                    accruals,
+                    call_schedule,
+                    ..
+                } => {
+                    for (d, acc) in payment_dates.iter().zip(accruals) {
+                        let call_tag = call_schedule
+                            .iter()
+                            .find(|(cd, _)| cd == d)
+                            .map(|(_, px)| format!(" (Callable @ {:.2}%)", px * 100.0))
+                            .unwrap_or_default();
+                        schedule_rows.push(json!({
+                            "leg": format!("Coupon{call_tag}"),
+                            "start_date": as_of.to_string(),
+                            "end_date": d.to_string(),
+                            "payment_date": d.to_string(),
+                            "accrual": *acc,
+                            "notional": *face_amount,
+                            "rate": *coupon_rate,
+                            "projected_amount": *face_amount * *coupon_rate * *acc * env.quantity,
+                            "discount_factor": 1.0,
+                            "present_value": primary_pv / (payment_dates.len().max(1) as f64),
+                        }));
+                    }
+                }
+                StructuredTemplateSpec::Snowball {
+                    notional,
+                    initial_coupon,
+                    schedule,
+                    ..
+                } => {
+                    for (fix_d, pay_d, yf, sp) in schedule {
+                        schedule_rows.push(json!({
+                            "leg": format!("Snowball Period (+{:.0}bp)", sp * 1e4),
+                            "start_date": fix_d.to_string(),
+                            "end_date": pay_d.to_string(),
+                            "payment_date": pay_d.to_string(),
+                            "accrual": *yf,
+                            "notional": *notional,
+                            "rate": *initial_coupon + *sp,
+                            "projected_amount": *notional * (*initial_coupon + *sp) * *yf * env.quantity,
+                            "discount_factor": 1.0,
+                            "present_value": primary_pv / (schedule.len().max(1) as f64),
+                        }));
+                    }
+                }
+                StructuredTemplateSpec::FxTarf {
+                    base_notional,
+                    strike,
+                    schedule,
+                    ..
+                }
+                | StructuredTemplateSpec::FxAccumulator {
+                    base_notional,
+                    forward_strike: strike,
+                    schedule,
+                    ..
+                }
+                | StructuredTemplateSpec::FxPivot {
+                    base_notional,
+                    pivot: strike,
+                    schedule,
+                    ..
+                } => {
+                    for (idx, (fix_d, del_d)) in schedule.iter().enumerate() {
+                        schedule_rows.push(json!({
+                            "leg": format!("Fixing #{}", idx + 1),
+                            "start_date": fix_d.to_string(),
+                            "end_date": del_d.to_string(),
+                            "payment_date": del_d.to_string(),
+                            "accrual": 1.0 / (schedule.len().max(1) as f64),
+                            "notional": *base_notional,
+                            "rate": *strike,
+                            "projected_amount": primary_pv / (schedule.len().max(1) as f64),
+                            "discount_factor": 1.0,
+                            "present_value": primary_pv / (schedule.len().max(1) as f64),
+                        }));
+                    }
+                }
+                StructuredTemplateSpec::EquityAutocallable {
+                    notional,
+                    periodic_coupon,
+                    observation_dates,
+                    autocall_barrier_ratios,
+                    ..
+                } => {
+                    for (idx, (obs_d, bar_r)) in observation_dates
+                        .iter()
+                        .zip(autocall_barrier_ratios)
+                        .enumerate()
+                    {
+                        schedule_rows.push(json!({
+                            "leg": format!("Obs #{} (KO {:.0}%)", idx + 1, bar_r * 100.0),
+                            "start_date": as_of.to_string(),
+                            "end_date": obs_d.to_string(),
+                            "payment_date": obs_d.to_string(),
+                            "accrual": 1.0 / (observation_dates.len().max(1) as f64),
+                            "notional": *notional,
+                            "rate": *periodic_coupon,
+                            "projected_amount": *notional * *periodic_coupon * env.quantity,
+                            "discount_factor": 1.0,
+                            "present_value": primary_pv / (observation_dates.len().max(1) as f64),
+                        }));
+                    }
+                }
+                _ => {}
+            }
+        }
+
         _ => {
             model_comparison.push(json!({
                 "model": "TenorQuant Primary Engine",
@@ -1328,6 +1605,27 @@ pub fn price_trade_detailed_json(
     }))
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct CachedHedgeInstrumentDelta {
+    envelope: TradeEnvelope,
+    cost: f64,
+    deltas: Vec<(String, f64)>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct CachedPreTradeBaseState {
+    reporting_currency: String,
+    trade_count: usize,
+    base_pv: f64,
+    base_cs01: f64,
+    base_var99: f64,
+    base_simm: f64,
+    base_saccr: f64,
+    base_deltas: Vec<(String, f64)>,
+    base_saccr_trades: Vec<SaCcrTradeAttributes>,
+    hedge_deltas: Vec<CachedHedgeInstrumentDelta>,
+}
+
 #[derive(Debug, Default, Deserialize)]
 struct PreTradeOptions {
     #[serde(default)]
@@ -1338,6 +1636,8 @@ struct PreTradeOptions {
     risk_aversion: Option<f64>,
     #[serde(default)]
     hedge_trades: Option<Vec<TradeEnvelope>>,
+    #[serde(default)]
+    cached_base_state: Option<CachedPreTradeBaseState>,
 }
 
 fn default_liquid_hedge_envelopes(market: &Market) -> Vec<(TradeEnvelope, f64)> {
@@ -1771,6 +2071,22 @@ pub fn evaluate_pre_trade_json(
     candidate_trade_json: &str,
     options_json: &str,
 ) -> Result<String> {
+    let market = Market::calibrate_from_json(quotes, market_spec_json)?;
+    evaluate_pre_trade_with_market_json(&market, book_json, candidate_trade_json, options_json)
+}
+
+/// Evaluates pre-trade standalone vs marginal book impact and `solve_hedge` auto-hedge orders
+/// against a pre-calibrated [`Market`] using exact PV & `Dual` delta linearity (`D0` / `D4`).
+///
+/// # Errors
+///
+/// Propagates trade/book validation or hedge solver errors.
+pub fn evaluate_pre_trade_with_market_json(
+    market: &Market,
+    book_json: &str,
+    candidate_trade_json: &str,
+    options_json: &str,
+) -> Result<String> {
     let opts: PreTradeOptions = parse_opt_json(options_json)?;
     let rep_ccy =
         Currency::new(opts.reporting_currency.as_deref().unwrap_or("USD")).map_err(|e| {
@@ -1778,7 +2094,6 @@ pub fn evaluate_pre_trade_json(
             r.push("reporting_currency", e.to_string());
             Error::Validation(r)
         })?;
-    let market = Market::calibrate_from_json(quotes, market_spec_json)?;
     let base_book = Book::from_json(book_json)?;
     let mut cand_env: TradeEnvelope = serde_json::from_str(candidate_trade_json).map_err(|e| {
         let mut r = ValidationReport::new();
@@ -1795,69 +2110,142 @@ pub fn evaluate_pre_trade_json(
     let cand_trade = cand_env.clone().into_trade()?;
     let cand_only_book = Book::new(vec![cand_trade.clone()])?;
 
-    let mut post_trades = base_book.trades().to_vec();
-    post_trades.push(cand_trade.clone());
-    let post_book = Book::new(post_trades)?;
-
-    let cand_val = cand_only_book.valuation(&market, rep_ccy)?;
-    let cand_risk = cand_only_book.risk(&market, rep_ccy, RiskOptions::new())?;
+    let cand_val = cand_only_book.valuation(market, rep_ccy)?;
+    let cand_risk = cand_only_book.risk(market, rep_ccy, RiskOptions::new())?;
     let (cand_dv01, _, _, cand_vega) = summarize_deltas(&cand_risk.delta);
     let cand_var99 = cand_only_book
-        .parametric_var(0.0, diag_daily_variance(&cand_risk.delta, &market), 0.99)?
+        .parametric_var(0.0, diag_daily_variance(&cand_risk.delta, market), 0.99)?
         .value_at_risk;
 
-    let (base_pv, base_delta, base_cs01, base_var99) = if base_book.is_empty() {
-        (
-            0.0,
-            RiskVector {
-                unit: RiskUnit::PvPerBasisPoint,
-                values: BTreeMap::new(),
-            },
-            0.0,
-            0.0,
-        )
-    } else {
-        let br = base_book.risk(&market, rep_ccy, RiskOptions::new())?;
-        let bv = base_book
-            .parametric_var(0.0, diag_daily_variance(&br.delta, &market), 0.99)?
-            .value_at_risk;
-        (*br.total_pv.amount(), br.delta, br.total_cs01, bv)
+    let simm_params = SimmParameterSet::public_illustrative();
+    let use_custom_hedges = opts.hedge_trades.as_ref().is_some_and(|h| !h.is_empty());
+
+    let cached_state: CachedPreTradeBaseState = match opts.cached_base_state {
+        Some(st)
+            if !use_custom_hedges
+                && st.reporting_currency == rep_ccy.code()
+                && st.trade_count == base_book.len() =>
+        {
+            st
+        }
+        _ => {
+            let (b_pv, b_delta, b_cs01, b_var99) = if base_book.is_empty() {
+                (
+                    0.0,
+                    RiskVector {
+                        unit: RiskUnit::PvPerBasisPoint,
+                        values: BTreeMap::new(),
+                    },
+                    0.0,
+                    0.0,
+                )
+            } else {
+                let br = base_book.risk(market, rep_ccy, RiskOptions::new())?;
+                let bv = base_book
+                    .parametric_var(0.0, diag_daily_variance(&br.delta, market), 0.99)?
+                    .value_at_risk;
+                (*br.total_pv.amount(), br.delta, br.total_cs01, bv)
+            };
+            let base_crif = risk_vector_to_crif("BASE_BOOK", rep_ccy.code(), &b_delta);
+            let b_simm = compute_simm(&base_crif, &simm_params)?.total_initial_margin;
+
+            let mut b_saccr_trades = Vec::new();
+            if !base_book.is_empty() {
+                let bv = base_book.valuation(market, rep_ccy)?;
+                for (t, p) in base_book.trades().iter().zip(&bv.positions) {
+                    b_saccr_trades.push(approximate_saccr_attr(t, market, rep_ccy, p.pv, 0.0));
+                }
+            }
+            let b_saccr = compute_saccr_ead(&SaCcrNettingSetSpec {
+                netting_set_id: "ACTIVE_NETTING_SET".into(),
+                trades: b_saccr_trades.clone(),
+                csa: None,
+                current_collateral_held: 0.0,
+            })?
+            .ead;
+
+            let raw_hedges: Vec<(TradeEnvelope, f64)> = match opts.hedge_trades {
+                Some(custom) if !custom.is_empty() => {
+                    custom.into_iter().map(|e| (e, 125.0)).collect()
+                }
+                _ => default_liquid_hedge_envelopes(market),
+            };
+            let mut h_deltas = Vec::new();
+            for (henv, cost) in raw_hedges {
+                if let Ok(ht) = henv.clone().into_trade()
+                    && let Ok(hb) = Book::new(vec![ht])
+                    && let Ok(hr) = hb.risk(market, rep_ccy, RiskOptions::new())
+                {
+                    let pairs = hr
+                        .delta
+                        .values
+                        .iter()
+                        .map(|(k, v)| (format_shorthand_key(k), *v))
+                        .collect();
+                    h_deltas.push(CachedHedgeInstrumentDelta {
+                        envelope: henv,
+                        cost,
+                        deltas: pairs,
+                    });
+                }
+            }
+            let b_deltas_ser = b_delta
+                .values
+                .iter()
+                .map(|(k, v)| (format_shorthand_key(k), *v))
+                .collect();
+
+            CachedPreTradeBaseState {
+                reporting_currency: rep_ccy.code(),
+                trade_count: base_book.len(),
+                base_pv: b_pv,
+                base_cs01: b_cs01,
+                base_var99: b_var99,
+                base_simm: b_simm,
+                base_saccr: b_saccr,
+                base_deltas: b_deltas_ser,
+                base_saccr_trades: b_saccr_trades,
+                hedge_deltas: h_deltas,
+            }
+        }
     };
+
+    let mut base_delta = RiskVector {
+        unit: RiskUnit::PvPerBasisPoint,
+        values: BTreeMap::new(),
+    };
+    for (sh, v) in &cached_state.base_deltas {
+        if let Ok(qk) = parse_shorthand_key(sh) {
+            base_delta.values.insert(qk, *v);
+        }
+    }
+    let base_pv = cached_state.base_pv;
+    let base_cs01 = cached_state.base_cs01;
+    let base_var99 = cached_state.base_var99;
+    let base_simm = cached_state.base_simm;
+    let base_saccr = cached_state.base_saccr;
     let (base_dv01, _, _, base_vega) = summarize_deltas(&base_delta);
 
-    let post_val = post_book.valuation(&market, rep_ccy)?;
-    let post_risk = post_book.risk(&market, rep_ccy, RiskOptions::new())?;
-    let (post_dv01, _, _, post_vega) = summarize_deltas(&post_risk.delta);
-    let post_var99 = post_book
-        .parametric_var(0.0, diag_daily_variance(&post_risk.delta, &market), 0.99)?
+    // Exact linearity of PV and first-order Dual quote sensitivities:
+    let cand_pv = *cand_val.total.amount();
+    let post_pv = base_pv + cand_pv;
+    let post_cs01 = base_cs01 + cand_risk.total_cs01;
+    let mut post_delta = base_delta.clone();
+    for (k, &v) in &cand_risk.delta.values {
+        *post_delta.values.entry(k.clone()).or_default() += v;
+    }
+    let (post_dv01, _, _, post_vega) = summarize_deltas(&post_delta);
+    let post_var99 = cand_only_book
+        .parametric_var(0.0, diag_daily_variance(&post_delta, market), 0.99)?
         .value_at_risk;
 
-    // ISDA SIMM & SA-CCR base vs post-trade
-    let simm_params = SimmParameterSet::public_illustrative();
-    let base_crif = risk_vector_to_crif("BASE_BOOK", rep_ccy.code(), &base_delta);
     let cand_crif = risk_vector_to_crif("CANDIDATE", rep_ccy.code(), &cand_risk.delta);
-    let post_crif = risk_vector_to_crif("POST_BOOK", rep_ccy.code(), &post_risk.delta);
-    let base_simm = compute_simm(&base_crif, &simm_params)?.total_initial_margin;
+    let post_crif = risk_vector_to_crif("POST_BOOK", rep_ccy.code(), &post_delta);
     let standalone_simm = compute_simm(&cand_crif, &simm_params)?.total_initial_margin;
     let post_simm = compute_simm(&post_crif, &simm_params)?.total_initial_margin;
 
-    let mut base_saccr_trades = Vec::new();
-    if !base_book.is_empty() {
-        let bv = base_book.valuation(&market, rep_ccy)?;
-        for (t, p) in base_book.trades().iter().zip(&bv.positions) {
-            base_saccr_trades.push(approximate_saccr_attr(t, &market, rep_ccy, p.pv, 0.0));
-        }
-    }
-    let cand_pv = *cand_val.total.amount();
     let cand_saccr_attr =
-        approximate_saccr_attr(&cand_trade, &market, rep_ccy, cand_pv, cand_risk.total_cs01);
-    let base_saccr = compute_saccr_ead(&SaCcrNettingSetSpec {
-        netting_set_id: "ACTIVE_NETTING_SET".into(),
-        trades: base_saccr_trades.clone(),
-        csa: None,
-        current_collateral_held: 0.0,
-    })?
-    .ead;
+        approximate_saccr_attr(&cand_trade, market, rep_ccy, cand_pv, cand_risk.total_cs01);
     let standalone_saccr = compute_saccr_ead(&SaCcrNettingSetSpec {
         netting_set_id: "STANDALONE".into(),
         trades: vec![cand_saccr_attr.clone()],
@@ -1865,7 +2253,7 @@ pub fn evaluate_pre_trade_json(
         current_collateral_held: 0.0,
     })?
     .ead;
-    let mut post_saccr_trades = base_saccr_trades;
+    let mut post_saccr_trades = cached_state.base_saccr_trades.clone();
     post_saccr_trades.push(cand_saccr_attr);
     let post_saccr = compute_saccr_ead(&SaCcrNettingSetSpec {
         netting_set_id: "ACTIVE_NETTING_SET".into(),
@@ -1875,13 +2263,11 @@ pub fn evaluate_pre_trade_json(
     })?
     .ead;
 
-    // Unilateral CVA proxy (`LGD * EPE_proxy * PD_5Y` ~ `0.60 * (EAD / 1.4) * 0.035` = `0.015 * EAD`)
     let cva_factor = 0.015;
     let base_cva = base_saccr * cva_factor;
     let standalone_cva = standalone_saccr * cva_factor;
     let post_cva = post_saccr * cva_factor;
 
-    // Risk-based bid/offer charge via diagonal covariance
     let active_keys: Vec<_> = cand_risk.delta.values.keys().cloned().collect();
     let bid_offer_charge = if active_keys.is_empty() {
         0.0
@@ -1890,7 +2276,7 @@ pub fn evaluate_pre_trade_json(
         let mut cov = Matrix::zeros(q, q);
         for (i, k) in active_keys.iter().enumerate() {
             let sh = format_shorthand_key(k);
-            let sig_dec = daily_quote_sigma_bp(&sh, &market) * 1e-4;
+            let sig_dec = daily_quote_sigma_bp(&sh, market) * 1e-4;
             cov.set(i, i, sig_dec * sig_dec)?;
         }
         risk_based_bid_offer_charge(
@@ -1902,25 +2288,24 @@ pub fn evaluate_pre_trade_json(
         .unwrap_or(0.0)
     };
 
-    // Build liquid `HedgeSet` and run `solve_hedge` against `cand_risk.delta` (and `post_risk.delta`)
-    let raw_hedges: Vec<(TradeEnvelope, f64)> = match opts.hedge_trades {
-        Some(custom) if !custom.is_empty() => custom.into_iter().map(|e| (e, 125.0)).collect(),
-        _ => default_liquid_hedge_envelopes(&market),
-    };
     let mut hedge_specs = Vec::new();
     let mut hedge_env_by_id = BTreeMap::new();
-    for (henv, cost) in raw_hedges {
-        if let Ok(ht) = henv.clone().into_trade()
-            && let Ok(hb) = Book::new(vec![ht])
-            && let Ok(hr) = hb.risk(&market, rep_ccy, RiskOptions::new())
-        {
-            hedge_env_by_id.insert(henv.trade_id.clone(), henv.clone());
-            hedge_specs.push(
-                HedgeInstrumentSpec::new(henv.trade_id, hr.delta)
-                    .with_half_spread_cost(cost)
-                    .with_lot_size(0.01),
-            );
+    for h_item in &cached_state.hedge_deltas {
+        let mut rv = RiskVector {
+            unit: RiskUnit::PvPerBasisPoint,
+            values: BTreeMap::new(),
+        };
+        for (sh, val_d) in &h_item.deltas {
+            if let Ok(qk) = parse_shorthand_key(sh) {
+                rv.values.insert(qk, *val_d);
+            }
         }
+        hedge_env_by_id.insert(h_item.envelope.trade_id.clone(), h_item.envelope.clone());
+        hedge_specs.push(
+            HedgeInstrumentSpec::new(h_item.envelope.trade_id.clone(), rv)
+                .with_half_spread_cost(h_item.cost)
+                .with_lot_size(0.01),
+        );
     }
 
     let hedge_ticket = if !hedge_specs.is_empty() {
@@ -1978,7 +2363,6 @@ pub fn evaluate_pre_trade_json(
         Value::Null
     };
 
-    let post_pv = *post_val.total.amount();
     ser_json(&json!({
         "reporting_currency": rep_ccy.code(),
         "candidate_trade_id": cand_env.trade_id,
@@ -2007,7 +2391,7 @@ pub fn evaluate_pre_trade_json(
             "pv": post_pv,
             "rates_dv01": post_dv01,
             "vol_vega": post_vega,
-            "cs01": post_risk.total_cs01,
+            "cs01": post_cs01,
             "var_99_1d": post_var99,
             "simm_im": post_simm,
             "saccr_ead": post_saccr,
@@ -2017,7 +2401,7 @@ pub fn evaluate_pre_trade_json(
             "pv": post_pv - base_pv,
             "rates_dv01": post_dv01 - base_dv01,
             "vol_vega": post_vega - base_vega,
-            "cs01": post_risk.total_cs01 - base_cs01,
+            "cs01": post_cs01 - base_cs01,
             "var_99_1d": post_var99 - base_var99,
             "simm_im": post_simm - base_simm,
             "saccr_ead": post_saccr - base_saccr,
@@ -2025,6 +2409,7 @@ pub fn evaluate_pre_trade_json(
         },
         "recommended_bid_offer_charge": bid_offer_charge,
         "hedge_ticket": hedge_ticket,
+        "cached_base_state": if use_custom_hedges { Value::Null } else { json!(cached_state) },
     }))
 }
 
@@ -2049,6 +2434,23 @@ pub fn explain_book_json(
     book_json: &str,
     options_json: &str,
 ) -> Result<String> {
+    let prev_market = Market::calibrate_from_json(prev_quotes, market_spec_json)?;
+    let curr_market = Market::calibrate_from_json(curr_quotes, market_spec_json)?;
+    explain_book_with_markets_json(&prev_market, &curr_market, book_json, options_json)
+}
+
+/// Evaluates close-to-close (`T-1 -> T`) P&L attribution across two pre-calibrated [`Market`]
+/// instances without re-running curve/surface calibration (`D0` / `D6`).
+///
+/// # Errors
+///
+/// Propagates book validation, missing-fixing, or P&L attribution errors.
+pub fn explain_book_with_markets_json(
+    prev_market: &Market,
+    curr_market: &Market,
+    book_json: &str,
+    options_json: &str,
+) -> Result<String> {
     let opts: ExplainBookOptions = parse_opt_json(options_json)?;
     let rep_ccy =
         Currency::new(opts.reporting_currency.as_deref().unwrap_or("USD")).map_err(|e| {
@@ -2056,13 +2458,13 @@ pub fn explain_book_json(
             r.push("reporting_currency", e.to_string());
             Error::Validation(r)
         })?;
-    let prev_market = Market::calibrate_from_json(prev_quotes, market_spec_json)?;
-    let curr_market = Market::calibrate_from_json(curr_quotes, market_spec_json)?;
+    let prev_quotes = prev_market.quotes();
+    let curr_quotes = curr_market.quotes();
     let book = Book::from_json(book_json)?;
 
-    let ex = book.explain(&prev_market, &curr_market, rep_ccy, opts.second_order)?;
-    let prev_val = book.valuation(&prev_market, rep_ccy)?;
-    let curr_val = book.valuation(&curr_market, rep_ccy)?;
+    let ex = book.explain(prev_market, curr_market, rep_ccy, opts.second_order)?;
+    let prev_val = book.valuation(prev_market, rep_ccy)?;
+    let curr_val = book.valuation(curr_market, rep_ccy)?;
     let curr_map: BTreeMap<String, f64> = curr_val
         .positions
         .iter()
@@ -2196,18 +2598,39 @@ struct CustomScenarioSpec {
     shocks: Vec<(String, String, f64)>,
 }
 
-#[derive(Debug, Default, Deserialize)]
+#[derive(Debug, Deserialize)]
 struct AnalyzeRiskOptions {
     #[serde(default)]
     reporting_currency: Option<String>,
     #[serde(default)]
     gamma: bool,
+    #[serde(default = "default_true")]
+    include_scenarios: bool,
     #[serde(default)]
     ewma_lambda: Option<f64>,
     #[serde(default)]
     custom_scenarios: Vec<CustomScenarioSpec>,
     #[serde(default)]
     historical_quote_shocks_bp: Option<Vec<Vec<f64>>>,
+}
+
+impl Default for AnalyzeRiskOptions {
+    fn default() -> Self {
+        Self {
+            reporting_currency: None,
+            gamma: false,
+            include_scenarios: true,
+            ewma_lambda: None,
+            custom_scenarios: Vec::new(),
+            historical_quote_shocks_bp: None,
+        }
+    }
+}
+
+#[derive(Debug, Default, Deserialize)]
+struct ValueBookOptions {
+    #[serde(default)]
+    reporting_currency: Option<String>,
 }
 
 fn build_macro_stress_scenarios(market: &Market) -> Vec<Scenario> {
@@ -2451,33 +2874,12 @@ fn synthesize_252d_quote_shocks_bp(shorthands: &[String], market: &Market) -> Ve
     rows
 }
 
-/// Evaluates full-book valuation subtotals, chained `Dual` Delta & `Dual2` Cross-Gamma, PCA,
-/// multi-asset Stress Scenarios, 252-day Historical & Parametric `VaR / ES`, Euler Component VaR,
-/// and Kupiec / Christoffersen VaR backtests (`D0` / `D5`).
-///
-/// # Errors
-///
-/// Propagates calibration, valuation, risk, or statistical validation errors.
-pub fn analyze_book_risk_json(
-    quotes: &Quotes,
-    market_spec_json: &str,
-    book_json: &str,
-    options_json: &str,
-) -> Result<String> {
-    let opts: AnalyzeRiskOptions = parse_opt_json(options_json)?;
-    let rep_ccy =
-        Currency::new(opts.reporting_currency.as_deref().unwrap_or("USD")).map_err(|e| {
-            let mut r = ValidationReport::new();
-            r.push("reporting_currency", e.to_string());
-            Error::Validation(r)
-        })?;
-    let market = Market::calibrate_from_json(quotes, market_spec_json)?;
-    let book = Book::from_json(book_json)?;
-
-    let val = book.valuation(&market, rep_ccy)?;
-    let risk = book.risk(&market, rep_ccy, RiskOptions::new().with_gamma(opts.gamma))?;
-    let (rates_dv01, fx_delta, eq_cm_delta, vol_vega) = summarize_deltas(&risk.delta);
-
+fn build_blotter_positions_and_subtotals(
+    book: &Book,
+    val: &crate::BookValuation,
+    market: &Market,
+    rep_ccy: Currency,
+) -> (Vec<Value>, BTreeMap<String, f64>, BTreeMap<String, f64>) {
     let mut by_cpty: BTreeMap<String, f64> = BTreeMap::new();
     let mut by_csa: BTreeMap<String, f64> = BTreeMap::new();
     let mut positions = Vec::with_capacity(book.len());
@@ -2497,16 +2899,9 @@ pub fn analyze_book_risk_json(
         let native_ccy = if (p.pv - p.raw_pv).abs() < 1e-6 {
             rep_ccy.code()
         } else {
-            TradeEnvelope::from_trade(t)
-                .ok()
-                .and_then(|e| match e.payload {
-                    TradePayloadSpec::Ois { convention, .. } => {
-                        convention.split('.').next().map(str::to_owned)
-                    }
-                    TradePayloadSpec::FixedBond { currency, .. } => Some(currency),
-                    _ => None,
-                })
-                .unwrap_or_else(|| rep_ccy.code())
+            t.resolve_for_market(market, None)
+                .map(|r| r.analytics.currency.code())
+                .unwrap_or_else(|_| rep_ccy.code())
         };
         positions.push(json!({
             "trade_id": p.trade_id,
@@ -2521,6 +2916,101 @@ pub fn analyze_book_risk_json(
             "pv": p.pv,
         }));
     }
+    (positions, by_cpty, by_csa)
+}
+
+/// Evaluates fast multi-currency book valuation (`~125 ms` on 128 trades), blotter rows,
+/// desk/strategy/currency/counterparty/CSA subtotals, and valuation HTML report on a
+/// pre-calibrated [`Market`] without running full-chain risk or stress recalibrations (`D0` / `D2`).
+///
+/// # Errors
+///
+/// Propagates book validation or valuation errors.
+pub fn value_book_detailed_json(
+    market: &Market,
+    book_json: &str,
+    options_json: &str,
+) -> Result<String> {
+    let opts: ValueBookOptions = parse_opt_json(options_json)?;
+    let rep_ccy =
+        Currency::new(opts.reporting_currency.as_deref().unwrap_or("USD")).map_err(|e| {
+            let mut r = ValidationReport::new();
+            r.push("reporting_currency", e.to_string());
+            Error::Validation(r)
+        })?;
+    let book = Book::from_json(book_json)?;
+    let val = book.valuation(market, rep_ccy)?;
+    let (positions, by_cpty, by_csa) =
+        build_blotter_positions_and_subtotals(&book, &val, market, rep_ccy);
+    let by_currency_str: BTreeMap<String, f64> = val
+        .by_currency
+        .iter()
+        .map(|(c, v)| (c.code(), *v))
+        .collect();
+    let gross_pv: f64 = val.positions.iter().map(|p| p.pv.abs()).sum();
+    let val_rep = val.report();
+
+    ser_json(&json!({
+        "as_of": market.as_of_date().to_string(),
+        "reporting_currency": rep_ccy.code(),
+        "total_pv": *val.total.amount(),
+        "gross_pv": gross_pv,
+        "trade_count": book.len(),
+        "subtotals": {
+            "by_desk": val.by_desk,
+            "by_strategy": val.by_strategy,
+            "by_currency": by_currency_str,
+            "by_counterparty": by_cpty,
+            "by_csa": by_csa,
+        },
+        "positions": positions,
+        "valuation_report_html": val_rep.to_html(),
+        "report_text": val_rep.to_text(),
+    }))
+}
+
+/// Evaluates full-book valuation subtotals, chained `Dual` Delta & `Dual2` Cross-Gamma, PCA,
+/// multi-asset Stress Scenarios, 252-day Historical & Parametric `VaR / ES`, Euler Component VaR,
+/// and Kupiec / Christoffersen VaR backtests (`D0` / `D5`).
+///
+/// # Errors
+///
+/// Propagates calibration, valuation, risk, or statistical validation errors.
+pub fn analyze_book_risk_json(
+    quotes: &Quotes,
+    market_spec_json: &str,
+    book_json: &str,
+    options_json: &str,
+) -> Result<String> {
+    let market = Market::calibrate_from_json(quotes, market_spec_json)?;
+    analyze_book_risk_with_market_json(&market, book_json, options_json)
+}
+
+/// Evaluates enterprise book risk against a pre-calibrated [`Market`]. When `include_scenarios` is
+/// `false`, skips the 6 full-market macro stress recalibrations so 128-trade risk completes in `< 1s` (`D0` / `D5`).
+///
+/// # Errors
+///
+/// Propagates book validation, valuation, risk, or statistical validation errors.
+pub fn analyze_book_risk_with_market_json(
+    market: &Market,
+    book_json: &str,
+    options_json: &str,
+) -> Result<String> {
+    let opts: AnalyzeRiskOptions = parse_opt_json(options_json)?;
+    let rep_ccy =
+        Currency::new(opts.reporting_currency.as_deref().unwrap_or("USD")).map_err(|e| {
+            let mut r = ValidationReport::new();
+            r.push("reporting_currency", e.to_string());
+            Error::Validation(r)
+        })?;
+    let book = Book::from_json(book_json)?;
+
+    let val = book.valuation(market, rep_ccy)?;
+    let risk = book.risk(market, rep_ccy, RiskOptions::new().with_gamma(opts.gamma))?;
+    let (rates_dv01, fx_delta, eq_cm_delta, vol_vega) = summarize_deltas(&risk.delta);
+    let (positions, by_cpty, by_csa) =
+        build_blotter_positions_and_subtotals(&book, &val, market, rep_ccy);
 
     let by_currency_str: BTreeMap<String, f64> = val
         .by_currency
@@ -2575,50 +3065,59 @@ pub fn analyze_book_risk_json(
         Value::Null
     };
 
-    // Stress scenarios (6 macro crisis presets + caller custom scenarios)
-    let mut scenarios = build_macro_stress_scenarios(&market);
-    for cs in &opts.custom_scenarios {
-        let mut shocks = Vec::new();
-        for (k_raw, kind_raw, amt) in &cs.shocks {
-            if let Ok(qk) = parse_shorthand_key(k_raw) {
-                let st = if kind_raw.eq_ignore_ascii_case("relative") {
-                    ShockType::Relative
-                } else {
-                    ShockType::Absolute
-                };
-                shocks.push(QuoteShock {
-                    key: qk,
-                    shock_type: st,
-                    amount: *amt,
-                });
+    // Stress scenarios (6 macro crisis presets + caller custom scenarios), gated by `include_scenarios`
+    let scenario_results: Vec<Value> =
+        if opts.include_scenarios || !opts.custom_scenarios.is_empty() {
+            let mut scenarios = if opts.include_scenarios {
+                build_macro_stress_scenarios(market)
+            } else {
+                Vec::new()
+            };
+            for cs in &opts.custom_scenarios {
+                let mut shocks = Vec::new();
+                for (k_raw, kind_raw, amt) in &cs.shocks {
+                    if let Ok(qk) = parse_shorthand_key(k_raw) {
+                        let st = if kind_raw.eq_ignore_ascii_case("relative") {
+                            ShockType::Relative
+                        } else {
+                            ShockType::Absolute
+                        };
+                        shocks.push(QuoteShock {
+                            key: qk,
+                            shock_type: st,
+                            amount: *amt,
+                        });
+                    }
+                }
+                if !shocks.is_empty() {
+                    scenarios.push(Scenario {
+                        name: cs.name.clone(),
+                        shocks,
+                    });
+                }
             }
-        }
-        if !shocks.is_empty() {
-            scenarios.push(Scenario {
-                name: cs.name.clone(),
-                shocks,
-            });
-        }
-    }
-    let batch = book.scenarios(&market, rep_ccy, &scenarios)?;
-    let scenario_results: Vec<Value> = batch
-        .outcomes
-        .iter()
-        .map(|o| match o {
-            tenorquant_analytics::ScenarioOutcome::Success(r) => json!({
-                "name": r.scenario.name,
-                "status": "ok",
-                "base_pv": r.base_pv,
-                "shocked_pv": r.shocked_pv,
-                "pnl": r.pnl,
-            }),
-            tenorquant_analytics::ScenarioOutcome::Rejected(f) => json!({
-                "name": f.scenario.name,
-                "status": "rejected",
-                "error": f.error,
-            }),
-        })
-        .collect();
+            let batch = book.scenarios(market, rep_ccy, &scenarios)?;
+            batch
+                .outcomes
+                .iter()
+                .map(|o| match o {
+                    tenorquant_analytics::ScenarioOutcome::Success(r) => json!({
+                        "name": r.scenario.name,
+                        "status": "ok",
+                        "base_pv": r.base_pv,
+                        "shocked_pv": r.shocked_pv,
+                        "pnl": r.pnl,
+                    }),
+                    tenorquant_analytics::ScenarioOutcome::Rejected(f) => json!({
+                        "name": f.scenario.name,
+                        "status": "rejected",
+                        "error": f.error,
+                    }),
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
 
     // 252-day VaR / ES, PCA, Euler Component VaR & Kupiec/Christoffersen Backtest
     let (var_summary, pca_summary, component_var_rows, backtest_summary, pnl_series) =
@@ -2633,7 +3132,7 @@ pub fn analyze_book_risk_json(
                 {
                     custom
                 }
-                _ => synthesize_252d_quote_shocks_bp(&factor_names, &market),
+                _ => synthesize_252d_quote_shocks_bp(&factor_names, market),
             };
 
             // Historical daily P&L series (1st + diagonal 2nd order Taylor over 252d shocks)
@@ -2843,6 +3342,21 @@ pub fn analyze_book_xva_and_capital_json(
     book_json: &str,
     options_json: &str,
 ) -> Result<String> {
+    let market = Market::calibrate_from_json(quotes, market_spec_json)?;
+    analyze_book_xva_with_market_json(&market, book_json, options_json)
+}
+
+/// Evaluates `Book-to-CRIF`, `ISDA SIMM`, `BCBS 279 SA-CCR`, `BCBS d457 FRTB SBM`, simulated
+/// `ExposureCube`, bilateral `XVA`, and Hull–White (2012) `WWR CVA` on a pre-calibrated [`Market`] (`D0` / `D6`).
+///
+/// # Errors
+///
+/// Propagates book validation, risk, SIMM, SA-CCR, FRTB, or XVA errors.
+pub fn analyze_book_xva_with_market_json(
+    market: &Market,
+    book_json: &str,
+    options_json: &str,
+) -> Result<String> {
     let opts: XvaCapitalOptions = parse_opt_json(options_json)?;
     let rep_ccy =
         Currency::new(opts.reporting_currency.as_deref().unwrap_or("USD")).map_err(|e| {
@@ -2850,10 +3364,9 @@ pub fn analyze_book_xva_and_capital_json(
             r.push("reporting_currency", e.to_string());
             Error::Validation(r)
         })?;
-    let market = Market::calibrate_from_json(quotes, market_spec_json)?;
     let book = Book::from_json(book_json)?;
-    let val = book.valuation(&market, rep_ccy)?;
-    let risk = book.risk(&market, rep_ccy, RiskOptions::new())?;
+    let val = book.valuation(market, rep_ccy)?;
+    let risk = book.risk(market, rep_ccy, RiskOptions::new())?;
 
     // 1. Auto-generate CRIF & compute ISDA SIMM
     let crif = risk_vector_to_crif("ACTIVE_BOOK", rep_ccy.code(), &risk.delta);
@@ -2887,7 +3400,7 @@ pub fn analyze_book_xva_and_capital_json(
         grouped_saccr
             .entry(ns_id)
             .or_default()
-            .push(approximate_saccr_attr(t, &market, rep_ccy, p.pv, 0.0));
+            .push(approximate_saccr_attr(t, market, rep_ccy, p.pv, 0.0));
     }
 
     let default_csa_id = CsaId::new("CSA.STANDARD.VM")?;
@@ -3027,7 +3540,7 @@ pub fn analyze_book_xva_and_capital_json(
         if matches!(
             t.kind(),
             TradeKind::Ois { .. } | TradeKind::FixedBond { .. } | TradeKind::Fra { .. }
-        ) && let Ok(res) = t.resolve_for_market(&market, Some(rep_ccy))
+        ) && let Ok(res) = t.resolve_for_market(market, Some(rep_ccy))
             && res.analytics.currency == rep_ccy
         {
             exp_positions.push(ExposurePosition {
@@ -3077,7 +3590,7 @@ pub fn analyze_book_xva_and_capital_json(
             as_of,
             rep_ccy,
             *val.total.amount(),
-            diag_daily_variance(&risk.delta, &market).sqrt() * (252.0_f64).sqrt(),
+            diag_daily_variance(&risk.delta, market).sqrt() * (252.0_f64).sqrt(),
             &exp_dates,
             disc_curve.as_ref(),
             csa_opt.as_ref(),

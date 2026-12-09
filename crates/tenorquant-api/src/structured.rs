@@ -1891,6 +1891,18 @@ impl Priceable for StructuredTemplateInstrument {
         }
 
         // `AP04` structured credit templates price directly off calibrated `Market<T>` survival & discount curves!
+        let clamp_credit_dates = |dates: &[Date]| -> Vec<Date> {
+            if dates.is_empty() || dates[0] >= context.valuation {
+                return dates.to_vec();
+            }
+            let mut out = vec![context.valuation];
+            for &d in dates {
+                if d > context.valuation {
+                    out.push(d);
+                }
+            }
+            out
+        };
         match &self.template.spec {
             StructuredTemplateSpec::CreditLinkedNote {
                 reference_credit,
@@ -1911,7 +1923,7 @@ impl Priceable for StructuredTemplateInstrument {
                     } else {
                         ClnCouponKind::Fixed(*coupon_or_spread)
                     },
-                    schedule_dates: schedule_dates.clone(),
+                    schedule_dates: clamp_credit_dates(schedule_dates),
                     day_count: DayCount::Act360,
                     settles_accrual_on_default: true,
                     saccr_credit_quality: tenorquant_pricing::SaCcrCreditQuality::Bbb,
@@ -1940,7 +1952,7 @@ impl Priceable for StructuredTemplateInstrument {
                     notional: *notional,
                     coupon: *coupon,
                     currency: *currency,
-                    schedule_dates: schedule_dates.clone(),
+                    schedule_dates: clamp_credit_dates(schedule_dates),
                     day_count: DayCount::Act365F,
                     side: if *is_protection_buyer {
                         ProtectionSide::Buyer
@@ -1976,7 +1988,7 @@ impl Priceable for StructuredTemplateInstrument {
                     running_coupon: *running_coupon,
                     upfront_fee_fraction: *upfront_fee_fraction,
                     currency: *currency,
-                    schedule_dates: schedule_dates.clone(),
+                    schedule_dates: clamp_credit_dates(schedule_dates),
                     day_count: DayCount::Act365F,
                     side: if *is_protection_buyer {
                         ProtectionSide::Buyer

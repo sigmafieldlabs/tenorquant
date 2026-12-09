@@ -305,6 +305,21 @@ export {
 
 export function inspect_market_json(market: Market): string;
 export function price_trade_detailed_json(market: Market, trade_json: string, options_json: string): string;
+export function value_book_detailed_json(market: Market, book_json: string, options_json: string): string;
+export function analyze_book_risk_with_market_json(market: Market, book_json: string, options_json: string): string;
+export function explain_book_with_markets_json(
+  prev_market: Market,
+  curr_market: Market,
+  book_json: string,
+  options_json: string,
+): string;
+export function analyze_book_xva_with_market_json(market: Market, book_json: string, options_json: string): string;
+export function evaluate_pre_trade_with_market_json(
+  market: Market,
+  book_json: string,
+  candidate_trade_json: string,
+  options_json: string,
+): string;
 export function price_structured_template_json(
   template_json: string,
   models_json: string,
