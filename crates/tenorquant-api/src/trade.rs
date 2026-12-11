@@ -443,12 +443,18 @@ pub(crate) enum TradeKind {
     EnvelopePayload(Box<crate::TradePayloadSpec>),
 }
 
-pub(crate) struct ResolvedTrade {
-    pub(crate) analytics: AnalyticsTrade,
-    pub(crate) par_rate_or_spread: Option<f64>,
-    pub(crate) accrued: Option<f64>,
-    pub(crate) credit_metrics: Option<(f64, f64)>,
-    pub(crate) diagnostics: Diagnostics,
+/// Resolved Tier 2 [`tenorquant_analytics::Trade`] and auxiliary metrics produced by [`Trade::resolve_for_market`].
+pub struct ResolvedTrade {
+    /// Materialized Tier 2 analytics position ready for `Portfolio`, `ExposureCube`, or `StrategyHorizonSpec`.
+    pub analytics: AnalyticsTrade,
+    /// Solved par rate, forward, or fair credit spread where defined for the instrument.
+    pub par_rate_or_spread: Option<f64>,
+    /// Accrued interest or coupon at the market valuation date where applicable.
+    pub accrued: Option<f64>,
+    /// Optional `(cs01, jump_to_default)` metrics for credit-sensitive instruments.
+    pub credit_metrics: Option<(f64, f64)>,
+    /// Convention and resolution diagnostics collected while materializing the trade.
+    pub diagnostics: Diagnostics,
 }
 
 /// Immutable convention-aware derivative trade ready for single-trade or [`Book`](crate::Book) analytics.
@@ -921,7 +927,8 @@ impl Trade {
         &self.metadata
     }
 
-    pub(crate) fn product_summary(&self) -> String {
+    /// Concise human-readable summary of this trade's product and key terms.
+    pub fn product_summary(&self) -> String {
         match &self.kind {
             TradeKind::Ois {
                 convention,
@@ -1103,6 +1110,15 @@ impl Trade {
         &self.kind
     }
 
+    /// Returns `true` when this trade is a single-currency linear rate instrument (`OIS`, `FixedBond`, or `FRA`)
+    /// eligible for single-factor Hull–White pathwise exposure simulation without multi-asset state bindings.
+    pub fn is_single_curve_linear_rate(&self) -> bool {
+        matches!(
+            self.kind,
+            TradeKind::Ois { .. } | TradeKind::FixedBond { .. } | TradeKind::Fra { .. }
+        )
+    }
+
     pub(crate) fn from_parts(
         id: String,
         quantity: f64,
@@ -1193,7 +1209,13 @@ impl Trade {
         })
     }
 
-    pub(crate) fn resolve_for_market(
+    /// Materializes this high-level [`Trade`] into a Tier 2 [`ResolvedTrade`] on `market`, optionally
+    /// configuring currency conversion into `reporting_currency`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Validation`] or market errors if required conventions, curves, or conversion pairs are missing.
+    pub fn resolve_for_market(
         &self,
         market: &Market,
         reporting_currency: Option<Currency>,

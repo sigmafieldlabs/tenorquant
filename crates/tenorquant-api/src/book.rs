@@ -1700,7 +1700,12 @@ struct MaterializedBook {
     total_jtd: f64,
 }
 
-fn conversion_factor(
+/// Computes the spot FX conversion factor from `from` into `to` on `market` using `pair`.
+///
+/// # Errors
+///
+/// Returns [`Error::Market`] if `from != to` and `pair` is missing, disconnected, or absent from `market`.
+pub fn conversion_factor(
     market: &tenorquant_market::Market<f64>,
     from: Currency,
     to: Currency,

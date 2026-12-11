@@ -286,13 +286,8 @@ impl PyTrade {
             .detach(move || trd.risk(&mkt, RiskOptions::new().with_gamma(gamma)))
             .map_err(tq_error)?;
         let rep = PyReport { inner: r.report() };
-        let keys: Vec<String> = r
-            .delta
-            .values
-            .iter()
-            .map(|(k, _)| format_shorthand_key(k))
-            .collect();
-        let deltas: Vec<f64> = r.delta.values.iter().map(|(_, v)| *v).collect();
+        let keys: Vec<String> = r.delta.values.keys().map(format_shorthand_key).collect();
+        let deltas: Vec<f64> = r.delta.values.values().copied().collect();
         let gamma_mat = r.gamma.as_ref().map(|gm| {
             r.delta
                 .values
@@ -340,6 +335,8 @@ struct PyBook {
     inner: CoreBook,
 }
 
+type BookValuationTuple = (f64, String, Vec<(String, f64, f64)>, PyReport);
+
 #[pymethods]
 impl PyBook {
     #[staticmethod]
@@ -377,7 +374,7 @@ impl PyBook {
         py: Python<'_>,
         market: &PyMarket,
         reporting_currency: &str,
-    ) -> PyResult<(f64, String, Vec<(String, f64, f64)>, PyReport)> {
+    ) -> PyResult<BookValuationTuple> {
         let ccy = Currency::new(reporting_currency)
             .map_err(|e| single_issue_err("reporting_currency", e.to_string()))?;
         let bk = self.inner.clone();
@@ -411,13 +408,8 @@ impl PyBook {
             .detach(move || bk.risk(&mkt, ccy, RiskOptions::new().with_gamma(gamma)))
             .map_err(tq_error)?;
         let rep = PyReport { inner: r.report() };
-        let keys: Vec<String> = r
-            .delta
-            .values
-            .iter()
-            .map(|(k, _)| format_shorthand_key(k))
-            .collect();
-        let deltas: Vec<f64> = r.delta.values.iter().map(|(_, v)| *v).collect();
+        let keys: Vec<String> = r.delta.values.keys().map(format_shorthand_key).collect();
+        let deltas: Vec<f64> = r.delta.values.values().copied().collect();
         let gamma_mat = r.gamma.as_ref().map(|gm| {
             r.delta
                 .values

@@ -135,124 +135,205 @@ impl<T: Real> MarketObjectBuilder<T> for CollateralCurveBuilder {
     }
 }
 
+/// Validated rate-curve calibration stage recipe and benchmark instruments.
 #[derive(Clone)]
-pub(crate) struct ValidatedRateCurve {
-    pub(crate) spec: RateCurveSpec,
-    pub(crate) initial_values: Vec<f64>,
-    pub(crate) instruments: Vec<Ois>,
+pub struct ValidatedRateCurve {
+    /// Rate curve specification and index metadata.
+    pub spec: RateCurveSpec,
+    /// Initial solver node guesses.
+    pub initial_values: Vec<f64>,
+    /// Benchmark OIS calibration instruments.
+    pub instruments: Vec<Ois>,
 }
 
+/// Validated FX spot calibration entry.
 #[derive(Clone)]
-pub(crate) struct ValidatedFxSpot {
-    pub(crate) pair: CurrencyPair,
-    pub(crate) initial: f64,
-    pub(crate) instrument: FxSpotQuote,
+pub struct ValidatedFxSpot {
+    /// Quoted currency pair.
+    pub pair: CurrencyPair,
+    /// Initial FX spot guess.
+    pub initial: f64,
+    /// FX spot calibration instrument.
+    pub instrument: FxSpotQuote,
 }
 
+/// Validated cross-currency basis collateral curve stage recipe.
 #[derive(Clone)]
-pub(crate) struct ValidatedXcsCurve {
-    pub(crate) spec: CurveSpec,
-    pub(crate) cashflow_currency: Currency,
-    pub(crate) collateral_currency: Currency,
-    pub(crate) initial_values: Vec<f64>,
-    pub(crate) instruments: Vec<CrossCurrencySwap>,
+pub struct ValidatedXcsCurve {
+    /// Collateral discount curve specification.
+    pub spec: CurveSpec,
+    /// Cashflow currency discounted by this curve.
+    pub cashflow_currency: Currency,
+    /// CSA collateral currency.
+    pub collateral_currency: Currency,
+    /// Initial solver node guesses.
+    pub initial_values: Vec<f64>,
+    /// Benchmark cross-currency basis swap instruments.
+    pub instruments: Vec<CrossCurrencySwap>,
 }
 
+/// Validated credit survival curve stage recipe.
 #[derive(Clone)]
-pub(crate) struct ValidatedCdsCurve {
-    pub(crate) spec: CurveSpec,
-    pub(crate) key: CreditCurveKey,
-    pub(crate) initial_values: Vec<f64>,
-    pub(crate) instruments: Vec<StandardCds>,
+pub struct ValidatedCdsCurve {
+    /// Survival probability curve specification.
+    pub spec: CurveSpec,
+    /// Canonical four-part credit curve key.
+    pub key: CreditCurveKey,
+    /// Initial survival node guesses.
+    pub initial_values: Vec<f64>,
+    /// Benchmark standard CDS instruments.
+    pub instruments: Vec<StandardCds>,
 }
 
+/// Validated ATM swaption volatility cube stage recipe.
 #[derive(Clone)]
-pub(crate) struct ValidatedSwaptionCube {
-    pub(crate) spec: SwaptionAtmCubeSpec,
-    pub(crate) initial_values: Vec<f64>,
-    pub(crate) instruments: Vec<Swaption>,
+pub struct ValidatedSwaptionCube {
+    /// Swaption ATM cube specification.
+    pub spec: SwaptionAtmCubeSpec,
+    /// Initial volatility guesses.
+    pub initial_values: Vec<f64>,
+    /// Benchmark European swaption instruments.
+    pub instruments: Vec<Swaption>,
 }
 
+/// Validated caplet volatility surface stage recipe.
 #[derive(Clone)]
-pub(crate) struct ValidatedCapletSurface {
-    pub(crate) spec: CapletSurfaceSpec,
-    pub(crate) initial_values: Vec<f64>,
-    pub(crate) instruments: Vec<CapFloor>,
+pub struct ValidatedCapletSurface {
+    /// Caplet volatility surface specification.
+    pub spec: CapletSurfaceSpec,
+    /// Initial caplet volatility guesses.
+    pub initial_values: Vec<f64>,
+    /// Benchmark cap/floor calibration instruments.
+    pub instruments: Vec<CapFloor>,
 }
 
+/// Validated FX SABR smile volatility surface stage recipe.
 #[derive(Clone)]
-pub(crate) struct ValidatedFxVolSurface {
-    pub(crate) id: VolatilityId,
-    pub(crate) pair: CurrencyPair,
-    pub(crate) valuation_date: Date,
-    pub(crate) day_count: DayCount,
-    pub(crate) expiry_deliveries: Vec<(Date, Date)>,
-    pub(crate) initial_sabr: Vec<SabrParameters<f64>>,
-    pub(crate) instruments: Vec<FxSmileObservable>,
+pub struct ValidatedFxVolSurface {
+    /// Surface identifier in the calibrated market.
+    pub id: VolatilityId,
+    /// Quoted currency pair.
+    pub pair: CurrencyPair,
+    /// Surface valuation date.
+    pub valuation_date: Date,
+    /// Time-to-expiry day-count convention.
+    pub day_count: DayCount,
+    /// Paired `(expiry_date, delivery_date)` pillars.
+    pub expiry_deliveries: Vec<(Date, Date)>,
+    /// Initial per-slice SABR parameters.
+    pub initial_sabr: Vec<SabrParameters<f64>>,
+    /// Smile calibration observables (ATM, risk-reversals, butterflies).
+    pub instruments: Vec<FxSmileObservable>,
 }
 
+/// Validated equity index or single-stock spot calibration entry.
 #[derive(Clone)]
-pub(crate) struct ValidatedEquitySpot {
-    pub(crate) index: IndexId,
-    pub(crate) initial: f64,
-    pub(crate) instrument: EquitySpotQuote,
+pub struct ValidatedEquitySpot {
+    /// Equity underlying identifier.
+    pub index: IndexId,
+    /// Initial spot level.
+    pub initial: f64,
+    /// Equity spot calibration instrument.
+    pub instrument: EquitySpotQuote,
 }
 
+/// Validated equity implied dividend/repo yield curve stage recipe.
 #[derive(Clone)]
-pub(crate) struct ValidatedEquityDivCurve {
-    pub(crate) index: IndexId,
-    pub(crate) spec: CurveSpec,
-    pub(crate) initial_values: Vec<f64>,
-    pub(crate) discrete_dividends: Vec<DiscreteDividend>,
-    pub(crate) instruments: Vec<IndexForward>,
+pub struct ValidatedEquityDivCurve {
+    /// Equity underlying identifier.
+    pub index: IndexId,
+    /// Dividend yield curve specification.
+    pub spec: CurveSpec,
+    /// Initial dividend yield guesses.
+    pub initial_values: Vec<f64>,
+    /// Known discrete cash dividends prior to proportional/continuous tail.
+    pub discrete_dividends: Vec<DiscreteDividend>,
+    /// Benchmark equity index forward instruments.
+    pub instruments: Vec<IndexForward>,
 }
 
+/// Validated equity SSVI implied volatility surface stage recipe.
 #[derive(Clone)]
-pub(crate) struct ValidatedEquityVolSurface {
-    pub(crate) id: VolatilityId,
-    pub(crate) contract_id: ConventionId,
-    pub(crate) underlying: IndexId,
-    pub(crate) valuation_date: Date,
-    pub(crate) day_count: DayCount,
-    pub(crate) initial_slices: Vec<(Date, f64, f64, f64)>,
-    pub(crate) instruments: Vec<ListedIndexOption>,
+pub struct ValidatedEquityVolSurface {
+    /// Surface identifier in the calibrated market.
+    pub id: VolatilityId,
+    /// Listed option contract convention identifier.
+    pub contract_id: ConventionId,
+    /// Underlying equity index or stock identifier.
+    pub underlying: IndexId,
+    /// Surface valuation date.
+    pub valuation_date: Date,
+    /// Time-to-expiry day-count convention.
+    pub day_count: DayCount,
+    /// Initial `(expiry_date, theta, rho, phi)` SSVI slice seeds.
+    pub initial_slices: Vec<(Date, f64, f64, f64)>,
+    /// Listed index option calibration instruments.
+    pub instruments: Vec<ListedIndexOption>,
 }
 
+/// Validated commodity seasonal forward curve stage recipe.
 #[derive(Clone)]
-pub(crate) struct ValidatedCommodityForwardCurve {
-    pub(crate) index: IndexId,
-    pub(crate) pillars: Vec<(ContractMonth, Date, f64)>,
-    pub(crate) seasonality: MonthlySeasonalityProfile,
-    pub(crate) instruments: Vec<CommodityForwardQuote>,
+pub struct ValidatedCommodityForwardCurve {
+    /// Commodity index identifier.
+    pub index: IndexId,
+    /// Contract month pillars `(month, expiry_date, initial_price)`.
+    pub pillars: Vec<(ContractMonth, Date, f64)>,
+    /// Monthly seasonality profile.
+    pub seasonality: MonthlySeasonalityProfile,
+    /// Benchmark commodity forward/future instruments.
+    pub instruments: Vec<CommodityForwardQuote>,
 }
 
+/// Validated inflation CPI forward index curve stage recipe.
 #[derive(Clone)]
-pub(crate) struct ValidatedCpiCurve {
-    pub(crate) id: CurveId,
-    pub(crate) valuation_date: Date,
-    pub(crate) base_anchor: (ReferenceMonth, f64),
-    pub(crate) months: Vec<ReferenceMonth>,
-    pub(crate) initial_values: Vec<f64>,
-    pub(crate) seasonality: Option<[f64; 12]>,
-    pub(crate) instruments: Vec<ZeroCouponInflationSwap>,
+pub struct ValidatedCpiCurve {
+    /// CPI curve identifier.
+    pub id: CurveId,
+    /// Curve valuation date.
+    pub valuation_date: Date,
+    /// Historical base `(reference_month, cpi_level)` anchor.
+    pub base_anchor: (ReferenceMonth, f64),
+    /// Calibrated forward reference months.
+    pub months: Vec<ReferenceMonth>,
+    /// Initial forward CPI node guesses.
+    pub initial_values: Vec<f64>,
+    /// Optional 12-month multiplicative seasonality weights.
+    pub seasonality: Option<[f64; 12]>,
+    /// Benchmark zero-coupon inflation swap instruments.
+    pub instruments: Vec<ZeroCouponInflationSwap>,
 }
 
+/// Validated topological calibration recipe backing a calibrated [`Market`].
 #[derive(Clone)]
-pub(crate) struct MarketRecipe {
-    pub(crate) algorithm: SolverAlgorithm,
-    pub(crate) options: SolverOptions,
-    pub(crate) rate_curves: Vec<ValidatedRateCurve>,
-    pub(crate) fx_spots: Vec<ValidatedFxSpot>,
-    pub(crate) xcs_curves: Vec<ValidatedXcsCurve>,
-    pub(crate) cds_curves: Vec<ValidatedCdsCurve>,
-    pub(crate) swaption_cubes: Vec<ValidatedSwaptionCube>,
-    pub(crate) caplet_surfaces: Vec<ValidatedCapletSurface>,
-    pub(crate) fx_vol_surfaces: Vec<ValidatedFxVolSurface>,
-    pub(crate) equity_spots: Vec<ValidatedEquitySpot>,
-    pub(crate) equity_div_curves: Vec<ValidatedEquityDivCurve>,
-    pub(crate) equity_vol_surfaces: Vec<ValidatedEquityVolSurface>,
-    pub(crate) commodity_forward_curves: Vec<ValidatedCommodityForwardCurve>,
-    pub(crate) cpi_curves: Vec<ValidatedCpiCurve>,
+pub struct MarketRecipe {
+    /// Root-finding solver algorithm.
+    pub algorithm: SolverAlgorithm,
+    /// Solver tolerances and iteration limits.
+    pub options: SolverOptions,
+    /// Rate discount/projection curves calibrated in this market.
+    pub rate_curves: Vec<ValidatedRateCurve>,
+    /// FX spot rates calibrated in this market.
+    pub fx_spots: Vec<ValidatedFxSpot>,
+    /// Cross-currency collateral discount curves calibrated in this market.
+    pub xcs_curves: Vec<ValidatedXcsCurve>,
+    /// Credit survival curves calibrated in this market.
+    pub cds_curves: Vec<ValidatedCdsCurve>,
+    /// Swaption ATM volatility cubes calibrated in this market.
+    pub swaption_cubes: Vec<ValidatedSwaptionCube>,
+    /// Caplet volatility surfaces calibrated in this market.
+    pub caplet_surfaces: Vec<ValidatedCapletSurface>,
+    /// FX SABR smile surfaces calibrated in this market.
+    pub fx_vol_surfaces: Vec<ValidatedFxVolSurface>,
+    /// Equity spot levels calibrated in this market.
+    pub equity_spots: Vec<ValidatedEquitySpot>,
+    /// Equity implied dividend/repo curves calibrated in this market.
+    pub equity_div_curves: Vec<ValidatedEquityDivCurve>,
+    /// Equity SSVI volatility surfaces calibrated in this market.
+    pub equity_vol_surfaces: Vec<ValidatedEquityVolSurface>,
+    /// Commodity seasonal forward curves calibrated in this market.
+    pub commodity_forward_curves: Vec<ValidatedCommodityForwardCurve>,
+    /// Inflation CPI forward curves calibrated in this market.
+    pub cpi_curves: Vec<ValidatedCpiCurve>,
 }
 
 impl MarketRecipe {
@@ -920,7 +1001,8 @@ impl Market {
         &self.inner.fx_pairs
     }
 
-    pub(crate) fn recipe(&self) -> &MarketRecipe {
+    /// Validated topological calibration recipe and benchmark instruments backing this market.
+    pub fn recipe(&self) -> &MarketRecipe {
         &self.inner.recipe
     }
 

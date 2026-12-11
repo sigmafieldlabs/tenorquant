@@ -5,20 +5,13 @@ import init, {
   Book,
   Market,
   Quotes,
-  analyze_book_risk_json,
-  analyze_book_xva_and_capital_json,
   compute_hull_white_wwr_cva_json,
   compute_simm_public_json,
   dataset_calibrate_g10_market,
   dataset_g10_cross_currency_next_quotes,
   dataset_g10_cross_currency_quotes,
   dataset_sample_book,
-  evaluate_pre_trade_json,
-  explain_book_json,
-  inspect_market_json,
   price_structured_template_json,
-  price_trade_detailed_json,
-  reference_catalogue_json,
   validate_payoff_dsl,
   validate_trade_import_json,
   version,
@@ -122,9 +115,6 @@ function dispatch(method, params = {}) {
       return { value: out, transfer: [] };
     }
 
-    case 'getReferenceCatalogue':
-      return { value: JSON.parse(reference_catalogue_json()), transfer: [] };
-
     case 'importInteropTrade':
       return {
         value: JSON.parse(
@@ -132,99 +122,6 @@ function dispatch(method, params = {}) {
         ),
         transfer: [],
       };
-
-    case 'inspectMarket': {
-      const quotes = buildQuotes(params.quotes);
-      let market;
-      try {
-        market = Market.calibrate(quotes, toJsonString(params.marketSpec));
-        return { value: JSON.parse(inspect_market_json(market)), transfer: [] };
-      } finally {
-        market?.free();
-        quotes.free();
-      }
-    }
-
-    case 'priceTradeDetailed': {
-      const quotes = buildQuotes(params.quotes);
-      let market;
-      try {
-        market = Market.calibrate(quotes, toJsonString(params.marketSpec));
-        const raw = price_trade_detailed_json(
-          market,
-          toJsonString(params.trade),
-          toJsonString(params.options ?? {}),
-        );
-        return { value: JSON.parse(raw), transfer: [] };
-      } finally {
-        market?.free();
-        quotes.free();
-      }
-    }
-
-    case 'evaluatePreTrade': {
-      const quotes = buildQuotes(params.quotes);
-      try {
-        const raw = evaluate_pre_trade_json(
-          quotes,
-          toJsonString(params.marketSpec),
-          toJsonString(params.book),
-          toJsonString(params.candidateTrade),
-          toJsonString(params.options ?? {}),
-        );
-        return { value: JSON.parse(raw), transfer: [] };
-      } finally {
-        quotes.free();
-      }
-    }
-
-    case 'explainBook': {
-      const prevQuotes = buildQuotes(params.prevQuotes);
-      const currQuotes = buildQuotes(params.currQuotes);
-      try {
-        const raw = explain_book_json(
-          prevQuotes,
-          currQuotes,
-          toJsonString(params.marketSpec),
-          toJsonString(params.book),
-          toJsonString(params.options ?? {}),
-        );
-        return { value: JSON.parse(raw), transfer: [] };
-      } finally {
-        currQuotes.free();
-        prevQuotes.free();
-      }
-    }
-
-    case 'analyzeBookRisk': {
-      const quotes = buildQuotes(params.quotes);
-      try {
-        const raw = analyze_book_risk_json(
-          quotes,
-          toJsonString(params.marketSpec),
-          toJsonString(params.book),
-          toJsonString(params.options ?? {}),
-        );
-        return { value: JSON.parse(raw), transfer: [] };
-      } finally {
-        quotes.free();
-      }
-    }
-
-    case 'analyzeBookXvaAndCapital': {
-      const quotes = buildQuotes(params.quotes);
-      try {
-        const raw = analyze_book_xva_and_capital_json(
-          quotes,
-          toJsonString(params.marketSpec),
-          toJsonString(params.book),
-          toJsonString(params.options ?? {}),
-        );
-        return { value: JSON.parse(raw), transfer: [] };
-      } finally {
-        quotes.free();
-      }
-    }
 
     default:
       throw new Error(`unknown worker method: ${String(method)}`);

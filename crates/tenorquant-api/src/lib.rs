@@ -12,9 +12,8 @@ mod reports;
 mod specialized;
 mod structured;
 mod trade;
-mod workstation;
 
-pub use book::{Book, BookBuilder, BookExplain, BookRisk, BookValuation};
+pub use book::{Book, BookBuilder, BookExplain, BookRisk, BookValuation, conversion_factor};
 pub use conventions::{
     PROVISIONAL_CONVENTION_DIAGNOSTIC_CODE, StandardReferenceData, standard_reference_data,
 };
@@ -26,7 +25,11 @@ pub use interop::{
     validate_trade_import_json,
 };
 pub use market::{
-    MARKET_SPEC_SCHEMA_VERSION, Market, MarketCalibrator, MarketSpec, MarketStageSpec, StageSummary,
+    MARKET_SPEC_SCHEMA_VERSION, Market, MarketCalibrator, MarketRecipe, MarketSpec,
+    MarketStageSpec, StageSummary, ValidatedCapletSurface, ValidatedCdsCurve,
+    ValidatedCommodityForwardCurve, ValidatedCpiCurve, ValidatedEquityDivCurve,
+    ValidatedEquitySpot, ValidatedEquityVolSurface, ValidatedFxSpot, ValidatedFxVolSurface,
+    ValidatedRateCurve, ValidatedSwaptionCube, ValidatedXcsCurve,
 };
 pub use quotes::{Quotes, QuotesBuilder, format_shorthand_key, parse_shorthand_key};
 pub use registration::{
@@ -54,13 +57,6 @@ pub use trade::{
     DepositTradeBuilder, FixedBondTradeBuilder, FraTradeBuilder, FrnTradeBuilder,
     FxDigitalTradeBuilder, FxForwardTradeBuilder, FxOptionTradeBuilder, FxSwapTradeBuilder,
     IndexForwardTradeBuilder, IndexFutureTradeBuilder, IndexOptionTradeBuilder, OisTradeBuilder,
-    RiskOptions, RiskyBondTradeBuilder, StandardCdsTradeBuilder, SwaptionTradeBuilder, Trade,
-    TradeMetadata, TradeRisk, TradeValuation, XcsTradeBuilder,
-};
-pub use workstation::{
-    analyze_book_risk_json, analyze_book_risk_with_market_json, analyze_book_xva_and_capital_json,
-    analyze_book_xva_with_market_json, evaluate_pre_trade_json,
-    evaluate_pre_trade_with_market_json, explain_book_json, explain_book_with_markets_json,
-    inspect_market_json, price_trade_detailed_json, reference_catalogue_json,
-    value_book_detailed_json,
+    ResolvedTrade, RiskOptions, RiskyBondTradeBuilder, StandardCdsTradeBuilder,
+    SwaptionTradeBuilder, Trade, TradeMetadata, TradeRisk, TradeValuation, XcsTradeBuilder,
 };
