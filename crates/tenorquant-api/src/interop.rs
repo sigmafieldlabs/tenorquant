@@ -1685,11 +1685,30 @@ pub struct TradeEnvelope {
     /// Desk, strategy, counterparty, and CSA tags.
     #[serde(default)]
     pub metadata: TradeMetadataSpec,
+    /// Optional deal-level curve routing (`mono_curve`, `bi_curve`, `multi_curve_csa`, `custom_curves`) and treasury funding policy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub valuation_policy: Option<crate::policy::ValuationPolicySpec>,
+    /// Optional deal-level convention, schedule, amortization, fixing, and equity dividend/repo overrides.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub convention_overrides: Option<crate::policy::ConventionOverridesSpec>,
     /// Economic product payload.
     pub payload: TradePayloadSpec,
 }
 
 impl TradeEnvelope {
+    /// Creates a version-1 [`TradeEnvelope`] with unit quantity and default routing.
+    pub fn new(trade_id: impl Into<String>, payload: TradePayloadSpec) -> Self {
+        Self {
+            schema_version: TRADE_ENVELOPE_SCHEMA_VERSION,
+            trade_id: trade_id.into(),
+            quantity: 1.0,
+            conversion_pair: None,
+            metadata: TradeMetadataSpec::default(),
+            valuation_policy: None,
+            convention_overrides: None,
+            payload,
+        }
+    }
     /// Serializes this [`TradeEnvelope`] to pretty-printed JSON.
     ///
     /// # Errors
@@ -2083,6 +2102,8 @@ impl TradeEnvelope {
                 .conversion()
                 .map(|p| format!("{}/{}", p.base, p.quote)),
             metadata: TradeMetadataSpec::from(trade.metadata()),
+            valuation_policy: trade.valuation_policy().cloned(),
+            convention_overrides: trade.convention_overrides().cloned(),
             payload,
         })
     }
@@ -2127,6 +2148,8 @@ impl TradeEnvelope {
         let meta = TradeMetadata::from(self.metadata);
         let id = self.trade_id;
         let qty = self.quantity;
+        let val_policy = self.valuation_policy;
+        let conv_overrides = self.convention_overrides;
 
         match self.payload {
             TradePayloadSpec::Structured { template, models } => {
@@ -2138,7 +2161,8 @@ impl TradeEnvelope {
                     Vec::new(),
                     meta,
                     built.kind().clone(),
-                ))
+                )
+                .with_optional_policy_and_overrides(val_policy, conv_overrides))
             }
             other => {
                 let kind = match other {
@@ -2499,7 +2523,8 @@ impl TradeEnvelope {
                         TradeKind::EnvelopePayload(Box::new(specialized))
                     }
                 };
-                Ok(Trade::from_parts(id, qty, conv, Vec::new(), meta, kind))
+                Ok(Trade::from_parts(id, qty, conv, Vec::new(), meta, kind)
+                    .with_optional_policy_and_overrides(val_policy, conv_overrides))
             }
         }
     }
@@ -2803,6 +2828,8 @@ pub fn import_cdm_trade_json(cdm_json: &str) -> Result<Trade> {
         quantity: 1.0,
         conversion_pair: None,
         metadata: meta,
+        valuation_policy: None,
+        convention_overrides: None,
         payload,
     }
     .into_trade()
@@ -2987,6 +3014,8 @@ pub fn import_fpml_trade_xml(fpml_xml: &str) -> Result<Trade> {
         quantity: 1.0,
         conversion_pair: None,
         metadata: TradeMetadataSpec::default(),
+        valuation_policy: None,
+        convention_overrides: None,
         payload,
     }
     .into_trade()

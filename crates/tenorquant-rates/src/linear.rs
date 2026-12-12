@@ -74,7 +74,11 @@ impl FixedLeg {
         let schedule = context.reference_data.make_schedule(&self.schedule)?;
         let curve = market.discount(self.currency, self.currency)?;
         let mut result = T::from_f64(0.0);
+        let skip_settled = self.schedule.termination_date > context.valuation;
         for period in schedule.periods() {
+            if skip_settled && period.payment < context.valuation {
+                continue;
+            }
             let fraction = self.day_count.year_fraction(
                 period.accrual_start,
                 period.accrual_end,
@@ -350,7 +354,11 @@ impl RfrLeg {
         let schedule = context.reference_data.make_schedule(&self.schedule)?;
         let curve = market.discount(self.currency, self.currency)?;
         let mut result = T::from_f64(0.0);
+        let skip_settled = self.schedule.termination_date > context.valuation;
         for period in schedule.periods() {
+            if skip_settled && period.payment < context.valuation {
+                continue;
+            }
             let fraction = self.day_count.year_fraction(
                 period.accrual_start,
                 period.accrual_end,
@@ -389,7 +397,11 @@ impl RfrLeg {
         let schedule = context.reference_data.make_schedule(&self.schedule)?;
         let curve = market.discount(self.currency, self.currency)?;
         let mut result = T::from_f64(0.0);
+        let skip_settled = self.schedule.termination_date > context.valuation;
         for period in schedule.periods() {
+            if skip_settled && period.payment < context.valuation {
+                continue;
+            }
             let coupon = RfrCoupon {
                 index: self.index.clone(),
                 calendar: self.calendar.clone(),
@@ -623,6 +635,318 @@ impl<T: Real> CalibrationInstrument<T> for Ois {
     }
 }
 
+/// A term-rate or IBOR floating leg projecting off `ForecastRouting` and discounting on `market.discount`.
+#[derive(Debug, Clone)]
+pub struct IborLeg {
+    /// Schedule specification.
+    pub schedule: ScheduleSpec,
+    /// Positive notional in currency units.
+    pub notional: f64,
+    /// Optional dated notional schedule for amortising or rollercoaster legs.
+    pub notional_schedule: Option<Vec<(Date, f64)>>,
+    /// Floating IBOR or term-rate index.
+    pub index: IndexId,
+    /// Index tenor (e.g. `3M`, `6M`).
+    pub index_tenor: Tenor,
+    /// Fixing calendar.
+    pub calendar: CalendarId,
+    /// Spread as a decimal.
+    pub spread: f64,
+    /// Accrual day count.
+    pub day_count: DayCount,
+    /// Leg currency.
+    pub currency: Currency,
+}
+
+impl IborLeg {
+    /// Returns the notional in force on `date`, falling back to the base notional.
+    pub fn notional_on(&self, date: Date) -> f64 {
+        self.notional_schedule
+            .as_ref()
+            .and_then(|schedule| {
+                schedule
+                    .iter()
+                    .rev()
+                    .find(|(scheduled, _)| *scheduled <= date)
+                    .map(|(_, amount)| *amount)
+            })
+            .unwrap_or(self.notional)
+    }
+
+    /// Returns the floating-leg annuity before applying projected rates.
+    ///
+    /// # Errors
+    ///
+    /// Propagates schedule, day-count, and discounting errors.
+    pub fn annuity<T: Real>(&self, market: &Market<T>, context: &MarketContext) -> Result<T> {
+        let schedule = context.reference_data.make_schedule(&self.schedule)?;
+        let curve = market.discount(self.currency, self.currency)?;
+        let mut result = T::from_f64(0.0);
+        let skip_settled = self.schedule.termination_date > context.valuation;
+        for period in schedule.periods() {
+            if skip_settled && period.payment < context.valuation {
+                continue;
+            }
+            let fraction = self.day_count.year_fraction(
+                period.accrual_start,
+                period.accrual_end,
+                DayCountContext {
+                    schedule: Some(&schedule),
+                    calendar: None,
+                },
+            )?;
+            result = result
+                + curve.value(period.payment)?
+                    * T::from_f64(self.notional_on(period.accrual_start) * fraction);
+        }
+        Ok(result)
+    }
+
+    /// Returns the floating-leg present value projecting off `forecast_curve(market, &self.index)`
+    /// and discounting on `market.discount(self.currency, self.currency)`.
+    ///
+    /// # Errors
+    ///
+    /// Propagates schedule, projection, fixing, and discounting errors.
+    pub fn pv<T: Real>(&self, market: &Market<T>, context: &MarketContext) -> Result<T> {
+        let schedule = context.reference_data.make_schedule(&self.schedule)?;
+        let disc_curve = market.discount(self.currency, self.currency)?;
+        let proj_curve = forecast_curve(market, &self.index)?;
+        let mut result = T::from_f64(0.0);
+        let skip_settled = self.schedule.termination_date > context.valuation;
+        for period in schedule.periods() {
+            if skip_settled && period.payment < context.valuation {
+                continue;
+            }
+            let rate = if let Some(fix) = market
+                .fixings()
+                .get(&self.index, period.fixing)
+                .or_else(|| market.fixings().get(&self.index, period.accrual_start))
+            {
+                T::from_f64(fix.value + self.spread)
+            } else if period.accrual_start < context.valuation {
+                if context.missing_fixing_policy == MissingFixingPolicy::Error {
+                    return Err(tenorquant_market::Error::MissingData(format!(
+                        "fixing {} on {} (accrual start {})",
+                        self.index, period.fixing, period.accrual_start
+                    )));
+                }
+                let anchor = proj_curve.valuation_date();
+                let anchor_end = if period.accrual_end > anchor {
+                    period.accrual_end
+                } else {
+                    self.index_tenor.add_to(anchor)?
+                };
+                let fwd_frac = self.day_count.year_fraction(
+                    anchor,
+                    anchor_end,
+                    DayCountContext::default(),
+                )?;
+                df_ratio(&proj_curve, anchor, anchor_end, fwd_frac)? + T::from_f64(self.spread)
+            } else {
+                let fwd_frac = self.day_count.year_fraction(
+                    period.accrual_start,
+                    period.accrual_end,
+                    DayCountContext::default(),
+                )?;
+                df_ratio(
+                    &proj_curve,
+                    period.accrual_start,
+                    period.accrual_end,
+                    fwd_frac,
+                )? + T::from_f64(self.spread)
+            };
+            let fraction = self.day_count.year_fraction(
+                period.accrual_start,
+                period.accrual_end,
+                DayCountContext {
+                    schedule: Some(&schedule),
+                    calendar: None,
+                },
+            )?;
+            result = result
+                + rate
+                    * disc_curve.value(period.payment)?
+                    * T::from_f64(self.notional_on(period.accrual_start) * fraction);
+        }
+        Ok(result)
+    }
+}
+
+/// A fixed-versus-IBOR / term-rate interest-rate swap supporting distinct forecast and discount curves.
+#[derive(Debug, Clone)]
+pub struct FixedVsIborSwap {
+    /// Fixed leg.
+    pub fixed: FixedLeg,
+    /// Floating IBOR / term-rate leg.
+    pub floating: IborLeg,
+    /// Whether fixed is paid (`true`) and floating received.
+    pub pay_fixed: bool,
+    /// Calibration quote key.
+    pub quote_key: QuoteKey,
+}
+
+impl FixedVsIborSwap {
+    /// Creates a fixed-versus-IBOR swap from a rates convention and trade inputs.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for non-positive notional, non-finite fixed rate, or schedule failure.
+    pub fn from_convention(
+        convention: &InstrumentConvention,
+        trade: OisTrade,
+        reference: &ReferenceData,
+    ) -> Result<Self> {
+        if !trade.fixed_rate.is_finite() || !trade.notional.is_finite() || trade.notional <= 0.0 {
+            return Err(tenorquant_market::Error::InvalidSpecification(
+                "IRS notional must be positive and fixed rate finite".into(),
+            ));
+        }
+        let calendar = reference.calendar(&convention.accrual_calendar)?;
+        let spot = calendar.add_business_days(trade.date, convention.spot_lag)?;
+        let termination = trade.tenor.add_to(spot)?;
+        let index_tenor = reference
+            .get::<crate::RateIndexCatalogue>(&convention.index)
+            .ok()
+            .and_then(|idx| idx.tenor)
+            .unwrap_or(match convention.floating_frequency {
+                tenorquant_core::Frequency::Monthly => Tenor::Months(1),
+                tenorquant_core::Frequency::Quarterly => Tenor::Months(3),
+                tenorquant_core::Frequency::Annual => Tenor::Years(1),
+                _ => Tenor::Months(6),
+            });
+        let fixed_schedule = ScheduleSpec {
+            effective_date: spot,
+            termination_date: termination,
+            frequency: convention.fixed_frequency,
+            roll: convention.roll,
+            business_day_convention: convention.business_day_convention,
+            accrual_calendar: convention.accrual_calendar.clone(),
+            payment_calendar: convention.payment_calendar.clone(),
+            payment_lag: convention.payment_lag,
+            fixing_offset: 0,
+            generation: tenorquant_core::GenerationDirection::Backward,
+            stub: StubConvention::Short,
+        };
+        let floating_schedule = ScheduleSpec {
+            effective_date: spot,
+            termination_date: termination,
+            frequency: convention.floating_frequency,
+            roll: convention.roll,
+            business_day_convention: convention.business_day_convention,
+            accrual_calendar: convention.accrual_calendar.clone(),
+            payment_calendar: convention.payment_calendar.clone(),
+            payment_lag: convention.payment_lag,
+            fixing_offset: -convention.spot_lag,
+            generation: tenorquant_core::GenerationDirection::Backward,
+            stub: StubConvention::Short,
+        };
+        Ok(Self {
+            fixed: FixedLeg {
+                schedule: fixed_schedule,
+                notional: trade.notional,
+                notional_schedule: None,
+                fixed_rate: trade.fixed_rate,
+                day_count: convention.fixed_day_count,
+                currency: trade.currency,
+            },
+            floating: IborLeg {
+                schedule: floating_schedule,
+                notional: trade.notional,
+                notional_schedule: None,
+                index: convention.index.clone(),
+                index_tenor,
+                calendar: convention.accrual_calendar.clone(),
+                spread: 0.0,
+                day_count: convention.floating_day_count,
+                currency: trade.currency,
+            },
+            pay_fixed: trade.pay_fixed,
+            quote_key: QuoteKey {
+                instrument: InstrumentKey::Template(Template {
+                    convention: convention.id.clone(),
+                    term: Term::Tenor(trade.tenor),
+                    strike: None,
+                }),
+                measure: Measure::ParRate,
+                side: Side::Mid,
+            },
+        })
+    }
+
+    /// Applies a dated notional schedule to both legs for amortising or rollercoaster swaps.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for unsorted dates or non-positive amounts.
+    pub fn with_notional_schedule(mut self, schedule: Vec<(Date, f64)>) -> Result<Self> {
+        validate_notional_schedule(&schedule)?;
+        self.fixed.notional_schedule = Some(schedule.clone());
+        self.floating.notional_schedule = Some(schedule);
+        Ok(self)
+    }
+
+    /// Sets the calibration quote key.
+    pub fn with_quote_key(mut self, key: QuoteKey) -> Self {
+        self.quote_key = key;
+        self
+    }
+
+    /// Returns the par fixed rate as a decimal.
+    ///
+    /// # Errors
+    ///
+    /// Propagates pricing errors and rejects a zero annuity.
+    pub fn par_rate<T: Real>(&self, market: &Market<T>, context: &MarketContext) -> Result<T> {
+        let annuity = self.fixed.annuity(market, context)?;
+        if annuity.value().abs() <= 1e-14 {
+            return Err(tenorquant_market::Error::InvalidSpecification(
+                "IRS annuity is zero".into(),
+            ));
+        }
+        Ok(self.floating.pv(market, context)? / annuity)
+    }
+
+    /// Prices the swap in its currency.
+    ///
+    /// # Errors
+    ///
+    /// Propagates schedule, projection, fixing, and discounting errors.
+    pub fn price<T: Real>(
+        &self,
+        market: &Market<T>,
+        context: &MarketContext,
+    ) -> Result<PricingResult<T>> {
+        let fixed = self.fixed.pv(market, context)?;
+        let floating = self.floating.pv(market, context)?;
+        Ok(PricingResult::new(if self.pay_fixed {
+            floating - fixed
+        } else {
+            fixed - floating
+        }))
+    }
+}
+
+impl Priceable for FixedVsIborSwap {
+    fn price<T: Real>(
+        &self,
+        market: &Market<T>,
+        context: &MarketContext,
+    ) -> Result<PricingResult<T>> {
+        FixedVsIborSwap::price(self, market, context)
+    }
+}
+
+impl<T: Real> CalibrationInstrument<T> for FixedVsIborSwap {
+    fn key(&self) -> &QuoteKey {
+        &self.quote_key
+    }
+
+    fn value(&self, market: &Market<T>, context: &MarketContext) -> Result<T> {
+        self.par_rate(market, context)
+    }
+}
+
 #[derive(Clone, Copy)]
 struct RfrStep {
     weight_start: Date,
@@ -713,6 +1037,17 @@ fn daily_rate<T: Real>(
             "fixing {} on {observation}",
             coupon.index
         )));
+    }
+    if observation < curve.valuation_date() {
+        let anchor = curve.valuation_date();
+        let cal = context.reference_data.calendar(&coupon.calendar)?;
+        let anchor_next = cal.next_business_day(anchor)?;
+        let anchor_frac = coupon.day_count.year_fraction(
+            anchor,
+            anchor_next,
+            DayCountContext::default(),
+        )?;
+        return df_ratio(curve, anchor, anchor_next, anchor_frac);
     }
     df_ratio(curve, observation, next_observation, fraction)
 }

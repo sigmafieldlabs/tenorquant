@@ -41,8 +41,15 @@ impl<T: Real> SurvivalCurve<T> {
     /// Returns an error for an unsupported curve specification, invalid probabilities, increasing
     /// survival, or an interpolation-domain failure.
     pub fn new(spec: CurveSpec, values: Vec<T>) -> Result<Self> {
+        let allowed_interp = matches!(
+            spec.interpolation,
+            InterpolationMethod::LogLinear
+                | InterpolationMethod::FlatForward
+                | InterpolationMethod::LinearZeroRate
+                | InterpolationMethod::MonotoneConvex
+        );
         if spec.kind != CurveValueKind::SurvivalProbability
-            || spec.interpolation != InterpolationMethod::LogLinear
+            || !allowed_interp
             || spec.nodes.first() != Some(&spec.valuation_date)
             || values.len() != spec.nodes.len()
             || values.len() < 2
@@ -58,7 +65,7 @@ impl<T: Real> SurvivalCurve<T> {
             })
         {
             return Err(Error::InvalidSpecification(
-                "survival curves require a unit origin and non-increasing log-linear probabilities"
+                "survival curves require a unit origin and non-increasing survival probabilities"
                     .into(),
             ));
         }
@@ -141,6 +148,11 @@ impl SurvivalCurveRouting {
         self.routes
             .get(key)
             .ok_or_else(|| Error::MissingData(format!("survival route for {}", key.entity)))
+    }
+
+    /// Returns all registered `CreditCurveKey -> CurveId` survival routes.
+    pub fn routes(&self) -> &BTreeMap<CreditCurveKey, CurveId> {
+        &self.routes
     }
 }
 

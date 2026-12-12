@@ -93,6 +93,12 @@ pub struct TradeValuation {
     pub par_rate_or_spread: Option<f64>,
     /// Accrued coupon or premium in native currency units when defined for this product.
     pub accrued: Option<f64>,
+    /// Explicit Funding Valuation Adjustment (`pv_clean - pv_funded`) when `funding_mode == ExplicitFva`.
+    pub fva: Option<f64>,
+    /// Resolved discount curve identifier used to value this trade.
+    pub resolved_discount_curve: Option<String>,
+    /// Resolved primary forecast curve identifier used to value this trade.
+    pub resolved_forecast_curve: Option<String>,
     /// Calculation diagnostics and convention warnings.
     pub diagnostics: Diagnostics,
 }
@@ -451,6 +457,12 @@ pub struct ResolvedTrade {
     pub par_rate_or_spread: Option<f64>,
     /// Accrued interest or coupon at the market valuation date where applicable.
     pub accrued: Option<f64>,
+    /// Explicit Funding Valuation Adjustment (`pv_clean - pv_funded`) when `funding_mode == ExplicitFva`.
+    pub fva: Option<f64>,
+    /// Resolved discount curve identifier used to value this trade.
+    pub resolved_discount_curve: Option<String>,
+    /// Resolved primary forecast curve identifier used to value this trade.
+    pub resolved_forecast_curve: Option<String>,
     /// Optional `(cs01, jump_to_default)` metrics for credit-sensitive instruments.
     pub credit_metrics: Option<(f64, f64)>,
     /// Convention and resolution diagnostics collected while materializing the trade.
@@ -465,6 +477,8 @@ pub struct Trade {
     conversion: Option<CurrencyPair>,
     cashflows: Vec<ScheduledCashflow>,
     metadata: TradeMetadata,
+    valuation_policy: Option<crate::policy::ValuationPolicySpec>,
+    convention_overrides: Option<crate::policy::ConventionOverridesSpec>,
     kind: TradeKind,
 }
 
@@ -927,6 +941,41 @@ impl Trade {
         &self.metadata
     }
 
+    /// Optional deal-level curve routing and treasury funding policy.
+    pub fn valuation_policy(&self) -> Option<&crate::policy::ValuationPolicySpec> {
+        self.valuation_policy.as_ref()
+    }
+
+    /// Optional deal-level convention, schedule, amortization, fixing, and equity overrides.
+    pub fn convention_overrides(&self) -> Option<&crate::policy::ConventionOverridesSpec> {
+        self.convention_overrides.as_ref()
+    }
+
+    /// Returns a copy of this trade with `policy` attached.
+    pub fn with_valuation_policy(mut self, policy: crate::policy::ValuationPolicySpec) -> Self {
+        self.valuation_policy = Some(policy);
+        self
+    }
+
+    /// Returns a copy of this trade with `overrides` attached.
+    pub fn with_convention_overrides(
+        mut self,
+        overrides: crate::policy::ConventionOverridesSpec,
+    ) -> Self {
+        self.convention_overrides = Some(overrides);
+        self
+    }
+
+    pub(crate) fn with_optional_policy_and_overrides(
+        mut self,
+        policy: Option<crate::policy::ValuationPolicySpec>,
+        overrides: Option<crate::policy::ConventionOverridesSpec>,
+    ) -> Self {
+        self.valuation_policy = policy;
+        self.convention_overrides = overrides;
+        self
+    }
+
     /// Concise human-readable summary of this trade's product and key terms.
     pub fn product_summary(&self) -> String {
         match &self.kind {
@@ -1133,6 +1182,8 @@ impl Trade {
             conversion,
             cashflows,
             metadata,
+            valuation_policy: None,
+            convention_overrides: None,
             kind,
         }
     }
@@ -1158,6 +1209,9 @@ impl Trade {
             pv,
             par_rate_or_spread: resolved.par_rate_or_spread,
             accrued: resolved.accrued,
+            fva: resolved.fva,
+            resolved_discount_curve: resolved.resolved_discount_curve,
+            resolved_forecast_curve: resolved.resolved_forecast_curve,
             diagnostics: resolved.diagnostics,
         })
     }
@@ -1224,10 +1278,20 @@ impl Trade {
         let mut diagnostics = Diagnostics::new();
         let reference = market.conventions();
         let context = market.engine_context();
-        let engine = market.engine_market();
+        let base_engine = market.engine_market();
         let allow_prov = market.allow_provisional();
+        let overrides = self.convention_overrides.as_ref();
+        let hints = self.routing_hints(reference, market.as_of_date());
+        let routed_engine = crate::policy::apply_deal_policy_to_engine_market(
+            base_engine,
+            context,
+            self.valuation_policy.as_ref(),
+            overrides,
+            &hints,
+        )?;
+        let engine = &routed_engine;
 
-        let (instrument, currency, par_val, accrued_val, credit_metrics) = match &self.kind {
+        let (raw_instrument, currency, par_val, accrued_val, credit_metrics) = match &self.kind {
             TradeKind::Ois {
                 convention,
                 tenor,
@@ -1240,13 +1304,13 @@ impl Trade {
                 let conv_id = convention.parse().map_err(|e: tenorquant_core::Error| {
                     single_validation("convention", e.to_string())
                 })?;
-                let conv = reference
+                let raw_conv = reference
                     .get::<InstrumentConventionCatalogue>(&conv_id)
                     .map_err(|e| single_validation("convention", e.to_string()))?;
                 enforce_convention_verification(
-                    conv.status,
+                    raw_conv.status,
                     "rates convention",
-                    conv.id.as_str(),
+                    raw_conv.id.as_str(),
                     "trade.convention",
                     allow_prov,
                     &mut validation,
@@ -1281,6 +1345,8 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
+                let conv =
+                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
                 let build_ois = |rate: f64| -> tenorquant_market::Result<Ois> {
@@ -1292,12 +1358,38 @@ impl Trade {
                         currency: ccy,
                         pay_fixed: *pay_fixed,
                     };
-                    match &profile_opt {
+                    let mut swap = match &profile_opt {
                         Some(prof) => {
-                            Ois::from_convention_with_profile(&conv, input, reference, prof)
+                            let mut s = Ois::from_convention_with_profile(
+                                &conv, input, reference, prof,
+                            )?;
+                            if let Some(ov) = overrides
+                                && let Some(pl) = ov.payment_lag
+                            {
+                                s.fixed.schedule.payment_lag = pl;
+                                s.floating.schedule.payment_lag = pl;
+                                s.floating.fixing.payment_delay_days = pl;
+                            }
+                            s
                         }
-                        None => Ois::from_convention(&conv, input, reference),
+                        None => Ois::from_convention(&conv, input, reference)?,
+                    };
+                    let _ = crate::policy::apply_schedule_and_notional_overrides(
+                        &mut swap.fixed.schedule,
+                        *notional,
+                        overrides,
+                        reference,
+                    )?;
+                    let not_sched = crate::policy::apply_schedule_and_notional_overrides(
+                        &mut swap.floating.schedule,
+                        *notional,
+                        overrides,
+                        reference,
+                    )?;
+                    if let Some(steps) = not_sched {
+                        swap = swap.with_notional_schedule(steps)?;
                     }
+                    Ok(swap)
                 };
                 let probe = build_ois(fixed_rate.unwrap_or(0.0))?;
                 let par = probe.par_rate(engine, context)?;
@@ -1317,13 +1409,13 @@ impl Trade {
                 let conv_id = convention.parse().map_err(|e: tenorquant_core::Error| {
                     single_validation("convention", e.to_string())
                 })?;
-                let conv = reference
+                let raw_conv = reference
                     .get::<InstrumentConventionCatalogue>(&conv_id)
                     .map_err(|e| single_validation("convention", e.to_string()))?;
                 enforce_convention_verification(
-                    conv.status,
+                    raw_conv.status,
                     "rates convention",
-                    conv.id.as_str(),
+                    raw_conv.id.as_str(),
                     "trade.convention",
                     allow_prov,
                     &mut validation,
@@ -1341,10 +1433,20 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
+                let conv =
+                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
-                let (start, end, _payment) =
+                let (mut start, mut end, _payment) =
                     spot_period_dates(&conv, t_date, &Term::Tenor(tenor_parsed), reference)?;
+                if let Some(ov) = overrides {
+                    if let Some(eff) = ov.effective_date {
+                        start = eff;
+                    }
+                    if let Some(mat) = ov.maturity_date {
+                        end = mat;
+                    }
+                }
                 let disc = engine.discount(ccy, ccy)?;
                 let yf = conv.floating_day_count.year_fraction(
                     start,
@@ -1379,13 +1481,13 @@ impl Trade {
                 let conv_id = convention.parse().map_err(|e: tenorquant_core::Error| {
                     single_validation("convention", e.to_string())
                 })?;
-                let conv = reference
+                let raw_conv = reference
                     .get::<InstrumentConventionCatalogue>(&conv_id)
                     .map_err(|e| single_validation("convention", e.to_string()))?;
                 enforce_convention_verification(
-                    conv.status,
+                    raw_conv.status,
                     "rates convention",
-                    conv.id.as_str(),
+                    raw_conv.id.as_str(),
                     "trade.convention",
                     allow_prov,
                     &mut validation,
@@ -1400,11 +1502,21 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
+                let conv =
+                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
                 let term =
                     Term::ExpiryTenor(Box::new(Term::Tenor(s_t)), Box::new(Term::Tenor(l_t)));
-                let (start, end, _pay) = spot_period_dates(&conv, t_date, &term, reference)?;
+                let (mut start, mut end, _pay) = spot_period_dates(&conv, t_date, &term, reference)?;
+                if let Some(ov) = overrides {
+                    if let Some(eff) = ov.effective_date {
+                        start = eff;
+                    }
+                    if let Some(mat) = ov.maturity_date {
+                        end = mat;
+                    }
+                }
                 let par = forward_rate(engine, &conv.index, start, end, conv.floating_day_count)?;
                 let fra = Fra {
                     accrual_start: start,
@@ -1432,23 +1544,34 @@ impl Trade {
                 let ccy = Currency::new(currency)
                     .map_err(|e| single_validation("currency", e.to_string()))?;
                 let cal = default_calendar_for_currency(ccy).parse()?;
+                let mut sched = ScheduleSpec {
+                    effective_date: *issue_date,
+                    termination_date: *maturity_date,
+                    frequency: overrides
+                        .and_then(|o| o.fixed_frequency)
+                        .unwrap_or(*frequency),
+                    roll: RollConvention::EffectiveDay,
+                    business_day_convention: BusinessDayConvention::Following,
+                    accrual_calendar: cal,
+                    payment_calendar: default_calendar_for_currency(ccy).parse()?,
+                    payment_lag: 0,
+                    fixing_offset: 0,
+                    generation: GenerationDirection::Backward,
+                    stub: StubConvention::Short,
+                };
+                let _ = crate::policy::apply_schedule_and_notional_overrides(
+                    &mut sched,
+                    *notional,
+                    overrides,
+                    reference,
+                )?;
                 let bond = FixedRateBond {
-                    schedule: ScheduleSpec {
-                        effective_date: *issue_date,
-                        termination_date: *maturity_date,
-                        frequency: *frequency,
-                        roll: RollConvention::EffectiveDay,
-                        business_day_convention: BusinessDayConvention::Following,
-                        accrual_calendar: cal,
-                        payment_calendar: default_calendar_for_currency(ccy).parse()?,
-                        payment_lag: 0,
-                        fixing_offset: 0,
-                        generation: GenerationDirection::Backward,
-                        stub: StubConvention::Short,
-                    },
+                    schedule: sched,
                     notional: *notional,
                     coupon_rate: *coupon_rate,
-                    day_count: *day_count,
+                    day_count: overrides
+                        .and_then(|o| o.fixed_day_count)
+                        .unwrap_or(*day_count),
                     currency: ccy,
                     settlement: market.as_of_date(),
                     redemption: 1.0,
@@ -1815,13 +1938,13 @@ impl Trade {
                 let conv_id = convention.parse().map_err(|e: tenorquant_core::Error| {
                     single_validation("convention", e.to_string())
                 })?;
-                let conv = reference
+                let raw_conv = reference
                     .get::<InstrumentConventionCatalogue>(&conv_id)
                     .map_err(|e| single_validation("convention", e.to_string()))?;
                 enforce_convention_verification(
-                    conv.status,
+                    raw_conv.status,
                     "rates convention",
-                    conv.id.as_str(),
+                    raw_conv.id.as_str(),
                     "trade.convention",
                     allow_prov,
                     &mut validation,
@@ -1836,6 +1959,8 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
+                let conv =
+                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
                 let probe = Swaption::from_convention(
@@ -1885,13 +2010,13 @@ impl Trade {
                 let conv_id = convention.parse().map_err(|e: tenorquant_core::Error| {
                     single_validation("convention", e.to_string())
                 })?;
-                let conv = reference
+                let raw_conv = reference
                     .get::<InstrumentConventionCatalogue>(&conv_id)
                     .map_err(|e| single_validation("convention", e.to_string()))?;
                 enforce_convention_verification(
-                    conv.status,
+                    raw_conv.status,
                     "rates convention",
-                    conv.id.as_str(),
+                    raw_conv.id.as_str(),
                     "trade.convention",
                     allow_prov,
                     &mut validation,
@@ -1903,6 +2028,8 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
+                let conv =
+                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
                 let q_key = dummy_template_key(conv.id.as_str(), t_parsed, Measure::NormalVol)?;
@@ -2498,8 +2625,64 @@ impl Trade {
                 self.quantity,
                 spec,
                 market,
+                engine,
+                overrides,
                 &mut diagnostics,
             )?,
+        };
+
+        let mut final_hints = hints;
+        if final_hints.primary_currency.is_none() {
+            final_hints.primary_currency = Some(currency);
+        }
+
+        let resolved_discount_curve = engine
+            .discount_route_id(currency, currency)
+            .map(ToString::to_string);
+        let resolved_forecast_curve = final_hints.primary_index.as_ref().and_then(|idx| {
+            let route_id =
+                tenorquant_market::MarketObjectId::<tenorquant_rates::ForecastRoutingKind>::new(
+                    tenorquant_rates::FORECAST_ROUTING_ID,
+                )
+                .ok()?;
+            engine
+                .get::<tenorquant_rates::ForecastRoutingKind>(&route_id)
+                .ok()?
+                .curve_for(idx)
+                .ok()
+                .map(|c| c.to_string())
+        });
+
+        let fva = if let Some(pol) = &self.valuation_policy
+            && let Some(funded_pol) = pol.as_funded_for_fva()
+        {
+            let funded_engine = crate::policy::apply_deal_policy_to_engine_market(
+                base_engine,
+                context,
+                Some(&funded_pol),
+                overrides,
+                &final_hints,
+            )?;
+            let clean_raw = *raw_instrument.price(engine, context)?.pv();
+            let funded_raw = *raw_instrument.price(&funded_engine, context)?.pv();
+            Some((clean_raw - funded_raw) * self.quantity)
+        } else {
+            None
+        };
+
+        let needs_policy_wrapper = self
+            .valuation_policy
+            .as_ref()
+            .is_some_and(|p| !p.is_noop())
+            || overrides.is_some_and(|o| o.has_market_level_overrides());
+        let instrument = if needs_policy_wrapper {
+            raw_instrument.with_market_transform(crate::policy::PolicyRoutedPriceable {
+                policy: self.valuation_policy.clone(),
+                overrides: self.convention_overrides.clone(),
+                hints: final_hints,
+            })
+        } else {
+            raw_instrument
         };
 
         let mut analytics = AnalyticsTrade::new(&self.id, instrument, self.quantity, currency)?
@@ -2514,9 +2697,130 @@ impl Trade {
             analytics,
             par_rate_or_spread: par_val,
             accrued: accrued_val,
+            fva,
+            resolved_discount_curve,
+            resolved_forecast_curve,
             credit_metrics,
             diagnostics,
         })
+    }
+
+    fn routing_hints(
+        &self,
+        reference: &tenorquant_data::ReferenceData,
+        as_of: Date,
+    ) -> crate::policy::ValuationRoutingHints {
+        let mut hints = match &self.kind {
+            TradeKind::EnvelopePayload(spec) => {
+                crate::specialized::payload_routing_hints(spec, reference)
+            }
+            TradeKind::Ois { convention, .. }
+            | TradeKind::Deposit { convention, .. }
+            | TradeKind::Fra { convention, .. }
+            | TradeKind::Frn { convention, .. }
+            | TradeKind::Swaption { convention, .. }
+            | TradeKind::CapFloor { convention, .. }
+            | TradeKind::CmsSwap { convention, .. } => {
+                let mut h = crate::policy::ValuationRoutingHints::default();
+                if let Ok(cid) = convention.parse::<ConventionId>()
+                    && let Ok(conv) = reference.get::<InstrumentConventionCatalogue>(&cid)
+                {
+                    h.primary_currency = currency_from_index(&conv.index).ok();
+                    h.primary_index = Some(conv.index.clone());
+                }
+                h
+            }
+            TradeKind::FixedBond { currency, .. } | TradeKind::Bill { currency, .. } => {
+                crate::policy::ValuationRoutingHints {
+                    primary_currency: Currency::new(currency).ok(),
+                    ..Default::default()
+                }
+            }
+            TradeKind::FxForward { pair, .. }
+            | TradeKind::FxSwap { pair, .. }
+            | TradeKind::FxOption { pair, .. }
+            | TradeKind::FxDigital { pair, .. } => {
+                let mut h = crate::policy::ValuationRoutingHints::default();
+                if let Ok(p) = parse_currency_pair(pair) {
+                    h.primary_currency = Some(p.quote);
+                    h.secondary_currency = Some(p.base);
+                }
+                h
+            }
+            TradeKind::CrossCurrencySwap {
+                base_ois_convention,
+                quote_ois_convention,
+                ..
+            } => {
+                let mut h = crate::policy::ValuationRoutingHints::default();
+                if let Ok(q_id) = quote_ois_convention.parse::<ConventionId>()
+                    && let Ok(q_conv) = reference.get::<InstrumentConventionCatalogue>(&q_id)
+                {
+                    h.primary_currency = currency_from_index(&q_conv.index).ok();
+                    h.primary_index = Some(q_conv.index.clone());
+                }
+                if let Ok(b_id) = base_ois_convention.parse::<ConventionId>()
+                    && let Ok(b_conv) = reference.get::<InstrumentConventionCatalogue>(&b_id)
+                {
+                    h.secondary_currency = currency_from_index(&b_conv.index).ok();
+                    h.secondary_index = Some(b_conv.index.clone());
+                }
+                h
+            }
+            TradeKind::StandardCds { credit_id, .. } | TradeKind::RiskyBond { credit_id, .. } => {
+                let mut h = crate::policy::ValuationRoutingHints::default();
+                if let Ok(k) = parse_credit_curve_key(credit_id) {
+                    h.primary_currency = Some(k.currency);
+                }
+                h
+            }
+            TradeKind::IndexForward { index, .. } => {
+                let mut h = crate::policy::ValuationRoutingHints::default();
+                if let Ok(idx) = index.trim().parse::<IndexId>() {
+                    if let Ok(meta) = equity_index(reference, &idx) {
+                        h.primary_currency = Some(meta.currency);
+                    } else if let Ok(stk) = single_stock(reference, &idx) {
+                        h.primary_currency = Some(stk.currency);
+                    }
+                    h.equity_underlying = Some(idx);
+                }
+                h
+            }
+            TradeKind::IndexFuture { contract_id, .. } => {
+                let mut h = crate::policy::ValuationRoutingHints::default();
+                if let Ok(cid) = contract_id.trim().parse::<ConventionId>()
+                    && let Ok(spec) = listed_future_contract(reference, &cid)
+                {
+                    h.primary_currency = Some(spec.currency);
+                    h.equity_underlying = Some(spec.underlying.clone());
+                }
+                h
+            }
+            TradeKind::IndexOption { contract_id, .. } => {
+                let mut h = crate::policy::ValuationRoutingHints::default();
+                if let Ok(cid) = contract_id.trim().parse::<ConventionId>()
+                    && let Ok(spec) = listed_option_contract(reference, &cid)
+                {
+                    h.primary_currency = Some(spec.currency);
+                    h.equity_underlying = Some(spec.underlying.clone());
+                }
+                h
+            }
+            TradeKind::Custom { currency, .. } => crate::policy::ValuationRoutingHints {
+                primary_currency: Some(*currency),
+                ..Default::default()
+            },
+        };
+        if let Some(ov) = &self.convention_overrides
+            && ov.current_period_fixing.is_some()
+            && let Some(idx) = &hints.primary_index
+        {
+            if let Some(eff) = ov.effective_date {
+                hints.current_fixing_dates.push((idx.clone(), eff));
+            }
+            hints.current_fixing_dates.push((idx.clone(), as_of));
+        }
+        hints
     }
 }
 
@@ -2645,6 +2949,8 @@ struct CommonTradeFields {
     conversion: Option<CurrencyPair>,
     cashflows: Vec<ScheduledCashflow>,
     metadata: TradeMetadata,
+    valuation_policy: Option<crate::policy::ValuationPolicySpec>,
+    convention_overrides: Option<crate::policy::ConventionOverridesSpec>,
 }
 
 impl CommonTradeFields {
@@ -2666,6 +2972,8 @@ impl CommonTradeFields {
             conversion: self.conversion,
             cashflows: self.cashflows,
             metadata: self.metadata,
+            valuation_policy: self.valuation_policy,
+            convention_overrides: self.convention_overrides,
             kind,
         })
     }
@@ -2713,6 +3021,21 @@ macro_rules! impl_common_builder_methods {
             /// Assigns a CSA / collateral agreement identifier.
             pub fn csa(mut self, csa: impl Into<String>) -> Self {
                 self.common.metadata.csa = Some(csa.into());
+                self
+            }
+
+            /// Attaches a deal-level curve routing and treasury funding policy.
+            pub fn valuation_policy(mut self, policy: crate::policy::ValuationPolicySpec) -> Self {
+                self.common.valuation_policy = Some(policy);
+                self
+            }
+
+            /// Attaches deal-level convention, schedule, amortization, fixing, or equity overrides.
+            pub fn convention_overrides(
+                mut self,
+                overrides: crate::policy::ConventionOverridesSpec,
+            ) -> Self {
+                self.common.convention_overrides = Some(overrides);
                 self
             }
         }

@@ -47,13 +47,14 @@ use tenorquant_pricing::{
     PricingResult, SaCcrCreditQuality, SmoothingConfig, price_discrete_dividend_tree,
 };
 use tenorquant_rates::{
-    BasisSwap, BondAssetSwap, BondAssetSwapKind, BondFuture, ClearingProfileCatalogue, CmsCapFloor,
-    CmsCoupon, CmsLeg, CmsLegSpec, CmsPayoffKind, CmsSpreadOption, CpiInterpolation, FixedRateBond,
-    FrnIndex, FuturesMarginStyle, InflationCapFloorKind, InflationLinkedBond, InflationObservation,
-    InstrumentConventionCatalogue, Ois, OisTrade, RepoContract, SpreadHandling, StirFuture,
+    BondAssetSwap, BondAssetSwapKind, BondFuture, ClearingProfileCatalogue, CmsCapFloor, CmsCoupon,
+    CmsLeg, CmsLegSpec, CmsPayoffKind, CmsSpreadOption, CpiInterpolation, FORECAST_ROUTING_ID,
+    FixedRateBond, FixedVsIborSwap, ForecastRouting, ForecastRoutingKind, FrnIndex,
+    FuturesMarginStyle, IborLeg, InflationCapFloorKind, InflationLinkedBond, InflationObservation,
+    InstrumentConventionCatalogue, Ois, OisTrade, RepoContract, RfrLeg, SpreadHandling, StirFuture,
     StirFutureKind, StirFutureOption, YearOnYearInflationSwap, YoYCapFloorPeriod,
     YoYInflationCapFloor, ZeroCouponInflationCapFloor, ZeroCouponInflationSwap, ZeroCouponSwap,
-    caplet_surface, swaption_cube,
+    caplet_surface, forecast_curve, swaption_cube,
 };
 
 use crate::TradePayloadSpec;
@@ -2232,6 +2233,346 @@ fn equicorrelation_cholesky(d: usize, rho: f64) -> Result<Vec<Vec<f64>>> {
     Ok(a)
 }
 
+#[derive(Clone)]
+struct FallbackForecastIborSwap {
+    swap: FixedVsIborSwap,
+}
+
+impl FallbackForecastIborSwap {
+    fn ensure_route<T: Real>(
+        market: &EngineMarket<T>,
+        index: &IndexId,
+        ccy: Currency,
+    ) -> tenorquant_market::Result<Option<EngineMarket<T>>> {
+        if forecast_curve(market, index).is_ok() {
+            return Ok(None);
+        }
+        let Some(disc_id) = market.discount_route_id(ccy, ccy).cloned() else {
+            return Ok(None);
+        };
+        let mut builder = market.to_builder();
+        let route_id = tenorquant_market::MarketObjectId::new(FORECAST_ROUTING_ID)?;
+        let idx = index.clone();
+        builder.update_object::<ForecastRoutingKind>(route_id, ForecastRouting::new, |routing| {
+            routing.insert(idx, disc_id);
+        });
+        Ok(Some(builder.build()?))
+    }
+
+    fn par_rate<T: Real>(
+        &self,
+        market: &EngineMarket<T>,
+        context: &MarketContext,
+    ) -> tenorquant_market::Result<T> {
+        if let Some(routed) =
+            Self::ensure_route(market, &self.swap.floating.index, self.swap.fixed.currency)?
+        {
+            self.swap.par_rate(&routed, context)
+        } else {
+            self.swap.par_rate(market, context)
+        }
+    }
+}
+
+impl Priceable for FallbackForecastIborSwap {
+    fn price<T: Real>(
+        &self,
+        market: &EngineMarket<T>,
+        context: &MarketContext,
+    ) -> tenorquant_market::Result<PricingResult<T>> {
+        if let Some(routed) =
+            Self::ensure_route(market, &self.swap.floating.index, self.swap.fixed.currency)?
+        {
+            self.swap.price(&routed, context)
+        } else {
+            self.swap.price(market, context)
+        }
+    }
+}
+
+#[derive(Clone)]
+enum FlexibleFloatLeg {
+    Rfr(RfrLeg),
+    Ibor(IborLeg),
+}
+
+impl FlexibleFloatLeg {
+    fn index(&self) -> &IndexId {
+        match self {
+            Self::Rfr(leg) => &leg.index,
+            Self::Ibor(leg) => &leg.index,
+        }
+    }
+
+    fn currency(&self) -> Currency {
+        match self {
+            Self::Rfr(leg) => leg.currency,
+            Self::Ibor(leg) => leg.currency,
+        }
+    }
+
+    fn with_spread(mut self, spread: f64) -> Self {
+        match &mut self {
+            Self::Rfr(leg) => {
+                leg.spread = spread;
+                leg.fixing.spread_handling = SpreadHandling::FlatCompounding;
+            }
+            Self::Ibor(leg) => {
+                leg.spread = spread;
+            }
+        }
+        self
+    }
+
+    fn annuity<T: Real>(
+        &self,
+        market: &EngineMarket<T>,
+        context: &MarketContext,
+    ) -> tenorquant_market::Result<T> {
+        match self {
+            Self::Rfr(leg) => leg.annuity(market, context),
+            Self::Ibor(leg) => leg.annuity(market, context),
+        }
+    }
+
+    fn pv<T: Real>(
+        &self,
+        market: &EngineMarket<T>,
+        context: &MarketContext,
+    ) -> tenorquant_market::Result<T> {
+        match self {
+            Self::Rfr(leg) => leg.pv(market, context),
+            Self::Ibor(leg) => leg.pv(market, context),
+        }
+    }
+}
+
+#[derive(Clone)]
+struct FlexibleBasisSwap {
+    first: FlexibleFloatLeg,
+    second: FlexibleFloatLeg,
+    pay_first: bool,
+}
+
+impl FlexibleBasisSwap {
+    fn ensure_routes<T: Real>(
+        &self,
+        market: &EngineMarket<T>,
+    ) -> tenorquant_market::Result<Option<EngineMarket<T>>> {
+        let mut missing = Vec::new();
+        for leg in [&self.first, &self.second] {
+            if forecast_curve(market, leg.index()).is_err()
+                && let Some(disc_id) = market
+                    .discount_route_id(leg.currency(), leg.currency())
+                    .cloned()
+            {
+                missing.push((leg.index().clone(), disc_id));
+            }
+        }
+        if missing.is_empty() {
+            return Ok(None);
+        }
+        let mut builder = market.to_builder();
+        let route_id = tenorquant_market::MarketObjectId::new(FORECAST_ROUTING_ID)?;
+        builder.update_object::<ForecastRoutingKind>(route_id, ForecastRouting::new, |routing| {
+            for (idx, cid) in missing {
+                routing.insert(idx, cid);
+            }
+        });
+        Ok(Some(builder.build()?))
+    }
+
+    fn par_spread<T: Real>(
+        &self,
+        market: &EngineMarket<T>,
+        context: &MarketContext,
+    ) -> tenorquant_market::Result<T> {
+        let routed = self.ensure_routes(market)?;
+        let m = routed.as_ref().unwrap_or(market);
+        let ann = self.first.annuity(m, context)?;
+        if ann.value().abs() <= 1e-14 {
+            return Err(tenorquant_market::Error::InvalidSpecification(
+                "basis swap annuity is zero".into(),
+            ));
+        }
+        let first_zero = self.first.clone().with_spread(0.0).pv(m, context)?;
+        let second_pv = self.second.pv(m, context)?;
+        Ok((second_pv - first_zero) / ann)
+    }
+}
+
+impl Priceable for FlexibleBasisSwap {
+    fn price<T: Real>(
+        &self,
+        market: &EngineMarket<T>,
+        context: &MarketContext,
+    ) -> tenorquant_market::Result<PricingResult<T>> {
+        let routed = self.ensure_routes(market)?;
+        let m = routed.as_ref().unwrap_or(market);
+        let p1 = self.first.pv(m, context)?;
+        let p2 = self.second.pv(m, context)?;
+        Ok(PricingResult::new(if self.pay_first {
+            p2 - p1
+        } else {
+            p1 - p2
+        }))
+    }
+}
+
+pub(crate) fn payload_routing_hints(
+    spec: &TradePayloadSpec,
+    reference: &tenorquant_data::ReferenceData,
+) -> crate::policy::ValuationRoutingHints {
+    let mut hints = crate::policy::ValuationRoutingHints::default();
+    let resolve_conv = |conv_str: &str| -> Option<(Currency, IndexId)> {
+        let cid: ConventionId = conv_str.parse().ok()?;
+        let conv = reference.get::<InstrumentConventionCatalogue>(&cid).ok()?;
+        let ccy = currency_from_index(&conv.index).ok()?;
+        Some((ccy, conv.index.clone()))
+    };
+    let resolve_pair = |pair_str: &str| -> Option<(Currency, Currency)> {
+        let p = parse_currency_pair(pair_str).ok()?;
+        Some((p.quote, p.base))
+    };
+    let resolve_eq = |idx_str: &str| -> Option<(Currency, IndexId)> {
+        let idx: IndexId = idx_str.trim().parse().ok()?;
+        if let Ok(meta) = equity_index(reference, &idx) {
+            return Some((meta.currency, idx));
+        }
+        if let Ok(stk) = single_stock(reference, &idx) {
+            return Some((stk.currency, idx));
+        }
+        if let Ok(cid) = idx_str.trim().parse::<ConventionId>()
+            && let Ok(opt) = listed_option_contract(reference, &cid)
+        {
+            return Some((opt.currency, opt.underlying.clone()));
+        }
+        None
+    };
+
+    match spec {
+        TradePayloadSpec::IborSwap {
+            convention,
+            second_convention,
+            ..
+        } => {
+            if let Some((ccy, idx)) = resolve_conv(convention) {
+                hints.primary_currency = Some(ccy);
+                hints.primary_index = Some(idx);
+            }
+            if let Some(sec) = second_convention
+                && let Some((_, sec_idx)) = resolve_conv(sec)
+            {
+                hints.secondary_index = Some(sec_idx);
+            }
+        }
+        TradePayloadSpec::Ois { convention, .. }
+        | TradePayloadSpec::Deposit { convention, .. }
+        | TradePayloadSpec::Fra { convention, .. }
+        | TradePayloadSpec::Frn { convention, .. }
+        | TradePayloadSpec::Swaption { convention, .. }
+        | TradePayloadSpec::CapFloor { convention, .. }
+        | TradePayloadSpec::CmsSwap { convention, .. }
+        | TradePayloadSpec::StirFuture { convention, .. }
+        | TradePayloadSpec::StirFutureOption { convention, .. }
+        | TradePayloadSpec::CmsCapFloor { convention, .. }
+        | TradePayloadSpec::CmsSpreadOption { convention, .. } => {
+            if let Some((ccy, idx)) = resolve_conv(convention) {
+                hints.primary_currency = Some(ccy);
+                hints.primary_index = Some(idx);
+            }
+        }
+        TradePayloadSpec::FixedBond { currency, .. }
+        | TradePayloadSpec::Bill { currency, .. }
+        | TradePayloadSpec::BondRepo { currency, .. }
+        | TradePayloadSpec::ZeroCouponSwap { currency, .. }
+        | TradePayloadSpec::BondAssetSwap { currency, .. }
+        | TradePayloadSpec::BondFuture { currency, .. }
+        | TradePayloadSpec::BondFutureOption { currency, .. }
+        | TradePayloadSpec::ZcInflationSwap { currency, .. }
+        | TradePayloadSpec::YoyInflationSwap { currency, .. }
+        | TradePayloadSpec::InflationLinkedBond { currency, .. }
+        | TradePayloadSpec::InflationCapFloor { currency, .. } => {
+            hints.primary_currency = Currency::new(currency).ok();
+        }
+        TradePayloadSpec::FxForward { pair, .. }
+        | TradePayloadSpec::FxSwap { pair, .. }
+        | TradePayloadSpec::FxOption { pair, .. }
+        | TradePayloadSpec::FxDigital { pair, .. }
+        | TradePayloadSpec::FxNdf { pair, .. } => {
+            if let Some((q, b)) = resolve_pair(pair) {
+                hints.primary_currency = Some(q);
+                hints.secondary_currency = Some(b);
+            }
+        }
+        TradePayloadSpec::FxDeposit { currency, .. } => {
+            hints.primary_currency = Currency::new(currency).ok();
+        }
+        TradePayloadSpec::CrossCurrencySwap {
+            base_ois_convention,
+            quote_ois_convention,
+            ..
+        }
+        | TradePayloadSpec::MtmCrossCurrencySwap {
+            base_ois_convention,
+            quote_ois_convention,
+            ..
+        } => {
+            if let Some((q_ccy, q_idx)) = resolve_conv(quote_ois_convention) {
+                hints.primary_currency = Some(q_ccy);
+                hints.primary_index = Some(q_idx);
+            }
+            if let Some((b_ccy, b_idx)) = resolve_conv(base_ois_convention) {
+                hints.secondary_currency = Some(b_ccy);
+                hints.secondary_index = Some(b_idx);
+            }
+        }
+        TradePayloadSpec::StandardCds { credit_id, .. }
+        | TradePayloadSpec::RiskyBond { credit_id, .. }
+        | TradePayloadSpec::CreditAssetSwap { credit_id, .. }
+        | TradePayloadSpec::CdsOption { credit_id, .. } => {
+            if let Ok(key) = parse_credit_curve_key(credit_id) {
+                hints.primary_currency = Some(key.currency);
+            }
+        }
+        TradePayloadSpec::IndexForward { index, .. }
+        | TradePayloadSpec::EquityTrs {
+            underlying: index, ..
+        }
+        | TradePayloadSpec::DividendSwap {
+            underlying: index, ..
+        }
+        | TradePayloadSpec::AmericanStockOption {
+            underlying: index, ..
+        }
+        | TradePayloadSpec::EquityBarrierOption {
+            underlying: index, ..
+        }
+        | TradePayloadSpec::EquityLinkedNote {
+            underlying: index, ..
+        }
+        | TradePayloadSpec::EquityAccumulator {
+            underlying: index, ..
+        }
+        | TradePayloadSpec::VarianceSwap {
+            underlying: index, ..
+        } => {
+            if let Some((ccy, eq_id)) = resolve_eq(index) {
+                hints.primary_currency = Some(ccy);
+                hints.equity_underlying = Some(eq_id);
+            }
+        }
+        TradePayloadSpec::IndexOption { contract_id, .. } => {
+            if let Some((ccy, eq_id)) = resolve_eq(contract_id) {
+                hints.primary_currency = Some(ccy);
+                hints.equity_underlying = Some(eq_id);
+            }
+        }
+        _ => {}
+    }
+    hints
+}
+
 // ---------------------------------------------------------------------------
 // Market resolution entry point for all specialized `TradePayloadSpec` variants
 // ---------------------------------------------------------------------------
@@ -2241,12 +2582,13 @@ pub(crate) fn resolve_payload(
     quantity: f64,
     spec: &TradePayloadSpec,
     market: &Market,
+    engine: &EngineMarket<f64>,
+    overrides: Option<&crate::policy::ConventionOverridesSpec>,
     diagnostics: &mut Diagnostics,
 ) -> Result<ResolvedPayloadTuple> {
     validate_payload_static(spec)?;
     let reference = market.conventions();
     let context = market.engine_context();
-    let engine = market.engine_market();
     let allow_prov = market.allow_provisional();
     let mut validation = ValidationReport::new();
 
@@ -2263,13 +2605,13 @@ pub(crate) fn resolve_payload(
             let conv_id: ConventionId = convention
                 .parse()
                 .map_err(|e: tenorquant_core::Error| single_err("convention", e.to_string()))?;
-            let conv = reference
+            let raw_conv = reference
                 .get::<InstrumentConventionCatalogue>(&conv_id)
                 .map_err(|e| single_err("convention", e.to_string()))?;
             enforce_convention_verification(
-                conv.status,
+                raw_conv.status,
                 "rates convention",
-                conv.id.as_str(),
+                raw_conv.id.as_str(),
                 "trade.convention",
                 allow_prov,
                 &mut validation,
@@ -2278,6 +2620,7 @@ pub(crate) fn resolve_payload(
             if !validation.is_empty() {
                 return Err(Error::Validation(validation));
             }
+            let conv = crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
             let tenor_parsed: Tenor = tenor
                 .parse()
                 .map_err(|e: tenorquant_core::Error| single_err("tenor", e.to_string()))?;
@@ -2289,109 +2632,159 @@ pub(crate) fn resolve_payload(
                     sec_raw.parse().map_err(|e: tenorquant_core::Error| {
                         single_err("second_convention", e.to_string())
                     })?;
-                let sec_conv = reference
+                let sec_conv_raw = reference
                     .get::<InstrumentConventionCatalogue>(&sec_id)
                     .map_err(|e| single_err("second_convention", e.to_string()))?;
-                let ois1 = Ois::from_convention(
-                    &conv,
-                    OisTrade {
-                        date: t_date,
-                        tenor: tenor_parsed,
-                        fixed_rate: 0.0,
-                        notional: *notional,
-                        currency: ccy,
-                        pay_fixed: true,
-                    },
-                    reference,
-                )?;
-                let ois2 = Ois::from_convention(
-                    &sec_conv,
-                    OisTrade {
-                        date: t_date,
-                        tenor: tenor_parsed,
-                        fixed_rate: 0.0,
-                        notional: *notional,
-                        currency: ccy,
-                        pay_fixed: true,
-                    },
-                    reference,
-                )?;
-                let qk = dummy_key(conv.id.as_str(), tenor_parsed, Measure::Spread)?;
-                let mut probe = BasisSwap {
-                    first: ois1.floating.clone(),
-                    second: ois2.floating.clone(),
-                    spread_on_first: true,
-                    spread: 0.0,
-                    quote_key: qk.clone(),
-                };
-                probe.first.fixing.spread_handling = SpreadHandling::FlatCompounding;
-                let par = probe.par_spread(engine, context)?;
-                let sp = fixed_or_spread.unwrap_or(par);
-                let mut first_leg = ois1.floating;
-                first_leg.spread = sp;
-                first_leg.fixing.spread_handling = SpreadHandling::FlatCompounding;
-                let basis = BasisSwap {
-                    first: first_leg,
-                    second: ois2.floating,
-                    spread_on_first: true,
-                    spread: sp,
-                    quote_key: qk,
-                };
-                let sign = if *pay_first { -1.0 } else { 1.0 };
-                Ok((
-                    Instrument::new(ScaledPriceable {
-                        inner: basis,
-                        scale: sign,
-                    }),
-                    ccy,
-                    Some(par),
-                    None,
-                    None,
-                ))
-            } else {
-                // Fixed-vs-float swap: use convention (OIS or IRS fallback onto OIS projection curve)
-                let build_swap = |rate: f64| -> tenorquant_market::Result<Ois> {
-                    if conv.rfr_fixing.is_some() {
-                        Ois::from_convention(
-                            &conv,
+                let mut sec_conv = sec_conv_raw.as_ref().clone();
+                if let Some(ov) = overrides {
+                    if let Some(f2) = ov.floating_frequency {
+                        sec_conv.floating_frequency = f2;
+                    }
+                    if let Some(dc2) = ov.floating_day_count {
+                        sec_conv.floating_day_count = dc2;
+                    }
+                }
+                let build_float_leg = |c: &tenorquant_rates::InstrumentConvention| -> tenorquant_market::Result<FlexibleFloatLeg> {
+                    if c.rfr_fixing.is_some() {
+                        let mut ois = Ois::from_convention(
+                            c,
                             OisTrade {
                                 date: t_date,
                                 tenor: tenor_parsed,
-                                fixed_rate: rate,
+                                fixed_rate: 0.0,
                                 notional: *notional,
                                 currency: ccy,
-                                pay_fixed: *pay_first,
+                                pay_fixed: true,
                             },
                             reference,
-                        )
-                    } else {
-                        let fallback_id: ConventionId = match ccy.code().as_str() {
-                            "EUR" => "EUR.ESTR.OIS",
-                            "GBP" => "GBP.SONIA.OIS",
-                            "JPY" => "JPY.TONA.OIS",
-                            _ => "USD.SOFR.OIS",
+                        )?;
+                        let not_sched = crate::policy::apply_schedule_and_notional_overrides(
+                            &mut ois.floating.schedule,
+                            *notional,
+                            overrides,
+                            reference,
+                        )?;
+                        if let Some(steps) = not_sched {
+                            ois = ois.with_notional_schedule(steps)?;
                         }
-                        .parse()?;
-                        let fb = reference.get::<InstrumentConventionCatalogue>(&fallback_id)?;
-                        Ois::from_convention(
-                            &fb,
+                        Ok(FlexibleFloatLeg::Rfr(ois.floating))
+                    } else {
+                        let mut irs = FixedVsIborSwap::from_convention(
+                            c,
                             OisTrade {
                                 date: t_date,
                                 tenor: tenor_parsed,
-                                fixed_rate: rate,
+                                fixed_rate: 0.0,
                                 notional: *notional,
                                 currency: ccy,
-                                pay_fixed: *pay_first,
+                                pay_fixed: true,
                             },
                             reference,
-                        )
+                        )?;
+                        let not_sched = crate::policy::apply_schedule_and_notional_overrides(
+                            &mut irs.floating.schedule,
+                            *notional,
+                            overrides,
+                            reference,
+                        )?;
+                        if let Some(steps) = not_sched {
+                            irs = irs.with_notional_schedule(steps)?;
+                        }
+                        Ok(FlexibleFloatLeg::Ibor(irs.floating))
                     }
                 };
-                let probe = build_swap(fixed_or_spread.unwrap_or(0.0))?;
+                let leg1 = build_float_leg(&conv)?;
+                let leg2 = build_float_leg(&sec_conv)?;
+                let probe = FlexibleBasisSwap {
+                    first: leg1.clone(),
+                    second: leg2.clone(),
+                    pay_first: *pay_first,
+                };
+                let par = probe.par_spread(engine, context)?;
+                let sp = fixed_or_spread.unwrap_or(par);
+                let basis = FlexibleBasisSwap {
+                    first: leg1.with_spread(sp),
+                    second: leg2,
+                    pay_first: *pay_first,
+                };
+                Ok((Instrument::new(basis), ccy, Some(par), None, None))
+            } else if conv.rfr_fixing.is_some() {
+                let build_ois = |rate: f64| -> tenorquant_market::Result<Ois> {
+                    let mut swap = Ois::from_convention(
+                        &conv,
+                        OisTrade {
+                            date: t_date,
+                            tenor: tenor_parsed,
+                            fixed_rate: rate,
+                            notional: *notional,
+                            currency: ccy,
+                            pay_fixed: *pay_first,
+                        },
+                        reference,
+                    )?;
+                    let _ = crate::policy::apply_schedule_and_notional_overrides(
+                        &mut swap.fixed.schedule,
+                        *notional,
+                        overrides,
+                        reference,
+                    )?;
+                    let not_sched = crate::policy::apply_schedule_and_notional_overrides(
+                        &mut swap.floating.schedule,
+                        *notional,
+                        overrides,
+                        reference,
+                    )?;
+                    if let Some(steps) = not_sched {
+                        swap = swap.with_notional_schedule(steps)?;
+                    }
+                    Ok(swap)
+                };
+                let probe = build_ois(fixed_or_spread.unwrap_or(0.0))?;
                 let par = probe.par_rate(engine, context)?;
                 let swap = match fixed_or_spread {
                     Some(_) => probe,
-                    None => build_swap(par)?,
+                    None => build_ois(par)?,
+                };
+                Ok((Instrument::new(swap), ccy, Some(par), None, None))
+            } else {
+                // Fixed-vs-IBOR / Term-Rate IRS: projects floating coupons off `conv.index` curve
+                // (or falls back to domestic discount curve when no separate IBOR curve is calibrated)
+                // while preserving the exact IBOR fixed & floating leg schedules and day-counts!
+                let build_irs = |rate: f64| -> tenorquant_market::Result<FallbackForecastIborSwap> {
+                    let mut swap = FixedVsIborSwap::from_convention(
+                        &conv,
+                        OisTrade {
+                            date: t_date,
+                            tenor: tenor_parsed,
+                            fixed_rate: rate,
+                            notional: *notional,
+                            currency: ccy,
+                            pay_fixed: *pay_first,
+                        },
+                        reference,
+                    )?;
+                    let _ = crate::policy::apply_schedule_and_notional_overrides(
+                        &mut swap.fixed.schedule,
+                        *notional,
+                        overrides,
+                        reference,
+                    )?;
+                    let not_sched = crate::policy::apply_schedule_and_notional_overrides(
+                        &mut swap.floating.schedule,
+                        *notional,
+                        overrides,
+                        reference,
+                    )?;
+                    if let Some(steps) = not_sched {
+                        swap = swap.with_notional_schedule(steps)?;
+                    }
+                    Ok(FallbackForecastIborSwap { swap })
+                };
+                let probe = build_irs(fixed_or_spread.unwrap_or(0.0))?;
+                let par = probe.par_rate(engine, context)?;
+                let swap = match fixed_or_spread {
+                    Some(_) => probe,
+                    None => build_irs(par)?,
                 };
                 Ok((Instrument::new(swap), ccy, Some(par), None, None))
             }

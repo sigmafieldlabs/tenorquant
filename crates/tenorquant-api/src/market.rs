@@ -28,18 +28,20 @@ use tenorquant_equity::{
 };
 use tenorquant_fx::{
     CrossCurrencySwap, FxOptionConventionCatalogue, FxSmileObservable, FxSmileSurfaceBuilder,
-    FxSpotQuote, RfrXcsTrade, fx_vol_surface,
+    FxSpotQuote, RfrXcsTrade, fx_vol_surface, fx_vol_surface_by_id,
 };
 use tenorquant_market::{
     CalibrationInstrument, ChainSolveResult, Curve, CurveId, CurveSpec, CurveValueKind,
     FxSpotBuilder, InterpolationMethod, Market as EngineMarket, MarketBuilder, MarketContext,
-    MarketObjectBuilder, NodeCurve, SabrParameters, SolverAlgorithm, SolverDiagnostics,
-    SolverOptions, SolverProgram, SolverStage, VolatilityId, VolatilityModel, fx_forward_curve,
-    fx_settlement_calendar, fx_settlement_date, fx_spot, solve_chain,
+    MarketObjectBuilder, MarketObjectId, NodeCurve, NodeCurveBuilder, SabrParameters,
+    SolverAlgorithm, SolverDiagnostics, SolverOptions, SolverProgram, SolverStage, VolatilityId,
+    VolatilityModel, fx_forward_curve, fx_settlement_calendar, fx_settlement_date, fx_spot,
+    solve_chain,
 };
 use tenorquant_rates::{
     CapFloor, CapFloorKind, CapletObservation, CapletSurfaceBuilder, CapletSurfaceSpec,
-    ClearingProfileCatalogue, CpiCurveBuilder, CpiInterpolation, InflationObservation,
+    ClearingProfileCatalogue, CpiCurveBuilder, CpiInterpolation, FORECAST_ROUTING_ID,
+    FixedVsIborSwap, ForecastRouting, ForecastRoutingKind, InflationObservation,
     InstrumentConvention, InstrumentConventionCatalogue, Ois, OisTrade, RateCurveBuilder,
     RateCurveSpec, ReferenceMonth, SpreadHandling, Swaption, SwaptionAtmCubeBuilder,
     SwaptionAtmCubeSpec, SwaptionSettlement, SwaptionStrike, SwaptionTrade,
@@ -135,6 +137,250 @@ impl<T: Real> MarketObjectBuilder<T> for CollateralCurveBuilder {
     }
 }
 
+/// Pillar input value convention for [`MarketStageSpec::DirectRateCurve`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum DirectRateInputKind {
+    /// Zero-rate pillars (`ZERO:<CURVE_ID>:<PILLAR>`).
+    #[default]
+    ZeroRate,
+    /// Raw discount-factor pillars (`DF:<CURVE_ID>:<PILLAR>`).
+    DiscountFactor,
+}
+
+/// Zero-rate compounding convention for [`MarketStageSpec::DirectRateCurve`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum ZeroCompoundingKind {
+    /// Continuously compounded (`DF = exp(-r * t)`).
+    #[default]
+    Continuous,
+    /// Annually compounded (`DF = (1 + r)^(-t)`).
+    Annual,
+    /// Semi-annually compounded (`DF = (1 + r/2)^(-2*t)`).
+    SemiAnnual,
+    /// Simply compounded (`DF = 1 / (1 + r * t)`).
+    Simple,
+}
+
+/// Pillar input value convention for [`MarketStageSpec::DirectCreditCurve`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum DirectCreditInputKind {
+    /// Average continuously compounded hazard-rate pillars (`HAZARD:<CREDIT_ID>:<PILLAR>`).
+    #[default]
+    HazardRate,
+    /// Direct survival-probability pillars (`SURV:<CREDIT_ID>:<PILLAR>`).
+    SurvivalProbability,
+}
+
+struct DirectRateCurveBuilder {
+    base: NodeCurveBuilder,
+    curve_id: CurveId,
+    route_indices: Vec<IndexId>,
+}
+
+impl DirectRateCurveBuilder {
+    fn new(
+        spec: CurveSpec,
+        route_indices: Vec<IndexId>,
+        initial_values: Vec<f64>,
+    ) -> tenorquant_market::Result<Self> {
+        let curve_id = spec.id.clone();
+        let base = NodeCurveBuilder::new(spec, initial_values)?;
+        Ok(Self {
+            base,
+            curve_id,
+            route_indices,
+        })
+    }
+}
+
+impl<T: Real> MarketObjectBuilder<T> for DirectRateCurveBuilder {
+    fn variables(&self) -> &[VariableId] {
+        <NodeCurveBuilder as MarketObjectBuilder<T>>::variables(&self.base)
+    }
+
+    fn initial_values(&self) -> &[f64] {
+        <NodeCurveBuilder as MarketObjectBuilder<T>>::initial_values(&self.base)
+    }
+
+    fn build(
+        &self,
+        parameters: &[T],
+        market: &mut MarketBuilder<T>,
+        context: &MarketContext,
+    ) -> tenorquant_market::Result<()> {
+        <NodeCurveBuilder as MarketObjectBuilder<T>>::build(
+            &self.base, parameters, market, context,
+        )?;
+        if !self.route_indices.is_empty() {
+            let route_id = MarketObjectId::new(FORECAST_ROUTING_ID)?;
+            market.update_object::<ForecastRoutingKind>(
+                route_id,
+                ForecastRouting::new,
+                |routing| {
+                    for idx in &self.route_indices {
+                        routing.insert(idx.clone(), self.curve_id.clone());
+                    }
+                },
+            );
+        }
+        Ok(())
+    }
+}
+
+/// Direct pillar observable for pre-bootstrapped zero-rate or discount-factor curves.
+#[derive(Debug, Clone)]
+pub struct DirectRatePillarInstrument {
+    /// Target curve identifier.
+    pub curve_id: CurveId,
+    /// Pillar date.
+    pub node_date: Date,
+    /// Year fraction from valuation date under the curve day count.
+    pub year_fraction: f64,
+    /// Input pillar quantity (`ZeroRate` or `DiscountFactor`).
+    pub input_kind: DirectRateInputKind,
+    /// Zero-rate compounding convention.
+    pub compounding: ZeroCompoundingKind,
+    /// Canonical quote key (`ZERO:<ID>:<PILLAR>` or `DF:<ID>:<PILLAR>`).
+    pub quote_key: QuoteKey,
+}
+
+impl<T: Real> CalibrationInstrument<T> for DirectRatePillarInstrument {
+    fn key(&self) -> &QuoteKey {
+        &self.quote_key
+    }
+
+    fn value(
+        &self,
+        market: &EngineMarket<T>,
+        _context: &MarketContext,
+    ) -> tenorquant_market::Result<T> {
+        let df = market.curve(&self.curve_id)?.value(self.node_date)?;
+        match self.input_kind {
+            DirectRateInputKind::DiscountFactor => Ok(df),
+            DirectRateInputKind::ZeroRate => match self.compounding {
+                ZeroCompoundingKind::Continuous => {
+                    Ok(-(df.ln()?) / T::from_f64(self.year_fraction))
+                }
+                ZeroCompoundingKind::Annual => {
+                    Ok(df.powf(-1.0 / self.year_fraction)? - T::from_f64(1.0))
+                }
+                ZeroCompoundingKind::SemiAnnual => {
+                    Ok((df.powf(-0.5 / self.year_fraction)? - T::from_f64(1.0)) * T::from_f64(2.0))
+                }
+                ZeroCompoundingKind::Simple => Ok((T::from_f64(1.0) / df - T::from_f64(1.0))
+                    / T::from_f64(self.year_fraction)),
+            },
+        }
+    }
+}
+
+/// Direct pillar observable for pre-bootstrapped credit hazard-rate or survival curves.
+#[derive(Debug, Clone)]
+pub struct DirectCreditPillarInstrument {
+    /// Target survival curve identifier.
+    pub curve_id: CurveId,
+    /// Pillar date.
+    pub node_date: Date,
+    /// Year fraction from valuation date.
+    pub year_fraction: f64,
+    /// Input pillar quantity (`HazardRate` or `SurvivalProbability`).
+    pub input_kind: DirectCreditInputKind,
+    /// Canonical quote key (`HAZARD:<CREDIT_ID>:<PILLAR>` or `SURV:<CREDIT_ID>:<PILLAR>`).
+    pub quote_key: QuoteKey,
+}
+
+impl<T: Real> CalibrationInstrument<T> for DirectCreditPillarInstrument {
+    fn key(&self) -> &QuoteKey {
+        &self.quote_key
+    }
+
+    fn value(
+        &self,
+        market: &EngineMarket<T>,
+        _context: &MarketContext,
+    ) -> tenorquant_market::Result<T> {
+        let surv = market.curve(&self.curve_id)?.value(self.node_date)?;
+        match self.input_kind {
+            DirectCreditInputKind::SurvivalProbability => Ok(surv),
+            DirectCreditInputKind::HazardRate => {
+                Ok(-(surv.ln()?) / T::from_f64(self.year_fraction))
+            }
+        }
+    }
+}
+
+/// Benchmark IBOR swap calibration instrument optionally discounting on an explicit named curve.
+#[derive(Debug, Clone)]
+pub struct BenchmarkIborSwap {
+    /// Underlying fixed-vs-IBOR swap.
+    pub swap: FixedVsIborSwap,
+    /// Optional explicit discount curve ID override.
+    pub discount_curve_override: Option<CurveId>,
+}
+
+impl<T: Real> CalibrationInstrument<T> for BenchmarkIborSwap {
+    fn key(&self) -> &QuoteKey {
+        <FixedVsIborSwap as CalibrationInstrument<T>>::key(&self.swap)
+    }
+
+    fn value(
+        &self,
+        market: &EngineMarket<T>,
+        context: &MarketContext,
+    ) -> tenorquant_market::Result<T> {
+        if let Some(disc_id) = &self.discount_curve_override {
+            let ccy = self.swap.fixed.currency;
+            let _ = market.curve(disc_id)?;
+            let routed = market
+                .to_builder()
+                .with_discount_route(ccy, ccy, disc_id.clone())
+                .build()?;
+            self.swap.par_rate(&routed, context)
+        } else {
+            self.swap.par_rate(market, context)
+        }
+    }
+}
+
+/// Strike-space FX implied volatility observable for [`MarketStageSpec::FxStrikeVolSurface`].
+#[derive(Debug, Clone)]
+pub struct FxStrikeVolObservable {
+    /// Surface identifier.
+    pub surface_id: VolatilityId,
+    /// Currency pair.
+    pub pair: CurrencyPair,
+    /// Option expiry date.
+    pub expiry: Date,
+    /// Option delivery date.
+    pub delivery: Date,
+    /// Option strike.
+    pub strike: f64,
+    /// Canonical quote key (`FXSTRIKE:<PAIR>:<EXPIRY>:<STRIKE>`).
+    pub quote_key: QuoteKey,
+}
+
+impl<T: Real> CalibrationInstrument<T> for FxStrikeVolObservable {
+    fn key(&self) -> &QuoteKey {
+        &self.quote_key
+    }
+
+    fn value(
+        &self,
+        market: &EngineMarket<T>,
+        _context: &MarketContext,
+    ) -> tenorquant_market::Result<T> {
+        let forward = fx_forward_curve(market, &self.pair)?.value(self.delivery)?;
+        let surface = fx_vol_surface_by_id(market, &self.surface_id)?;
+        surface.volatility(self.expiry, forward, T::from_f64(self.strike))
+    }
+}
+
 /// Validated rate-curve calibration stage recipe and benchmark instruments.
 #[derive(Clone)]
 pub struct ValidatedRateCurve {
@@ -144,6 +390,64 @@ pub struct ValidatedRateCurve {
     pub initial_values: Vec<f64>,
     /// Benchmark OIS calibration instruments.
     pub instruments: Vec<Ois>,
+}
+
+/// Validated IBOR / term-rate projection curve stage recipe.
+#[derive(Clone)]
+pub struct ValidatedIborCurve {
+    /// Rate curve specification and index metadata.
+    pub spec: RateCurveSpec,
+    /// Initial solver node guesses.
+    pub initial_values: Vec<f64>,
+    /// Benchmark fixed-vs-IBOR swap calibration instruments.
+    pub instruments: Vec<BenchmarkIborSwap>,
+}
+
+/// Validated direct pre-bootstrapped zero-rate or discount-factor curve stage recipe.
+#[derive(Clone)]
+pub struct ValidatedDirectRateCurve {
+    /// Curve specification.
+    pub spec: CurveSpec,
+    /// Indices routed to this curve in `ForecastRouting`.
+    pub route_indices: Vec<IndexId>,
+    /// Initial solver node guesses.
+    pub initial_values: Vec<f64>,
+    /// Direct pillar observables.
+    pub instruments: Vec<DirectRatePillarInstrument>,
+}
+
+/// Validated direct pre-bootstrapped credit hazard/survival curve stage recipe.
+#[derive(Clone)]
+pub struct ValidatedDirectCreditCurve {
+    /// Survival probability curve specification.
+    pub spec: CurveSpec,
+    /// Canonical four-part credit curve key.
+    pub key: CreditCurveKey,
+    /// Recovery rate metadata.
+    pub recovery_rate: f64,
+    /// Initial survival node guesses.
+    pub initial_values: Vec<f64>,
+    /// Direct pillar observables.
+    pub instruments: Vec<DirectCreditPillarInstrument>,
+}
+
+/// Validated strike-grid FX SABR volatility surface stage recipe.
+#[derive(Clone)]
+pub struct ValidatedFxStrikeVolSurface {
+    /// Surface identifier in the calibrated market.
+    pub id: VolatilityId,
+    /// Quoted currency pair.
+    pub pair: CurrencyPair,
+    /// Surface valuation date.
+    pub valuation_date: Date,
+    /// Time-to-expiry day-count convention.
+    pub day_count: DayCount,
+    /// Paired `(expiry_date, delivery_date)` pillars.
+    pub expiry_deliveries: Vec<(Date, Date)>,
+    /// Initial per-slice SABR parameters.
+    pub initial_sabr: Vec<SabrParameters<f64>>,
+    /// Strike-vol calibration observables.
+    pub instruments: Vec<FxStrikeVolObservable>,
 }
 
 /// Validated FX spot calibration entry.
@@ -312,18 +616,26 @@ pub struct MarketRecipe {
     pub options: SolverOptions,
     /// Rate discount/projection curves calibrated in this market.
     pub rate_curves: Vec<ValidatedRateCurve>,
+    /// Direct pre-bootstrapped zero-rate or discount-factor curves calibrated in stage 1.
+    pub direct_rate_curves: Vec<ValidatedDirectRateCurve>,
+    /// Multi-curve IBOR / term-rate projection curves calibrated after OIS discount curves.
+    pub ibor_curves: Vec<ValidatedIborCurve>,
     /// FX spot rates calibrated in this market.
     pub fx_spots: Vec<ValidatedFxSpot>,
     /// Cross-currency collateral discount curves calibrated in this market.
     pub xcs_curves: Vec<ValidatedXcsCurve>,
     /// Credit survival curves calibrated in this market.
     pub cds_curves: Vec<ValidatedCdsCurve>,
+    /// Direct pre-bootstrapped credit hazard/survival curves calibrated in this market.
+    pub direct_credit_curves: Vec<ValidatedDirectCreditCurve>,
     /// Swaption ATM volatility cubes calibrated in this market.
     pub swaption_cubes: Vec<ValidatedSwaptionCube>,
     /// Caplet volatility surfaces calibrated in this market.
     pub caplet_surfaces: Vec<ValidatedCapletSurface>,
     /// FX SABR smile surfaces calibrated in this market.
     pub fx_vol_surfaces: Vec<ValidatedFxVolSurface>,
+    /// FX strike-grid SABR surfaces calibrated in this market.
+    pub fx_strike_vol_surfaces: Vec<ValidatedFxStrikeVolSurface>,
     /// Equity spot levels calibrated in this market.
     pub equity_spots: Vec<ValidatedEquitySpot>,
     /// Equity implied dividend/repo curves calibrated in this market.
@@ -345,7 +657,7 @@ impl MarketRecipe {
         let mut stages = Vec::new();
         let mut stage_idx = 0_usize;
 
-        if !self.rate_curves.is_empty() {
+        if !self.rate_curves.is_empty() || !self.direct_rate_curves.is_empty() {
             let mut builders: Vec<Arc<dyn MarketObjectBuilder<T>>> = Vec::new();
             let mut instruments: Vec<Arc<dyn CalibrationInstrument<T>>> = Vec::new();
             for rc in &self.rate_curves {
@@ -357,6 +669,16 @@ impl MarketRecipe {
                     instruments.push(Arc::new(ois.clone()));
                 }
             }
+            for drc in &self.direct_rate_curves {
+                builders.push(Arc::new(DirectRateCurveBuilder::new(
+                    drc.spec.clone(),
+                    drc.route_indices.clone(),
+                    drc.initial_values.clone(),
+                )?));
+                for inst in &drc.instruments {
+                    instruments.push(Arc::new(inst.clone()));
+                }
+            }
             let mut program = SolverProgram::new(builders, instruments)?
                 .with_options(self.algorithm, self.options);
             if let Some(warm) = warm_parameters.and_then(|all| all.get(stage_idx)) {
@@ -364,6 +686,28 @@ impl MarketRecipe {
             }
             let snap = stage_snapshot(full_snapshot, &program.required_quotes())?;
             stages.push(SolverStage::new("rates", program, snap));
+            stage_idx += 1;
+        }
+
+        if !self.ibor_curves.is_empty() {
+            let mut builders: Vec<Arc<dyn MarketObjectBuilder<T>>> = Vec::new();
+            let mut instruments: Vec<Arc<dyn CalibrationInstrument<T>>> = Vec::new();
+            for ic in &self.ibor_curves {
+                builders.push(Arc::new(RateCurveBuilder::new(
+                    ic.spec.clone(),
+                    ic.initial_values.clone(),
+                )?));
+                for swap in &ic.instruments {
+                    instruments.push(Arc::new(swap.clone()));
+                }
+            }
+            let mut program = SolverProgram::new(builders, instruments)?
+                .with_options(self.algorithm, self.options);
+            if let Some(warm) = warm_parameters.and_then(|all| all.get(stage_idx)) {
+                program = program.warm_start(warm)?;
+            }
+            let snap = stage_snapshot(full_snapshot, &program.required_quotes())?;
+            stages.push(SolverStage::new("ibor_rates", program, snap));
             stage_idx += 1;
         }
 
@@ -384,7 +728,10 @@ impl MarketRecipe {
             stage_idx += 1;
         }
 
-        if !self.xcs_curves.is_empty() || !self.cds_curves.is_empty() {
+        if !self.xcs_curves.is_empty()
+            || !self.cds_curves.is_empty()
+            || !self.direct_credit_curves.is_empty()
+        {
             let mut builders: Vec<Arc<dyn MarketObjectBuilder<T>>> = Vec::new();
             let mut instruments: Vec<Arc<dyn CalibrationInstrument<T>>> = Vec::new();
             for xcs in &self.xcs_curves {
@@ -405,6 +752,16 @@ impl MarketRecipe {
                     cds.initial_values.clone(),
                 )?));
                 for inst in &cds.instruments {
+                    instruments.push(Arc::new(inst.clone()));
+                }
+            }
+            for dcc in &self.direct_credit_curves {
+                builders.push(Arc::new(SurvivalCurveBuilder::new(
+                    dcc.spec.clone(),
+                    dcc.key.clone(),
+                    dcc.initial_values.clone(),
+                )?));
+                for inst in &dcc.instruments {
                     instruments.push(Arc::new(inst.clone()));
                 }
             }
@@ -449,7 +806,7 @@ impl MarketRecipe {
             stage_idx += 1;
         }
 
-        if !self.fx_vol_surfaces.is_empty() {
+        if !self.fx_vol_surfaces.is_empty() || !self.fx_strike_vol_surfaces.is_empty() {
             let mut builders: Vec<Arc<dyn MarketObjectBuilder<T>>> = Vec::new();
             let mut instruments: Vec<Arc<dyn CalibrationInstrument<T>>> = Vec::new();
             for fv in &self.fx_vol_surfaces {
@@ -462,6 +819,19 @@ impl MarketRecipe {
                     &fv.initial_sabr,
                 )?));
                 for inst in &fv.instruments {
+                    instruments.push(Arc::new(inst.clone()));
+                }
+            }
+            for fsv in &self.fx_strike_vol_surfaces {
+                builders.push(Arc::new(FxSmileSurfaceBuilder::new(
+                    fsv.id.clone(),
+                    fsv.pair,
+                    fsv.valuation_date,
+                    fsv.day_count,
+                    fsv.expiry_deliveries.clone(),
+                    &fsv.initial_sabr,
+                )?));
+                for inst in &fsv.instruments {
                     instruments.push(Arc::new(inst.clone()));
                 }
             }
@@ -611,7 +981,7 @@ impl MarketRecipe {
         let mut builder = MarketBuilder::<f64>::new().with_fixings(fixings);
         let mut stage_idx = 0_usize;
 
-        if !self.rate_curves.is_empty() {
+        if !self.rate_curves.is_empty() || !self.direct_rate_curves.is_empty() {
             let params = stage_parameters.get(stage_idx).ok_or_else(|| {
                 tenorquant_market::Error::InvalidSpecification(
                     "missing rate stage parameters".into(),
@@ -624,6 +994,42 @@ impl MarketRecipe {
                 let slice = params.get(offset..offset + len).ok_or_else(|| {
                     tenorquant_market::Error::InvalidSpecification(
                         "rate parameter slice out of bounds".into(),
+                    )
+                })?;
+                obj.build(slice, &mut builder, context)?;
+                offset += len;
+            }
+            for drc in &self.direct_rate_curves {
+                let obj = DirectRateCurveBuilder::new(
+                    drc.spec.clone(),
+                    drc.route_indices.clone(),
+                    drc.initial_values.clone(),
+                )?;
+                let len = MarketObjectBuilder::<f64>::variables(&obj).len();
+                let slice = params.get(offset..offset + len).ok_or_else(|| {
+                    tenorquant_market::Error::InvalidSpecification(
+                        "direct rate parameter slice out of bounds".into(),
+                    )
+                })?;
+                obj.build(slice, &mut builder, context)?;
+                offset += len;
+            }
+            stage_idx += 1;
+        }
+
+        if !self.ibor_curves.is_empty() {
+            let params = stage_parameters.get(stage_idx).ok_or_else(|| {
+                tenorquant_market::Error::InvalidSpecification(
+                    "missing ibor_rates stage parameters".into(),
+                )
+            })?;
+            let mut offset = 0_usize;
+            for ic in &self.ibor_curves {
+                let obj = RateCurveBuilder::new(ic.spec.clone(), ic.initial_values.clone())?;
+                let len = MarketObjectBuilder::<f64>::variables(&obj).len();
+                let slice = params.get(offset..offset + len).ok_or_else(|| {
+                    tenorquant_market::Error::InvalidSpecification(
+                        "IBOR curve parameter slice out of bounds".into(),
                     )
                 })?;
                 obj.build(slice, &mut builder, context)?;
@@ -651,7 +1057,10 @@ impl MarketRecipe {
             stage_idx += 1;
         }
 
-        if !self.xcs_curves.is_empty() || !self.cds_curves.is_empty() {
+        if !self.xcs_curves.is_empty()
+            || !self.cds_curves.is_empty()
+            || !self.direct_credit_curves.is_empty()
+        {
             let params = stage_parameters.get(stage_idx).ok_or_else(|| {
                 tenorquant_market::Error::InvalidSpecification(
                     "missing dependent stage parameters".into(),
@@ -684,6 +1093,21 @@ impl MarketRecipe {
                 let slice = params.get(offset..offset + len).ok_or_else(|| {
                     tenorquant_market::Error::InvalidSpecification(
                         "CDS parameter slice out of bounds".into(),
+                    )
+                })?;
+                obj.build(slice, &mut builder, context)?;
+                offset += len;
+            }
+            for dcc in &self.direct_credit_curves {
+                let obj = SurvivalCurveBuilder::new(
+                    dcc.spec.clone(),
+                    dcc.key.clone(),
+                    dcc.initial_values.clone(),
+                )?;
+                let len = MarketObjectBuilder::<f64>::variables(&obj).len();
+                let slice = params.get(offset..offset + len).ok_or_else(|| {
+                    tenorquant_market::Error::InvalidSpecification(
+                        "direct credit parameter slice out of bounds".into(),
                     )
                 })?;
                 obj.build(slice, &mut builder, context)?;
@@ -724,7 +1148,7 @@ impl MarketRecipe {
             stage_idx += 1;
         }
 
-        if !self.fx_vol_surfaces.is_empty() {
+        if !self.fx_vol_surfaces.is_empty() || !self.fx_strike_vol_surfaces.is_empty() {
             let params = stage_parameters.get(stage_idx).ok_or_else(|| {
                 tenorquant_market::Error::InvalidSpecification(
                     "missing fx_vol stage parameters".into(),
@@ -744,6 +1168,24 @@ impl MarketRecipe {
                 let slice = params.get(offset..offset + len).ok_or_else(|| {
                     tenorquant_market::Error::InvalidSpecification(
                         "FX vol surface parameter slice out of bounds".into(),
+                    )
+                })?;
+                obj.build(slice, &mut builder, context)?;
+                offset += len;
+            }
+            for fsv in &self.fx_strike_vol_surfaces {
+                let obj = FxSmileSurfaceBuilder::new(
+                    fsv.id.clone(),
+                    fsv.pair,
+                    fsv.valuation_date,
+                    fsv.day_count,
+                    fsv.expiry_deliveries.clone(),
+                    &fsv.initial_sabr,
+                )?;
+                let len = MarketObjectBuilder::<f64>::variables(&obj).len();
+                let slice = params.get(offset..offset + len).ok_or_else(|| {
+                    tenorquant_market::Error::InvalidSpecification(
+                        "FX strike vol surface parameter slice out of bounds".into(),
                     )
                 })?;
                 obj.build(slice, &mut builder, context)?;
@@ -1246,6 +1688,69 @@ impl Market {
         Ok(self.inner.market_f64.curve(&cid)?.value(date)?)
     }
 
+    /// Queries the discount factor or curve value of any named `curve_id` on `date`.
+    ///
+    /// # Errors
+    ///
+    /// Propagates invalid curve ID, missing curve, or date-domain errors.
+    pub fn curve_discount_factor_by_id(&self, curve_id: &str, date: Date) -> Result<f64> {
+        let cid = CurveId::new(curve_id)?;
+        Ok(self.inner.market_f64.curve(&cid)?.value(date)?)
+    }
+
+    /// Queries the continuously compounded zero rate of any named `curve_id` on `date` using `day_count`.
+    ///
+    /// # Errors
+    ///
+    /// Propagates invalid curve ID, missing curve, or date-domain errors.
+    pub fn curve_zero_rate_by_id(
+        &self,
+        curve_id: &str,
+        date: Date,
+        day_count: DayCount,
+    ) -> Result<f64> {
+        let cid = CurveId::new(curve_id)?;
+        Ok(self
+            .inner
+            .market_f64
+            .curve(&cid)?
+            .zero_rate(date, day_count)?)
+    }
+
+    /// Returns all calibrated curve identifiers in deterministic order.
+    pub fn curve_ids(&self) -> Vec<String> {
+        self.inner
+            .market_f64
+            .curve_ids()
+            .map(ToString::to_string)
+            .collect()
+    }
+
+    /// Returns all registered `(index_id, curve_id)` forecast routes.
+    pub fn forecast_routes(&self) -> Vec<(String, String)> {
+        let Ok(id) = MarketObjectId::<ForecastRoutingKind>::new(FORECAST_ROUTING_ID) else {
+            return Vec::new();
+        };
+        let Ok(routing) = self.inner.market_f64.get::<ForecastRoutingKind>(&id) else {
+            return Vec::new();
+        };
+        routing
+            .routes()
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
+    }
+
+    /// Returns all registered `(cashflow_currency, collateral_currency, curve_id)` discount routes.
+    pub fn discount_routes(&self) -> Vec<(String, String, String)> {
+        self.inner
+            .market_f64
+            .discount_routes()
+            .iter()
+            .map(|((ccy, coll), cid)| (ccy.to_string(), coll.to_string(), cid.to_string()))
+            .collect()
+    }
+
     /// Renders a structured calibration tearsheet (80-column text and light/dark HTML + inline SVG).
     pub fn report(&self) -> Report {
         let as_of = self.as_of_date();
@@ -1720,12 +2225,48 @@ fn format_short_month(date: Date) -> String {
 struct RequestedRateCurve {
     convention: String,
     tenors: Vec<String>,
+    interpolation: Option<InterpolationMethod>,
+    day_count: Option<DayCount>,
+}
+
+struct RequestedIborCurve {
+    convention: String,
+    tenors: Vec<String>,
+    discount_curve: Option<String>,
+    interpolation: Option<InterpolationMethod>,
+}
+
+struct RequestedDirectRateCurve {
+    curve_id: String,
+    currency: Option<String>,
+    is_discount_default: bool,
+    route_index: Option<String>,
+    input_kind: DirectRateInputKind,
+    compounding: ZeroCompoundingKind,
+    day_count: Option<DayCount>,
+    interpolation: Option<InterpolationMethod>,
+    pillars: Vec<String>,
 }
 
 struct RequestedXcsCurve {
     base_ois_convention: String,
     quote_ois_convention: String,
     tenors: Vec<String>,
+    interpolation: Option<InterpolationMethod>,
+}
+
+struct RequestedDirectCreditCurve {
+    credit_id: String,
+    input_kind: DirectCreditInputKind,
+    recovery_rate: f64,
+    interpolation: Option<InterpolationMethod>,
+    pillars: Vec<String>,
+}
+
+struct RequestedFxStrikeVolSurface {
+    pair: String,
+    expiries: Vec<String>,
+    strikes: Vec<f64>,
 }
 
 struct RequestedCdsCurve {
@@ -1790,12 +2331,16 @@ pub struct MarketCalibrator {
     algorithm: SolverAlgorithm,
     options: SolverOptions,
     rate_curves: Vec<RequestedRateCurve>,
+    direct_rate_curves: Vec<RequestedDirectRateCurve>,
+    ibor_curves: Vec<RequestedIborCurve>,
     fx_spots: Vec<String>,
     xcs_curves: Vec<RequestedXcsCurve>,
     cds_curves: Vec<RequestedCdsCurve>,
+    direct_credit_curves: Vec<RequestedDirectCreditCurve>,
     swaption_cubes: Vec<RequestedSwaptionAtmCube>,
     caplet_surfaces: Vec<RequestedCapletSurface>,
     fx_vol_surfaces: Vec<RequestedFxVolSurface>,
+    fx_strike_vol_surfaces: Vec<RequestedFxStrikeVolSurface>,
     equity_spots: Vec<String>,
     equity_div_curves: Vec<RequestedEquityDivCurve>,
     equity_vol_surfaces: Vec<RequestedEquityVolSurface>,
@@ -1812,12 +2357,16 @@ impl MarketCalibrator {
             algorithm: SolverAlgorithm::LevenbergMarquardt,
             options: SolverOptions::default(),
             rate_curves: Vec::new(),
+            direct_rate_curves: Vec::new(),
+            ibor_curves: Vec::new(),
             fx_spots: Vec::new(),
             xcs_curves: Vec::new(),
             cds_curves: Vec::new(),
+            direct_credit_curves: Vec::new(),
             swaption_cubes: Vec::new(),
             caplet_surfaces: Vec::new(),
             fx_vol_surfaces: Vec::new(),
+            fx_strike_vol_surfaces: Vec::new(),
             equity_spots: Vec::new(),
             equity_div_curves: Vec::new(),
             equity_vol_surfaces: Vec::new(),
@@ -1854,6 +2403,82 @@ impl MarketCalibrator {
         self.rate_curves.push(RequestedRateCurve {
             convention: convention.into(),
             tenors: tenors.into_iter().map(Into::into).collect(),
+            interpolation: None,
+            day_count: None,
+        });
+        self
+    }
+
+    /// Adds a single-currency OIS rate curve stage with explicit interpolation and day-count overrides.
+    pub fn rate_curve_with_options<I, S>(
+        mut self,
+        convention: impl Into<String>,
+        tenors: I,
+        interpolation: Option<InterpolationMethod>,
+        day_count: Option<DayCount>,
+    ) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.rate_curves.push(RequestedRateCurve {
+            convention: convention.into(),
+            tenors: tenors.into_iter().map(Into::into).collect(),
+            interpolation,
+            day_count,
+        });
+        self
+    }
+
+    /// Adds a multi-curve IBOR / term-rate projection curve stage (`"EUR.EURIBOR.6M.IRS"`, `"EUR.EURIBOR.3M.IRS"`).
+    pub fn ibor_curve<I, S>(
+        mut self,
+        convention: impl Into<String>,
+        tenors: I,
+        discount_curve: Option<String>,
+        interpolation: Option<InterpolationMethod>,
+    ) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.ibor_curves.push(RequestedIborCurve {
+            convention: convention.into(),
+            tenors: tenors.into_iter().map(Into::into).collect(),
+            discount_curve,
+            interpolation,
+        });
+        self
+    }
+
+    /// Adds a direct pre-bootstrapped zero-rate or discount-factor curve stage (`ZERO:<ID>:<PILLAR>` / `DF:<ID>:<PILLAR>`).
+    #[allow(clippy::too_many_arguments)]
+    pub fn direct_rate_curve<I, S>(
+        mut self,
+        curve_id: impl Into<String>,
+        currency: Option<String>,
+        is_discount_default: bool,
+        route_index: Option<String>,
+        input_kind: DirectRateInputKind,
+        compounding: ZeroCompoundingKind,
+        day_count: Option<DayCount>,
+        interpolation: Option<InterpolationMethod>,
+        pillars: I,
+    ) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.direct_rate_curves.push(RequestedDirectRateCurve {
+            curve_id: curve_id.into(),
+            currency,
+            is_discount_default,
+            route_index,
+            input_kind,
+            compounding,
+            day_count,
+            interpolation,
+            pillars: pillars.into_iter().map(Into::into).collect(),
         });
         self
     }
@@ -1879,7 +2504,73 @@ impl MarketCalibrator {
             base_ois_convention: base_ois_convention.into(),
             quote_ois_convention: quote_ois_convention.into(),
             tenors: tenors.into_iter().map(Into::into).collect(),
+            interpolation: None,
         });
+        self
+    }
+
+    /// Adds a cross-currency `(base, quote)` collateral discount curve with an explicit interpolation override.
+    pub fn xcs_curve_with_options<I, S>(
+        mut self,
+        base_ois_convention: impl Into<String>,
+        quote_ois_convention: impl Into<String>,
+        tenors: I,
+        interpolation: Option<InterpolationMethod>,
+    ) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.xcs_curves.push(RequestedXcsCurve {
+            base_ois_convention: base_ois_convention.into(),
+            quote_ois_convention: quote_ois_convention.into(),
+            tenors: tenors.into_iter().map(Into::into).collect(),
+            interpolation,
+        });
+        self
+    }
+
+    /// Adds a direct pre-bootstrapped credit hazard-rate or survival-probability curve stage.
+    pub fn direct_credit_curve<I, S>(
+        mut self,
+        credit_id: impl Into<String>,
+        input_kind: DirectCreditInputKind,
+        recovery_rate: f64,
+        interpolation: Option<InterpolationMethod>,
+        pillars: I,
+    ) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.direct_credit_curves.push(RequestedDirectCreditCurve {
+            credit_id: credit_id.into(),
+            input_kind,
+            recovery_rate,
+            interpolation,
+            pillars: pillars.into_iter().map(Into::into).collect(),
+        });
+        self
+    }
+
+    /// Adds a strike-space FX SABR implied-volatility surface calibrated from `FXSTRIKE:<PAIR>:<EXP>:<STRIKE>` quotes.
+    pub fn fx_strike_vol_surface<IE, SE, IK>(
+        mut self,
+        pair_code: impl Into<String>,
+        expiries: IE,
+        strikes: IK,
+    ) -> Self
+    where
+        IE: IntoIterator<Item = SE>,
+        SE: Into<String>,
+        IK: IntoIterator<Item = f64>,
+    {
+        self.fx_strike_vol_surfaces
+            .push(RequestedFxStrikeVolSurface {
+                pair: pair_code.into(),
+                expiries: expiries.into_iter().map(Into::into).collect(),
+                strikes: strikes.into_iter().collect(),
+            });
         self
     }
 
@@ -2114,12 +2805,16 @@ impl MarketCalibrator {
         let valuation = self.quotes.as_of_date();
 
         if self.rate_curves.is_empty()
+            && self.direct_rate_curves.is_empty()
+            && self.ibor_curves.is_empty()
             && self.fx_spots.is_empty()
             && self.xcs_curves.is_empty()
             && self.cds_curves.is_empty()
+            && self.direct_credit_curves.is_empty()
             && self.swaption_cubes.is_empty()
             && self.caplet_surfaces.is_empty()
             && self.fx_vol_surfaces.is_empty()
+            && self.fx_strike_vol_surfaces.is_empty()
             && self.equity_spots.is_empty()
             && self.equity_div_curves.is_empty()
             && self.equity_vol_surfaces.is_empty()
@@ -2128,12 +2823,13 @@ impl MarketCalibrator {
         {
             validation.push(
                 "market",
-                "at least one rate_curve, fx_spot, equity_spot, xcs_curve, or cds_curve specification is required",
+                "at least one rate_curve, direct_rate_curve, ibor_curve, fx_spot, equity_spot, xcs_curve, or cds_curve specification is required",
             );
             return Err(Error::Validation(validation));
         }
 
         let mut calibrated_currencies = BTreeSet::new();
+        let mut calibrated_indices = BTreeSet::new();
         let mut validated_rates = Vec::new();
         for (idx, req) in self.rate_curves.iter().enumerate() {
             let path = format!("rate_curves[{idx}]");
@@ -2148,7 +2844,46 @@ impl MarketCalibrator {
                     &mut validation,
                     &mut diagnostics,
                     &mut calibrated_currencies,
+                    &mut calibrated_indices,
                     &mut validated_rates,
+                ),
+            );
+        }
+
+        let mut validated_direct_rates = Vec::new();
+        for (idx, req) in self.direct_rate_curves.iter().enumerate() {
+            let path = format!("direct_rate_curves[{idx}]");
+            build_validated_direct_rate_curve(
+                req,
+                &path,
+                valuation,
+                &base_ref,
+                &self.quotes,
+                (
+                    &mut validation,
+                    &mut calibrated_currencies,
+                    &mut calibrated_indices,
+                    &mut validated_direct_rates,
+                ),
+            );
+        }
+
+        let mut validated_ibors = Vec::new();
+        for (idx, req) in self.ibor_curves.iter().enumerate() {
+            let path = format!("ibor_curves[{idx}]");
+            build_validated_ibor_curve(
+                req,
+                &path,
+                valuation,
+                &base_ref,
+                &self.quotes,
+                self.allow_provisional,
+                (
+                    &mut validation,
+                    &mut diagnostics,
+                    &mut calibrated_currencies,
+                    &mut calibrated_indices,
+                    &mut validated_ibors,
                 ),
             );
         }
@@ -2268,6 +3003,18 @@ impl MarketCalibrator {
             );
         }
 
+        let mut validated_direct_credits = Vec::new();
+        for (idx, req) in self.direct_credit_curves.iter().enumerate() {
+            let path = format!("direct_credit_curves[{idx}]");
+            build_validated_direct_credit_curve(
+                req,
+                &path,
+                valuation,
+                &self.quotes,
+                (&mut validation, &mut validated_direct_credits),
+            );
+        }
+
         let mut validated_swaptions = Vec::new();
         for (idx, req) in self.swaption_cubes.iter().enumerate() {
             let path = format!("swaption_cubes[{idx}]");
@@ -2322,6 +3069,26 @@ impl MarketCalibrator {
                     &mut validation,
                     &mut diagnostics,
                     &mut validated_fx_vols,
+                ),
+            );
+        }
+
+        let mut validated_fx_strike_vols = Vec::new();
+        for (idx, req) in self.fx_strike_vol_surfaces.iter().enumerate() {
+            let path = format!("fx_strike_vol_surfaces[{idx}]");
+            build_validated_fx_strike_vol_surface(
+                req,
+                &path,
+                valuation,
+                &working_ref,
+                &self.quotes,
+                self.allow_provisional,
+                (
+                    &calibrated_currencies,
+                    &calibrated_fx,
+                    &mut validation,
+                    &mut diagnostics,
+                    &mut validated_fx_strike_vols,
                 ),
             );
         }
@@ -2427,12 +3194,16 @@ impl MarketCalibrator {
             algorithm: self.algorithm,
             options: self.options,
             rate_curves: validated_rates,
+            direct_rate_curves: validated_direct_rates,
+            ibor_curves: validated_ibors,
             fx_spots: validated_fx,
             xcs_curves: validated_xcs,
             cds_curves: validated_cds,
+            direct_credit_curves: validated_direct_credits,
             swaption_cubes: validated_swaptions,
             caplet_surfaces: validated_caplets,
             fx_vol_surfaces: validated_fx_vols,
+            fx_strike_vol_surfaces: validated_fx_strike_vols,
             equity_spots: validated_eq_spots,
             equity_div_curves: validated_eq_divs,
             equity_vol_surfaces: validated_eq_vols,
@@ -2490,6 +3261,7 @@ type RateValidationAcc<'a> = (
     &'a mut ValidationReport,
     &'a mut Diagnostics,
     &'a mut BTreeSet<Currency>,
+    &'a mut BTreeSet<IndexId>,
     &'a mut Vec<ValidatedRateCurve>,
 );
 
@@ -2502,7 +3274,7 @@ fn build_validated_rate_curve(
     allow_provisional: bool,
     acc: RateValidationAcc<'_>,
 ) {
-    let (validation, diagnostics, calibrated_currencies, out) = acc;
+    let (validation, diagnostics, calibrated_currencies, calibrated_indices, out) = acc;
     if req.tenors.is_empty() {
         validation.push(format!("{path}.tenors"), "at least one tenor is required");
         return;
@@ -2637,21 +3409,451 @@ fn build_validated_rate_curve(
             sorted_inst.push(i);
         }
         if let Ok(curve_id) = CurveId::new(convention.index.as_str()) {
+            calibrated_indices.insert(convention.index.clone());
             let curve_spec = CurveSpec {
                 schema_version: 1,
                 id: curve_id,
                 currency: Some(currency),
                 valuation_date: valuation,
                 nodes: sorted_nodes,
-                interpolation: InterpolationMethod::LogLinear,
+                interpolation: req
+                    .interpolation
+                    .clone()
+                    .unwrap_or(InterpolationMethod::LogLinear),
                 extrapolation: Extrapolation::FlatForward,
-                day_count: DayCount::Act365F,
+                day_count: req.day_count.unwrap_or(DayCount::Act365F),
                 kind: CurveValueKind::DiscountFactor,
             };
             out.push(ValidatedRateCurve {
                 spec: RateCurveSpec::new(curve_spec, convention.index.clone()),
                 initial_values: sorted_init,
                 instruments: sorted_inst,
+            });
+        }
+    }
+}
+
+pub(crate) fn default_rfr_index_for_currency(currency: Currency) -> Option<&'static str> {
+    match currency.code().as_str() {
+        "USD" => Some("USD.SOFR"),
+        "EUR" => Some("EUR.ESTR"),
+        "GBP" => Some("GBP.SONIA"),
+        "JPY" => Some("JPY.TONA"),
+        "CHF" => Some("CHF.SARON"),
+        "CAD" => Some("CAD.CORRA"),
+        "AUD" => Some("AUD.AONIA"),
+        "NZD" => Some("NZD.NZIONA"),
+        "SEK" => Some("SEK.SIOR"),
+        "NOK" => Some("NOK.NOWA"),
+        "HKD" => Some("HKD.HONIA"),
+        "SGD" => Some("SGD.SORA"),
+        "CNY" => Some("CNY.FR007"),
+        "KRW" => Some("KRW.KOFR"),
+        "THB" => Some("THB.THOR"),
+        _ => None,
+    }
+}
+
+fn resolve_pillar_date(
+    valuation: Date,
+    pillar_raw: &str,
+    calendar: Option<&tenorquant_core::Calendar>,
+) -> std::result::Result<Date, String> {
+    let trimmed = pillar_raw.trim();
+    if trimmed.len() == 10 && trimmed.as_bytes().get(4) == Some(&b'-') {
+        return trimmed.parse::<Date>().map_err(|e| e.to_string());
+    }
+    let tenor: Tenor = trimmed
+        .parse()
+        .map_err(|e: tenorquant_core::Error| e.to_string())?;
+    let unadjusted = tenor.add_to(valuation).map_err(|e| e.to_string())?;
+    if let Some(cal) = calendar {
+        cal.adjust(unadjusted, BusinessDayConvention::ModifiedFollowing)
+            .map_err(|e| e.to_string())
+    } else {
+        Ok(unadjusted)
+    }
+}
+
+type DirectRateValidationAcc<'a> = (
+    &'a mut ValidationReport,
+    &'a mut BTreeSet<Currency>,
+    &'a mut BTreeSet<IndexId>,
+    &'a mut Vec<ValidatedDirectRateCurve>,
+);
+
+fn build_validated_direct_rate_curve(
+    req: &RequestedDirectRateCurve,
+    path: &str,
+    valuation: Date,
+    reference: &ReferenceData,
+    quotes: &Quotes,
+    acc: DirectRateValidationAcc<'_>,
+) {
+    let (validation, calibrated_currencies, calibrated_indices, out) = acc;
+    if req.pillars.is_empty() {
+        validation.push(format!("{path}.pillars"), "at least one pillar is required");
+        return;
+    }
+    let Ok(curve_id) = CurveId::new(req.curve_id.trim()) else {
+        validation.push(
+            format!("{path}.curve_id"),
+            format!("invalid curve identifier {:?}", req.curve_id),
+        );
+        return;
+    };
+    let parsed_currency = match &req.currency {
+        Some(ccy_raw) if !ccy_raw.trim().is_empty() => match Currency::new(ccy_raw.trim()) {
+            Ok(c) => Some(c),
+            Err(err) => {
+                validation.push(format!("{path}.currency"), err.to_string());
+                return;
+            }
+        },
+        _ => None,
+    };
+    let mut route_indices = Vec::new();
+    if let Some(idx_raw) = &req.route_index
+        && !idx_raw.trim().is_empty()
+    {
+        match idx_raw.trim().parse::<IndexId>() {
+            Ok(idx) => {
+                calibrated_indices.insert(idx.clone());
+                route_indices.push(idx);
+            }
+            Err(err) => {
+                validation.push(format!("{path}.route_index"), err.to_string());
+                return;
+            }
+        }
+    } else if let Some(ccy) = parsed_currency
+        && req.is_discount_default
+        && let Some(default_rfr) = default_rfr_index_for_currency(ccy)
+        && let Ok(idx) = default_rfr.parse::<IndexId>()
+        && !calibrated_indices.contains(&idx)
+    {
+        calibrated_indices.insert(idx.clone());
+        route_indices.push(idx);
+    }
+
+    let assign_discount_ccy = if let Some(ccy) = parsed_currency {
+        if req.is_discount_default {
+            if !calibrated_currencies.insert(ccy) {
+                validation.push(
+                    format!("{path}.currency"),
+                    format!("duplicate default discount curve for {ccy}; set is_discount_default = false for secondary curves"),
+                );
+                return;
+            }
+            Some(ccy)
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
+    let day_count = req.day_count.unwrap_or(DayCount::Act365F);
+    let cal_opt = parsed_currency
+        .and_then(|c| default_calendar_for_currency(c).parse::<CalendarId>().ok())
+        .and_then(|cid| reference.calendar(&cid).ok());
+    let prefix = match req.input_kind {
+        DirectRateInputKind::ZeroRate => "ZERO",
+        DirectRateInputKind::DiscountFactor => "DF",
+    };
+
+    let mut zipped = Vec::new();
+    for (p_idx, pillar_raw) in req.pillars.iter().enumerate() {
+        let p_path = format!("{path}.pillars[{p_idx}]");
+        let node_date = match resolve_pillar_date(valuation, pillar_raw, cal_opt) {
+            Ok(d) => d,
+            Err(msg) => {
+                validation.push(&p_path, msg);
+                continue;
+            }
+        };
+        if node_date <= valuation {
+            validation.push(&p_path, "curve pillar date must strictly follow valuation");
+            continue;
+        }
+        let Ok(yf) = day_count.year_fraction(valuation, node_date, DayCountContext::default())
+        else {
+            validation.push(&p_path, "failed to compute pillar year fraction");
+            continue;
+        };
+        if yf <= 0.0 {
+            validation.push(&p_path, "pillar year fraction must be positive");
+            continue;
+        }
+        let shorthand = format!("{prefix}:{}:{}", curve_id, pillar_raw.trim());
+        let Ok(q_key) = parse_shorthand_key(&shorthand) else {
+            validation.push(&p_path, format!("invalid direct curve quote {shorthand}"));
+            continue;
+        };
+        let Some(q) = quotes.snapshot().quote(&q_key) else {
+            validation.push(&p_path, format!("missing required quote {shorthand}"));
+            continue;
+        };
+        let init_df = match req.input_kind {
+            DirectRateInputKind::DiscountFactor => {
+                if !q.value.is_finite() || q.value <= 0.0 {
+                    validation.push(
+                        &p_path,
+                        format!("discount factor {shorthand} must be positive"),
+                    );
+                    continue;
+                }
+                q.value
+            }
+            DirectRateInputKind::ZeroRate => match req.compounding {
+                ZeroCompoundingKind::Continuous => (-q.value * yf).exp(),
+                ZeroCompoundingKind::Annual => (1.0 + q.value).max(0.05).powf(-yf),
+                ZeroCompoundingKind::SemiAnnual => {
+                    (1.0 + 0.5 * q.value).max(0.05).powf(-2.0 * yf)
+                }
+                ZeroCompoundingKind::Simple => 1.0 / (1.0 + q.value * yf).max(0.05),
+            },
+        }
+        .clamp(1e-4, 2.0);
+        let inst = DirectRatePillarInstrument {
+            curve_id: curve_id.clone(),
+            node_date,
+            year_fraction: yf,
+            input_kind: req.input_kind,
+            compounding: req.compounding,
+            quote_key: q_key,
+        };
+        zipped.push((node_date, init_df, inst));
+    }
+
+    if zipped.len() == req.pillars.len() {
+        zipped.sort_by_key(|(d, _, _)| *d);
+        if zipped.windows(2).any(|w| w[0].0 >= w[1].0) {
+            validation.push(
+                format!("{path}.pillars"),
+                "direct curve pillars map to duplicate or non-increasing dates",
+            );
+            return;
+        }
+        let mut nodes = vec![valuation];
+        let mut inits = Vec::with_capacity(zipped.len());
+        let mut insts = Vec::with_capacity(zipped.len());
+        for (d, v, inst) in zipped {
+            nodes.push(d);
+            inits.push(v);
+            insts.push(inst);
+        }
+        let spec = CurveSpec {
+            schema_version: 1,
+            id: curve_id,
+            currency: assign_discount_ccy,
+            valuation_date: valuation,
+            nodes,
+            interpolation: req
+                .interpolation
+                .clone()
+                .unwrap_or(InterpolationMethod::LogLinear),
+            extrapolation: Extrapolation::FlatForward,
+            day_count,
+            kind: CurveValueKind::DiscountFactor,
+        };
+        out.push(ValidatedDirectRateCurve {
+            spec,
+            route_indices,
+            initial_values: inits,
+            instruments: insts,
+        });
+    }
+}
+
+type IborValidationAcc<'a> = (
+    &'a mut ValidationReport,
+    &'a mut Diagnostics,
+    &'a mut BTreeSet<Currency>,
+    &'a mut BTreeSet<IndexId>,
+    &'a mut Vec<ValidatedIborCurve>,
+);
+
+fn build_validated_ibor_curve(
+    req: &RequestedIborCurve,
+    path: &str,
+    valuation: Date,
+    reference: &ReferenceData,
+    quotes: &Quotes,
+    allow_provisional: bool,
+    acc: IborValidationAcc<'_>,
+) {
+    let (validation, diagnostics, calibrated_currencies, calibrated_indices, out) = acc;
+    if req.tenors.is_empty() {
+        validation.push(format!("{path}.tenors"), "at least one tenor is required");
+        return;
+    }
+    let Ok(conv_id) = req.convention.parse() else {
+        validation.push(
+            format!("{path}.convention"),
+            format!("invalid convention identifier {:?}", req.convention),
+        );
+        return;
+    };
+    let Ok(convention) = reference.get::<InstrumentConventionCatalogue>(&conv_id) else {
+        validation.push(
+            format!("{path}.convention"),
+            format!("unknown rates convention {}", req.convention),
+        );
+        return;
+    };
+    enforce_convention_verification(
+        convention.status,
+        "rates convention",
+        convention.id.as_str(),
+        &format!("{path}.convention"),
+        allow_provisional,
+        validation,
+        diagnostics,
+    );
+    let Ok(currency) = currency_from_index(&convention.index) else {
+        validation.push(
+            format!("{path}.convention"),
+            format!("cannot resolve currency from index {}", convention.index),
+        );
+        return;
+    };
+    let discount_override = match &req.discount_curve {
+        Some(raw) if !raw.trim().is_empty() => {
+            let trimmed = raw.trim();
+            let resolved_name = if let Ok(dc_conv_id) = trimmed.parse::<ConventionId>()
+                && let Ok(dc_conv) = reference.get::<InstrumentConventionCatalogue>(&dc_conv_id)
+            {
+                dc_conv.index.as_str().to_owned()
+            } else {
+                trimmed.to_owned()
+            };
+            match CurveId::new(resolved_name) {
+                Ok(cid) => Some(cid),
+                Err(err) => {
+                    validation.push(format!("{path}.discount_curve"), err.to_string());
+                    return;
+                }
+            }
+        }
+        _ => None,
+    };
+
+    // When a domestic OIS discount curve already exists (or an explicit discount_curve is named),
+    // `assign_currency = None` keeps OIS as domestic discounting (true Bi-Curve). When no domestic
+    // discount curve exists for `currency`, this IBOR curve self-discounts (Mono-Curve cold start).
+    let assign_currency = if discount_override.is_some() || calibrated_currencies.contains(&currency)
+    {
+        None
+    } else {
+        calibrated_currencies.insert(currency);
+        Some(currency)
+    };
+
+    let mut zipped = Vec::new();
+    let mut seen_tenors = BTreeSet::new();
+    for (t_idx, tenor_raw) in req.tenors.iter().enumerate() {
+        let t_path = format!("{path}.tenors[{t_idx}]");
+        let tenor: Tenor = match tenor_raw.parse() {
+            Ok(val) => val,
+            Err(error) => {
+                validation.push(&t_path, error.to_string());
+                continue;
+            }
+        };
+        if !seen_tenors.insert(tenor) {
+            validation.push(&t_path, format!("duplicate tenor {tenor}"));
+            continue;
+        }
+        let shorthand = format!("{}:{tenor}", convention.id);
+        let Ok(quote_key) = parse_shorthand_key(&shorthand) else {
+            validation.push(&t_path, format!("invalid quote shorthand {shorthand}"));
+            continue;
+        };
+        let Some(q) = quotes.snapshot().quote(&quote_key) else {
+            validation.push(&t_path, format!("missing required quote {shorthand}"));
+            continue;
+        };
+        let swap = match FixedVsIborSwap::from_convention(
+            &convention,
+            OisTrade {
+                date: valuation,
+                tenor,
+                fixed_rate: 0.0,
+                notional: 1_000_000.0,
+                currency,
+                pay_fixed: true,
+            },
+            reference,
+        ) {
+            Ok(s) => s.with_quote_key(quote_key),
+            Err(err) => {
+                validation.push(&t_path, err.to_string());
+                continue;
+            }
+        };
+        let Ok(float_sched) = reference.make_schedule(&swap.floating.schedule) else {
+            validation.push(&t_path, "failed to build IBOR swap floating schedule");
+            continue;
+        };
+        let Some(maturity) = float_sched.periods().last().map(|p| p.accrual_end.max(p.payment))
+        else {
+            validation.push(&t_path, "IBOR swap schedule produced no periods");
+            continue;
+        };
+        let years = DayCount::Act365F
+            .year_fraction(valuation, maturity, DayCountContext::default())
+            .unwrap_or(1.0);
+        let init_df = (-q.value.clamp(-0.02, 0.25) * years)
+            .exp()
+            .clamp(0.05, 1.05);
+        zipped.push((
+            maturity,
+            init_df,
+            BenchmarkIborSwap {
+                swap,
+                discount_curve_override: discount_override.clone(),
+            },
+        ));
+    }
+
+    if zipped.len() == req.tenors.len() {
+        zipped.sort_by_key(|(d, _, _)| *d);
+        if zipped.windows(2).any(|w| w[0].0 >= w[1].0) {
+            validation.push(
+                format!("{path}.tenors"),
+                "IBOR tenors map to duplicate or non-increasing maturity dates",
+            );
+            return;
+        }
+        let mut nodes = vec![valuation];
+        let mut inits = Vec::with_capacity(zipped.len());
+        let mut insts = Vec::with_capacity(zipped.len());
+        for (d, v, inst) in zipped {
+            nodes.push(d);
+            inits.push(v);
+            insts.push(inst);
+        }
+        if let Ok(curve_id) = CurveId::new(convention.index.as_str()) {
+            calibrated_indices.insert(convention.index.clone());
+            let curve_spec = CurveSpec {
+                schema_version: 1,
+                id: curve_id,
+                currency: assign_currency,
+                valuation_date: valuation,
+                nodes,
+                interpolation: req
+                    .interpolation
+                    .clone()
+                    .unwrap_or(InterpolationMethod::LogLinear),
+                extrapolation: Extrapolation::FlatForward,
+                day_count: DayCount::Act365F,
+                kind: CurveValueKind::DiscountFactor,
+            };
+            out.push(ValidatedIborCurve {
+                spec: RateCurveSpec::new(curve_spec, convention.index.clone()),
+                initial_values: inits,
+                instruments: insts,
             });
         }
     }
@@ -2819,7 +4021,10 @@ fn build_validated_xcs_curve(
             currency: None,
             valuation_date: valuation,
             nodes,
-            interpolation: InterpolationMethod::LogLinear,
+            interpolation: req
+                .interpolation
+                .clone()
+                .unwrap_or(InterpolationMethod::LogLinear),
             extrapolation: Extrapolation::FlatForward,
             day_count: DayCount::Act365F,
             kind: CurveValueKind::DiscountFactor,
@@ -3609,6 +4814,364 @@ fn build_validated_fx_vol_surface(
                 instruments,
             });
         }
+    }
+}
+
+fn build_validated_direct_credit_curve(
+    req: &RequestedDirectCreditCurve,
+    path: &str,
+    valuation: Date,
+    quotes: &Quotes,
+    acc: (&mut ValidationReport, &mut Vec<ValidatedDirectCreditCurve>),
+) {
+    let (validation, out) = acc;
+    if req.pillars.is_empty() {
+        validation.push(format!("{path}.pillars"), "at least one pillar is required");
+        return;
+    }
+    if !req.recovery_rate.is_finite() || !(0.0..1.0).contains(&req.recovery_rate) {
+        validation.push(
+            format!("{path}.recovery_rate"),
+            "recovery rate must lie in [0, 1)",
+        );
+        return;
+    }
+    let key = match parse_credit_curve_key(&req.credit_id) {
+        Ok(k) => k,
+        Err(msg) => {
+            validation.push(format!("{path}.credit_id"), msg);
+            return;
+        }
+    };
+    let conv_str = credit_convention_id(&key);
+    let Ok(curve_id) = CurveId::new(&conv_str) else {
+        validation.push(format!("{path}.credit_id"), "invalid credit curve ID");
+        return;
+    };
+    let credit_short = format!(
+        "{}.{}.{}.{}",
+        key.entity, key.tier, key.currency, key.doc_clause
+    );
+    let prefix = match req.input_kind {
+        DirectCreditInputKind::HazardRate => "HAZARD",
+        DirectCreditInputKind::SurvivalProbability => "SURV",
+    };
+
+    let mut zipped = Vec::new();
+    for (p_idx, pillar_raw) in req.pillars.iter().enumerate() {
+        let p_path = format!("{path}.pillars[{p_idx}]");
+        let maturity = match resolve_cds_maturity(valuation, pillar_raw)
+            .or_else(|_| resolve_pillar_date(valuation, pillar_raw, None))
+        {
+            Ok(d) => d,
+            Err(msg) => {
+                validation.push(&p_path, msg);
+                continue;
+            }
+        };
+        if maturity <= valuation {
+            validation.push(&p_path, "credit pillar date must strictly follow valuation");
+            continue;
+        }
+        let Ok(yf) = DayCount::Act365F.year_fraction(valuation, maturity, DayCountContext::default())
+        else {
+            validation.push(&p_path, "failed to compute credit pillar year fraction");
+            continue;
+        };
+        let shorthand = format!("{prefix}:{credit_short}:{}", pillar_raw.trim());
+        let Ok(q_key) = parse_shorthand_key(&shorthand) else {
+            validation.push(&p_path, format!("invalid direct credit quote {shorthand}"));
+            continue;
+        };
+        let Some(q) = quotes.snapshot().quote(&q_key) else {
+            validation.push(&p_path, format!("missing required quote {shorthand}"));
+            continue;
+        };
+        let raw_surv = match req.input_kind {
+            DirectCreditInputKind::SurvivalProbability => {
+                if !q.value.is_finite() || q.value <= 0.0 || q.value > 1.0 {
+                    validation.push(
+                        &p_path,
+                        format!("survival probability {shorthand} must lie in (0, 1]"),
+                    );
+                    continue;
+                }
+                q.value
+            }
+            DirectCreditInputKind::HazardRate => {
+                if !q.value.is_finite() || q.value < 0.0 {
+                    validation.push(
+                        &p_path,
+                        format!("hazard rate {shorthand} must be non-negative"),
+                    );
+                    continue;
+                }
+                (-q.value * yf).exp()
+            }
+        };
+        let inst = DirectCreditPillarInstrument {
+            curve_id: curve_id.clone(),
+            node_date: maturity,
+            year_fraction: yf,
+            input_kind: req.input_kind,
+            quote_key: q_key,
+        };
+        zipped.push((maturity, raw_surv, inst));
+    }
+
+    if zipped.len() == req.pillars.len() {
+        zipped.sort_by_key(|(d, _, _)| *d);
+        if zipped.windows(2).any(|w| w[0].0 >= w[1].0) {
+            validation.push(
+                format!("{path}.pillars"),
+                "direct credit pillars map to duplicate or non-increasing dates",
+            );
+            return;
+        }
+        let mut nodes = vec![valuation];
+        let mut inits = Vec::with_capacity(zipped.len());
+        let mut insts = Vec::with_capacity(zipped.len());
+        let mut prev = 0.999999_f64;
+        for (d, raw_s, inst) in zipped {
+            let clamped = raw_s.min(prev).max(1e-4);
+            prev = clamped;
+            nodes.push(d);
+            inits.push(clamped);
+            insts.push(inst);
+        }
+        let spec = CurveSpec {
+            schema_version: 1,
+            id: curve_id,
+            currency: None,
+            valuation_date: valuation,
+            nodes,
+            interpolation: req
+                .interpolation
+                .clone()
+                .unwrap_or(InterpolationMethod::LogLinear),
+            extrapolation: Extrapolation::FlatForward,
+            day_count: DayCount::Act365F,
+            kind: CurveValueKind::SurvivalProbability,
+        };
+        out.push(ValidatedDirectCreditCurve {
+            spec,
+            key,
+            recovery_rate: req.recovery_rate,
+            initial_values: inits,
+            instruments: insts,
+        });
+    }
+}
+
+type FxStrikeVolValidationAcc<'a> = (
+    &'a BTreeSet<Currency>,
+    &'a BTreeSet<CurrencyPair>,
+    &'a mut ValidationReport,
+    &'a mut Diagnostics,
+    &'a mut Vec<ValidatedFxStrikeVolSurface>,
+);
+
+fn build_validated_fx_strike_vol_surface(
+    req: &RequestedFxStrikeVolSurface,
+    path: &str,
+    valuation: Date,
+    reference: &ReferenceData,
+    quotes: &Quotes,
+    allow_provisional: bool,
+    acc: FxStrikeVolValidationAcc<'_>,
+) {
+    let (calibrated_currencies, calibrated_fx, validation, diagnostics, out) = acc;
+    if req.expiries.is_empty() {
+        validation.push(
+            format!("{path}.expiries"),
+            "at least one expiry is required",
+        );
+        return;
+    }
+    if req.strikes.len() < 3
+        || req.strikes.iter().any(|k| !k.is_finite() || *k <= 0.0)
+        || req.strikes.windows(2).any(|w| w[0] >= w[1])
+    {
+        validation.push(
+            format!("{path}.strikes"),
+            "FX strike vol surface requires >= 3 strictly ascending positive strikes",
+        );
+        return;
+    }
+    let pair = match parse_currency_pair(&req.pair) {
+        Ok(p) => p,
+        Err(msg) => {
+            validation.push(format!("{path}.pair"), msg);
+            return;
+        }
+    };
+    let Ok(conv_id) = format!("FX.{}.OPT", pair.code()).parse::<ConventionId>() else {
+        validation.push(format!("{path}.pair"), "invalid FX option convention ID");
+        return;
+    };
+    let opt_conv = reference
+        .get::<FxOptionConventionCatalogue>(&conv_id)
+        .ok();
+    if let Some(oc) = &opt_conv {
+        enforce_convention_verification(
+            oc.status,
+            "FX option convention",
+            oc.id.as_str(),
+            &format!("{path}.pair"),
+            allow_provisional,
+            validation,
+            diagnostics,
+        );
+    }
+    if !calibrated_currencies.contains(&pair.base) {
+        validation.push(
+            format!("{path}.pair"),
+            format!("missing parent rate curve for {}", pair.base),
+        );
+    }
+    if !calibrated_currencies.contains(&pair.quote) {
+        validation.push(
+            format!("{path}.pair"),
+            format!("missing parent rate curve for {}", pair.quote),
+        );
+    }
+    if !calibrated_fx.contains(&pair) {
+        validation.push(
+            format!("{path}.pair"),
+            format!("missing parent FX spot stage for {}", pair.code()),
+        );
+    }
+    let Ok(vol_id) = VolatilityId::new(format!("FX.VOL.{}", pair.code())) else {
+        validation.push(format!("{path}.pair"), "invalid FX volatility surface ID");
+        return;
+    };
+    let day_count = opt_conv
+        .as_ref()
+        .map_or(DayCount::Act365F, |oc| oc.volatility_day_count);
+
+    let mut slices = Vec::new();
+    for (e_idx, exp_raw) in req.expiries.iter().enumerate() {
+        let e_path = format!("{path}.expiries[{e_idx}]");
+        let (expiry, delivery) = if exp_raw.trim().len() == 10
+            && exp_raw.trim().as_bytes().get(4) == Some(&b'-')
+        {
+            match exp_raw.trim().parse::<Date>() {
+                Ok(exp) => match fx_settlement_date(reference, &pair, exp) {
+                    Ok(del) => (exp, del),
+                    Err(err) => {
+                        validation.push(&e_path, err.to_string());
+                        continue;
+                    }
+                },
+                Err(err) => {
+                    validation.push(&e_path, err.to_string());
+                    continue;
+                }
+            }
+        } else {
+            let tenor: Tenor = match exp_raw.parse() {
+                Ok(t) => t,
+                Err(err) => {
+                    validation.push(&e_path, err.to_string());
+                    continue;
+                }
+            };
+            if let Some(oc) = &opt_conv {
+                match oc.dates_for_tenor(valuation, tenor, reference) {
+                    Ok(pair_dates) => pair_dates,
+                    Err(err) => {
+                        validation.push(&e_path, err.to_string());
+                        continue;
+                    }
+                }
+            } else {
+                match resolve_pillar_date(valuation, exp_raw, None)
+                    .and_then(|exp| {
+                        fx_settlement_date(reference, &pair, exp)
+                            .map(|del| (exp, del))
+                            .map_err(|e| e.to_string())
+                    })
+                {
+                    Ok(pair_dates) => pair_dates,
+                    Err(msg) => {
+                        validation.push(&e_path, msg);
+                        continue;
+                    }
+                }
+            }
+        };
+
+        let mut slice_obs = Vec::with_capacity(req.strikes.len());
+        let mut mid_vol = 0.10_f64;
+        let mid_idx = req.strikes.len() / 2;
+        let mut slice_ok = true;
+        for (k_idx, &strike) in req.strikes.iter().enumerate() {
+            let shorthand = format!("FXSTRIKE:{}:{}:{strike}", pair.code(), exp_raw.trim());
+            let Ok(q_key) = parse_shorthand_key(&shorthand) else {
+                validation.push(&e_path, format!("invalid FXSTRIKE quote {shorthand}"));
+                slice_ok = false;
+                continue;
+            };
+            let Some(q) = quotes.snapshot().quote(&q_key) else {
+                validation.push(&e_path, format!("missing required quote {shorthand}"));
+                slice_ok = false;
+                continue;
+            };
+            if !q.value.is_finite() || q.value <= 0.0 {
+                validation.push(&e_path, format!("FX vol {shorthand} must be positive"));
+                slice_ok = false;
+                continue;
+            }
+            if k_idx == mid_idx {
+                mid_vol = q.value;
+            }
+            slice_obs.push(FxStrikeVolObservable {
+                surface_id: vol_id.clone(),
+                pair,
+                expiry,
+                delivery,
+                strike,
+                quote_key: q_key,
+            });
+        }
+        if !slice_ok {
+            continue;
+        }
+        let init_sabr = SabrParameters {
+            alpha: mid_vol.clamp(0.01, 2.0),
+            beta: 1.0,
+            rho: -0.10,
+            nu: 0.30,
+        };
+        slices.push((expiry, delivery, init_sabr, slice_obs));
+    }
+
+    if slices.len() == req.expiries.len() {
+        slices.sort_by_key(|(exp, _, _, _)| *exp);
+        if slices.windows(2).any(|w| w[0].0 >= w[1].0) {
+            validation.push(
+                format!("{path}.expiries"),
+                "FX option expiries must map to strictly ascending dates",
+            );
+            return;
+        }
+        let mut expiry_deliveries = Vec::with_capacity(slices.len());
+        let mut initial_sabr = Vec::with_capacity(slices.len());
+        let mut instruments = Vec::new();
+        for (exp, del, sabr, obs) in slices {
+            expiry_deliveries.push((exp, del));
+            initial_sabr.push(sabr);
+            instruments.extend(obs);
+        }
+        out.push(ValidatedFxStrikeVolSurface {
+            id: vol_id,
+            pair,
+            valuation_date: valuation,
+            day_count,
+            expiry_deliveries,
+            initial_sabr,
+            instruments,
+        });
     }
 }
 
@@ -4409,6 +5972,47 @@ fn build_validated_cpi_curve(
 /// Current schema version for [`MarketSpec`].
 pub const MARKET_SPEC_SCHEMA_VERSION: u32 = 1;
 
+fn default_stage_true() -> bool {
+    true
+}
+
+fn default_stage_recovery() -> f64 {
+    0.40
+}
+
+fn deserialize_opt_interpolation<'de, D>(
+    deserializer: D,
+) -> std::result::Result<Option<InterpolationMethod>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::Deserialize;
+    let opt_val = Option::<serde_json::Value>::deserialize(deserializer)?;
+    let Some(val) = opt_val else {
+        return Ok(None);
+    };
+    if let Some(s) = val.as_str() {
+        let obj = serde_json::json!({ "method": s.trim().to_ascii_lowercase() });
+        serde_json::from_value(obj)
+            .map(Some)
+            .map_err(serde::de::Error::custom)
+    } else if let Some(ty) = val.get("type").and_then(serde_json::Value::as_str)
+        && val.get("method").is_none()
+    {
+        let mut cloned = val.clone();
+        if let Some(map) = cloned.as_object_mut() {
+            map.insert("method".to_owned(), serde_json::json!(ty));
+        }
+        serde_json::from_value(cloned)
+            .map(Some)
+            .map_err(serde::de::Error::custom)
+    } else {
+        serde_json::from_value(val)
+            .map(Some)
+            .map_err(serde::de::Error::custom)
+    }
+}
+
 /// One `"type"`-tagged calibration stage entry inside [`MarketSpec`] (`ADR-0021`).
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -4421,6 +6025,65 @@ pub enum MarketStageSpec {
         convention: String,
         /// Pillar tenors (`["1Y", "2Y", "5Y"]`).
         tenors: Vec<String>,
+        /// Optional curve interpolation override (`log_linear` default).
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "deserialize_opt_interpolation"
+        )]
+        interpolation: Option<InterpolationMethod>,
+        /// Optional curve time day-count override (`act_365_f` default).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        day_count: Option<DayCount>,
+    },
+    /// Multi-curve IBOR / term-rate projection curve (`"EUR.EURIBOR.6M.IRS"`, `"EUR.EURIBOR.3M.IRS"`).
+    IborCurve {
+        /// IBOR swap convention ID.
+        convention: String,
+        /// Pillar tenors (`["6M", "1Y", "2Y", "5Y", "10Y"]`).
+        tenors: Vec<String>,
+        /// Optional explicit discount curve ID override; defaults to the currency's domestic OIS curve.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        discount_curve: Option<String>,
+        /// Optional curve interpolation override (`log_linear` default).
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "deserialize_opt_interpolation"
+        )]
+        interpolation: Option<InterpolationMethod>,
+    },
+    /// Pre-bootstrapped zero-rate or discount-factor curve (`ZERO:<ID>:<PILLAR>` or `DF:<ID>:<PILLAR>`).
+    DirectRateCurve {
+        /// Curve identifier (`"USD.CUSTOM.ZERO"`, `"USD.TREASURY.FUNDING"`).
+        curve_id: String,
+        /// Optional currency code.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        currency: Option<String>,
+        /// Whether this curve registers as the default `(currency, currency)` discount route (`true` default).
+        #[serde(default = "default_stage_true")]
+        is_discount_default: bool,
+        /// Optional rate index routed to this curve in `ForecastRouting`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        route_index: Option<String>,
+        /// Pillar value convention (`zero_rate` or `discount_factor`).
+        #[serde(default)]
+        input_kind: DirectRateInputKind,
+        /// Zero-rate compounding convention (`continuous` default).
+        #[serde(default)]
+        compounding: ZeroCompoundingKind,
+        /// Optional curve time day-count override (`act_365_f` default).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        day_count: Option<DayCount>,
+        /// Optional curve interpolation override (`log_linear` default).
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "deserialize_opt_interpolation"
+        )]
+        interpolation: Option<InterpolationMethod>,
+        /// Pillar tenors or ISO dates (`["1M", "6M", "1Y", "5Y", "10Y"]`).
+        pillars: Vec<String>,
     },
     /// FX spot rate (`"EURUSD"`, `"USDJPY"`).
     FxSpot {
@@ -4435,6 +6098,13 @@ pub enum MarketStageSpec {
         quote_ois_convention: String,
         /// Pillar tenors.
         tenors: Vec<String>,
+        /// Optional curve interpolation override (`log_linear` default).
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "deserialize_opt_interpolation"
+        )]
+        interpolation: Option<InterpolationMethod>,
     },
     /// ISDA standard-CDS survival curve (`"ACME.SNRFOR.USD.XR14"`).
     CdsCurve {
@@ -4449,6 +6119,26 @@ pub enum MarketStageSpec {
         /// Whether quotes are upfront fractions (`true`) or par spreads (`false`).
         #[serde(default)]
         use_upfront: bool,
+    },
+    /// Pre-bootstrapped credit hazard-rate or survival curve (`HAZARD:<ID>:<PILLAR>` or `SURV:<ID>:<PILLAR>`).
+    DirectCreditCurve {
+        /// Canonical 4-part credit curve ID (`"ACME.SNRFOR.USD.XR14"`).
+        credit_id: String,
+        /// Pillar value convention (`hazard_rate` or `survival_probability`).
+        #[serde(default)]
+        input_kind: DirectCreditInputKind,
+        /// Default recovery rate metadata in `[0, 1)`.
+        #[serde(default = "default_stage_recovery")]
+        recovery_rate: f64,
+        /// Optional curve interpolation override (`log_linear` default).
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "deserialize_opt_interpolation"
+        )]
+        interpolation: Option<InterpolationMethod>,
+        /// Pillar terms or ISO dates (`["1Y", "3Y", "5Y", "10Y"]`).
+        pillars: Vec<String>,
     },
     /// ATM swaption volatility cube.
     SwaptionAtmCube {
@@ -4478,6 +6168,15 @@ pub enum MarketStageSpec {
         pair: String,
         /// Expiry tenors (`["3M", "6M", "1Y"]`).
         expiries: Vec<String>,
+    },
+    /// Strike-grid SABR FX implied volatility surface (`FXSTRIKE:<PAIR>:<EXP>:<STRIKE>`).
+    FxStrikeVolSurface {
+        /// Currency pair code.
+        pair: String,
+        /// Expiry tenors or ISO dates (`["3M", "6M", "1Y"]`).
+        expiries: Vec<String>,
+        /// Ascending positive strikes (`>= 3`).
+        strikes: Vec<f64>,
     },
     /// Equity index or single-stock spot (`"SPX"`, `"AAPL"`).
     EquitySpot {
@@ -4610,15 +6309,61 @@ impl MarketSpec {
         let mut cal = Market::calibrate(quotes).allow_provisional(self.allow_provisional);
         for stage in &self.stages {
             cal = match stage {
-                MarketStageSpec::RateCurve { convention, tenors } => {
-                    cal.rate_curve(convention, tenors)
-                }
+                MarketStageSpec::RateCurve {
+                    convention,
+                    tenors,
+                    interpolation,
+                    day_count,
+                } => cal.rate_curve_with_options(
+                    convention,
+                    tenors,
+                    interpolation.clone(),
+                    *day_count,
+                ),
+                MarketStageSpec::IborCurve {
+                    convention,
+                    tenors,
+                    discount_curve,
+                    interpolation,
+                } => cal.ibor_curve(
+                    convention,
+                    tenors,
+                    discount_curve.clone(),
+                    interpolation.clone(),
+                ),
+                MarketStageSpec::DirectRateCurve {
+                    curve_id,
+                    currency,
+                    is_discount_default,
+                    route_index,
+                    input_kind,
+                    compounding,
+                    day_count,
+                    interpolation,
+                    pillars,
+                } => cal.direct_rate_curve(
+                    curve_id,
+                    currency.clone(),
+                    *is_discount_default,
+                    route_index.clone(),
+                    *input_kind,
+                    *compounding,
+                    *day_count,
+                    interpolation.clone(),
+                    pillars,
+                ),
                 MarketStageSpec::FxSpot { pair } => cal.fx_spot(pair),
                 MarketStageSpec::XcsCurve {
                     base_ois_convention,
                     quote_ois_convention,
                     tenors,
-                } => cal.xcs_curve(base_ois_convention, quote_ois_convention, tenors),
+                    interpolation,
+                } => cal.xcs_curve_with_options(
+                    base_ois_convention,
+                    quote_ois_convention,
+                    tenors,
+                    interpolation.clone(),
+                ),
                 MarketStageSpec::CdsCurve {
                     credit_id,
                     terms,
@@ -4632,6 +6377,19 @@ impl MarketSpec {
                         cal.cds_curve(credit_id, terms, *running_coupon, *recovery_rate)
                     }
                 }
+                MarketStageSpec::DirectCreditCurve {
+                    credit_id,
+                    input_kind,
+                    recovery_rate,
+                    interpolation,
+                    pillars,
+                } => cal.direct_credit_curve(
+                    credit_id,
+                    *input_kind,
+                    *recovery_rate,
+                    interpolation.clone(),
+                    pillars,
+                ),
                 MarketStageSpec::SwaptionAtmCube {
                     convention,
                     expiries,
@@ -4647,6 +6405,11 @@ impl MarketSpec {
                 MarketStageSpec::FxVolSurface { pair, expiries } => {
                     cal.fx_vol_surface(pair, expiries)
                 }
+                MarketStageSpec::FxStrikeVolSurface {
+                    pair,
+                    expiries,
+                    strikes,
+                } => cal.fx_strike_vol_surface(pair, expiries, strikes.iter().copied()),
                 MarketStageSpec::EquitySpot { index } => cal.equity_spot(index),
                 MarketStageSpec::EquityDividendCurve { index, tenors } => {
                     cal.equity_dividend_curve(index, tenors)

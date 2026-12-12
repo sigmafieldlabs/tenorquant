@@ -132,6 +132,75 @@ impl Instrument {
     ) -> Result<PricingResult<T>> {
         T::price_instrument(self, market, context)
     }
+
+    /// Wraps this instrument with a scalar-generic [`MarketTransform`] applied prior to valuation.
+    pub fn with_market_transform<M: MarketTransform>(self, transform: M) -> Self {
+        Self {
+            inner: Arc::new(TransformedInstrument {
+                inner: self,
+                transform,
+            }),
+        }
+    }
+}
+
+/// Scalar-generic market view transform applied before pricing an [`Instrument`].
+pub trait MarketTransform: Send + Sync + 'static {
+    /// Transforms `market` into an effective per-deal `Market<T>` view.
+    fn transform<T: Real>(&self, market: &Market<T>, context: &PricingContext)
+    -> Result<Market<T>>;
+}
+
+struct TransformedInstrument<M> {
+    inner: Instrument,
+    transform: M,
+}
+
+impl<M: MarketTransform> ErasedInstrument for TransformedInstrument<M> {
+    fn price_f64(
+        &self,
+        market: &Market<f64>,
+        context: &PricingContext,
+    ) -> Result<PricingResult<f64>> {
+        let routed = self.transform.transform(market, context)?;
+        self.inner.inner.price_f64(&routed, context)
+    }
+
+    fn price_dual(
+        &self,
+        market: &Market<Dual>,
+        context: &PricingContext,
+    ) -> Result<PricingResult<Dual>> {
+        let routed = self.transform.transform(market, context)?;
+        self.inner.inner.price_dual(&routed, context)
+    }
+
+    fn price_dual2(
+        &self,
+        market: &Market<Dual2>,
+        context: &PricingContext,
+    ) -> Result<PricingResult<Dual2>> {
+        let routed = self.transform.transform(market, context)?;
+        self.inner.inner.price_dual2(&routed, context)
+    }
+
+    fn price_dense_dual(
+        &self,
+        market: &Market<DenseDual>,
+        context: &PricingContext,
+    ) -> Result<PricingResult<DenseDual>> {
+        let routed = self.transform.transform(market, context)?;
+        self.inner.inner.price_dense_dual(&routed, context)
+    }
+
+    fn price_adjoint(
+        &self,
+        market: &Market<Adjoint>,
+        context: &PricingContext,
+    ) -> Result<PricingResult<Adjoint>> {
+        let routed = self.transform.transform(market, context)?;
+        self.inner.inner.price_adjoint(&routed, context)
+    }
 }
 
 impl InstrumentScalar for f64 {

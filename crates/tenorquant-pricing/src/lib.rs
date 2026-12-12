@@ -37,7 +37,7 @@ pub use exposure::{
     ExposureCube, ExposureMarketBinding, ExposurePosition, ExposureSimulationConfig, StateCurve,
     simulate_exposure_cube,
 };
-pub use instrument::Instrument;
+pub use instrument::{Instrument, MarketTransform};
 #[doc(hidden)]
 pub use instrument::InstrumentScalar;
 pub use leg::{CurveForwardCoupon, GenericLeg, LegPeriod, ProjectedCoupon};

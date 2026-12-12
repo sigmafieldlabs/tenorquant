@@ -398,6 +398,7 @@ fn summarize_quote_deltas(delta: &RiskVector) -> (f64, f64) {
             || sh.starts_with("SWAPTION:")
             || sh.starts_with("CAP:")
             || sh.starts_with("FLOOR:")
+            || sh.starts_with("FXSTRIKE:")
         {
             // Convert PV / +1 bp (0.01% vol) into PV / +1 vol pt (+1.00% vol).
             vol_vega += *val * 100.0;
@@ -405,6 +406,9 @@ fn summarize_quote_deltas(delta: &RiskVector) -> (f64, f64) {
             && !sh.starts_with("EQ.SPOT:")
             && !sh.starts_with("EQ.FWD:")
             && !sh.starts_with("CDS")
+            && !sh.starts_with("HAZARD:")
+            && !sh.starts_with("SURV:")
+            && !sh.starts_with("DF:")
         {
             rates_dv01 += *val;
         }

@@ -305,6 +305,63 @@ impl<T: Real> Curve<T> for ProductCurve<T> {
     }
 }
 
+/// Cross-currency collateral discount curve implied by inverse-pair covered-interest parity:
+/// `P_{ccy, coll}(0, t) = P_{ccy, ccy}(0, t) * P_{coll, coll}(0, t) / P_{coll, ccy}(0, t)`.
+pub struct ImpliedCollateralCurve<T: Real> {
+    cashflow_domestic: Arc<dyn Curve<T>>,
+    collateral_domestic: Arc<dyn Curve<T>>,
+    collateral_in_cashflow: Arc<dyn Curve<T>>,
+}
+
+impl<T: Real> ImpliedCollateralCurve<T> {
+    /// Creates an implied cross-currency collateral discount curve from matching-date DF curves.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if valuation dates differ or any input is a line curve.
+    pub fn new(
+        cashflow_domestic: Arc<dyn Curve<T>>,
+        collateral_domestic: Arc<dyn Curve<T>>,
+        collateral_in_cashflow: Arc<dyn Curve<T>>,
+    ) -> Result<Self> {
+        let val = cashflow_domestic.valuation_date();
+        if collateral_domestic.valuation_date() != val
+            || collateral_in_cashflow.valuation_date() != val
+            || cashflow_domestic.value_kind() == CurveValueKind::Line
+            || collateral_domestic.value_kind() == CurveValueKind::Line
+            || collateral_in_cashflow.value_kind() == CurveValueKind::Line
+        {
+            return Err(Error::InvalidSpecification(
+                "implied collateral curves require matching valuation dates and DF curves".into(),
+            ));
+        }
+        Ok(Self {
+            cashflow_domestic,
+            collateral_domestic,
+            collateral_in_cashflow,
+        })
+    }
+}
+
+impl<T: Real> Curve<T> for ImpliedCollateralCurve<T> {
+    fn valuation_date(&self) -> Date {
+        self.cashflow_domestic.valuation_date()
+    }
+
+    fn value_kind(&self) -> CurveValueKind {
+        CurveValueKind::DiscountFactor
+    }
+
+    fn day_count(&self) -> Option<DayCount> {
+        self.cashflow_domestic.day_count()
+    }
+
+    fn value(&self, date: Date) -> Result<T> {
+        Ok(self.cashflow_domestic.value(date)? * self.collateral_domestic.value(date)?
+            / self.collateral_in_cashflow.value(date)?)
+    }
+}
+
 /// A curve shifted in continuously compounded zero-rate space.
 pub struct ShiftedCurve<T: Real> {
     base: Arc<dyn Curve<T>>,

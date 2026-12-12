@@ -759,6 +759,69 @@ pub fn parse_shorthand_key(shorthand: &str) -> std::result::Result<QuoteKey, Str
                 .map_err(|e: tenorquant_data::Error| e.to_string())?;
             build_template_key(&format!("ZCINF.{idx}"), term, Measure::ParRate, Side::Mid)
         }
+        ["ZERO", curve_raw, term_raw] => {
+            let cid = curve_raw.trim();
+            if cid.is_empty() {
+                return Err("ZERO quote shorthand requires a non-empty curve ID".into());
+            }
+            let term: Term = term_raw
+                .parse()
+                .map_err(|e: tenorquant_data::Error| e.to_string())?;
+            build_template_key(&format!("ZERO.{cid}"), term, Measure::ZeroRate, Side::Mid)
+        }
+        ["DF", curve_raw, term_raw] => {
+            let cid = curve_raw.trim();
+            if cid.is_empty() {
+                return Err("DF quote shorthand requires a non-empty curve ID".into());
+            }
+            let term: Term = term_raw
+                .parse()
+                .map_err(|e: tenorquant_data::Error| e.to_string())?;
+            build_template_key(&format!("DF.{cid}"), term, Measure::Price, Side::Mid)
+        }
+        ["HAZARD", credit_raw, term_raw] => {
+            let key = parse_credit_curve_key(credit_raw)?;
+            let term: Term = term_raw
+                .parse()
+                .map_err(|e: tenorquant_data::Error| e.to_string())?;
+            let credit_id = format!(
+                "{}.{}.{}.{}",
+                key.entity, key.tier, key.currency, key.doc_clause
+            );
+            build_template_key(
+                &format!("HAZARD.{credit_id}"),
+                term,
+                Measure::ParRate,
+                Side::Mid,
+            )
+        }
+        ["SURV", credit_raw, term_raw] => {
+            let key = parse_credit_curve_key(credit_raw)?;
+            let term: Term = term_raw
+                .parse()
+                .map_err(|e: tenorquant_data::Error| e.to_string())?;
+            let credit_id = format!(
+                "{}.{}.{}.{}",
+                key.entity, key.tier, key.currency, key.doc_clause
+            );
+            build_template_key(&format!("SURV.{credit_id}"), term, Measure::Price, Side::Mid)
+        }
+        ["FXSTRIKE", pair_raw, term_raw, strike_raw] => {
+            let pair = parse_currency_pair(pair_raw)?;
+            let term: Term = term_raw
+                .parse()
+                .map_err(|e: tenorquant_data::Error| e.to_string())?;
+            let strike = parse_option_strike_token(strike_raw)?.ok_or_else(|| {
+                "FXSTRIKE quote shorthand requires an explicit positive strike".to_owned()
+            })?;
+            build_template_key_with_strike(
+                &format!("FXSTRIKE.{}", pair.code()),
+                term,
+                Some(strike),
+                Measure::LognormalVol,
+                Side::Mid,
+            )
+        }
         ["EQOPT" | "EQ.OPT", conv_raw, term_raw, strike_raw] => {
             let term: Term = term_raw
                 .parse()
@@ -907,6 +970,23 @@ pub fn format_shorthand_key(key: &QuoteKey) -> String {
             }
             if let Some(idx) = conv.strip_prefix("ZCINF.") {
                 return format!("ZCINF:{idx}:{}", template.term);
+            }
+            if let Some(cid) = conv.strip_prefix("ZERO.") {
+                return format!("ZERO:{cid}:{}", template.term);
+            }
+            if let Some(cid) = conv.strip_prefix("DF.") {
+                return format!("DF:{cid}:{}", template.term);
+            }
+            if let Some(cid) = conv.strip_prefix("HAZARD.") {
+                return format!("HAZARD:{cid}:{}", template.term);
+            }
+            if let Some(cid) = conv.strip_prefix("SURV.") {
+                return format!("SURV:{cid}:{}", template.term);
+            }
+            if let Some(pair) = conv.strip_prefix("FXSTRIKE.")
+                && let Some(strike) = template.strike
+            {
+                return format!("FXSTRIKE:{pair}:{}:{}", template.term, strike.value);
             }
             if let Some(rest) = conv.strip_prefix("FX.")
                 && let Some(pair) = rest.strip_suffix(".OPT")

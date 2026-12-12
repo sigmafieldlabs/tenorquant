@@ -6,6 +6,7 @@ pub mod datasets;
 mod error;
 mod interop;
 mod market;
+mod policy;
 mod quotes;
 mod registration;
 mod reports;
@@ -25,11 +26,19 @@ pub use interop::{
     validate_trade_import_json,
 };
 pub use market::{
-    MARKET_SPEC_SCHEMA_VERSION, Market, MarketCalibrator, MarketRecipe, MarketSpec,
-    MarketStageSpec, StageSummary, ValidatedCapletSurface, ValidatedCdsCurve,
-    ValidatedCommodityForwardCurve, ValidatedCpiCurve, ValidatedEquityDivCurve,
-    ValidatedEquitySpot, ValidatedEquityVolSurface, ValidatedFxSpot, ValidatedFxVolSurface,
-    ValidatedRateCurve, ValidatedSwaptionCube, ValidatedXcsCurve,
+    DirectCreditInputKind, DirectRateInputKind, MARKET_SPEC_SCHEMA_VERSION, Market,
+    MarketCalibrator, MarketRecipe, MarketSpec, MarketStageSpec, StageSummary,
+    ValidatedCapletSurface, ValidatedCdsCurve, ValidatedCommodityForwardCurve, ValidatedCpiCurve,
+    ValidatedDirectCreditCurve, ValidatedDirectRateCurve, ValidatedEquityDivCurve,
+    ValidatedEquitySpot, ValidatedEquityVolSurface, ValidatedFxSpot, ValidatedFxStrikeVolSurface,
+    ValidatedFxVolSurface, ValidatedIborCurve, ValidatedRateCurve, ValidatedSwaptionCube,
+    ValidatedXcsCurve, ZeroCompoundingKind,
+};
+pub use policy::{
+    ConventionOverridesSpec, CurveFrameworkMode, DealFixingOverrideSpec,
+    DiscreteDividendOverrideSpec, FundingPolicyMode, NotionalProfileSpec, PolicyRoutedPriceable,
+    ValuationPolicySpec, ValuationRoutingHints, apply_deal_policy_to_engine_market,
+    apply_overrides_to_rate_convention, apply_schedule_and_notional_overrides, resolve_curve_alias,
 };
 pub use quotes::{Quotes, QuotesBuilder, format_shorthand_key, parse_shorthand_key};
 pub use registration::{
@@ -50,7 +59,7 @@ pub use structured::{
     validate_payoff_dsl_to_json,
 };
 pub use tenorquant_fx::{DigitalReplication, FxDigitalPayoff};
-pub use tenorquant_market::VolatilityModel;
+pub use tenorquant_market::{InterpolationMethod, VolatilityModel};
 pub use tenorquant_rates::{CmsReplicationConfig, SwaptionSettlement};
 pub use trade::{
     BillTradeBuilder, CapFloorTradeBuilder, CmsSwapTradeBuilder, CustomTradeBuilder,

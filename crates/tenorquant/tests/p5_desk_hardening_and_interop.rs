@@ -551,6 +551,8 @@ fn ap04_structured_credit_front_door_and_an02_envelope_cdm_fpml_interop_work()
             counterparty: Some("BANK_A".into()),
             csa: Some("CSA_USD".into()),
         },
+        valuation_policy: None,
+        convention_overrides: None,
         payload: tenorquant::TradePayloadSpec::Structured {
             template: Box::new(cln_tpl),
             models: vec![],

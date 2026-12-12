@@ -44,7 +44,9 @@ pub use inflation_options::{
     InflationCapFloorKind, JarrowYildirimModel, JarrowYildirimParams, YoYCapFloorPeriod,
     YoYInflationCapFloor, ZeroCouponInflationCapFloor,
 };
-pub use linear::{FixedLeg, Ois, OisTrade, RfrCoupon, RfrLeg, projected_rate};
+pub use linear::{
+    FixedLeg, FixedVsIborSwap, IborLeg, Ois, OisTrade, RfrCoupon, RfrLeg, projected_rate,
+};
 pub use models::{
     CheyetteModel, ForwardMarketModel, G2Parameters, G2PlusPlus, HullWhite1F, HullWhite1FBuilder,
     ModelSwaptionSpec, calibrate_hull_white_swaptions,

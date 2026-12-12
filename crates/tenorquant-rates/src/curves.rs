@@ -38,6 +38,11 @@ impl ForecastRouting {
             tenorquant_market::Error::MissingData(format!("forecast route for {index}"))
         })
     }
+
+    /// Returns all registered `IndexId -> CurveId` forecast routes.
+    pub fn routes(&self) -> &BTreeMap<IndexId, CurveId> {
+        &self.routes
+    }
 }
 
 /// The extension kind for [`ForecastRouting`].

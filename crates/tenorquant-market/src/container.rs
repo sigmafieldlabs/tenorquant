@@ -152,6 +152,21 @@ impl<T: Real> Market<T> {
         &self.fixings
     }
 
+    /// Iterates over all stored curve identifiers in deterministic order.
+    pub fn curve_ids(&self) -> impl Iterator<Item = &CurveId> {
+        self.curves.keys()
+    }
+
+    /// Returns the curve identifier routed for `(currency, collateral)`, if present.
+    pub fn discount_route_id(&self, currency: Currency, collateral: Currency) -> Option<&CurveId> {
+        self.discount_routes.get(&(currency, collateral))
+    }
+
+    /// Returns all `(cashflow_currency, collateral_currency) -> CurveId` discount routes.
+    pub fn discount_routes(&self) -> &BTreeMap<(Currency, Currency), CurveId> {
+        &self.discount_routes
+    }
+
     /// Validates every required curve, object, route, and fixing in stable order.
     ///
     /// # Errors

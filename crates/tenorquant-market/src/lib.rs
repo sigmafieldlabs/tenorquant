@@ -34,8 +34,8 @@ pub use csa::{
 };
 pub use curve::Curve;
 pub use curves::{
-    CompositeLineCurve, ConstantCurve, CurveSpec, CurveValueKind, InterpolationMethod, LineCurve,
-    NodeCurve, ProductCurve, RolledCurve, ShiftedCurve, SlidCurve,
+    CompositeLineCurve, ConstantCurve, CurveSpec, CurveValueKind, ImpliedCollateralCurve,
+    InterpolationMethod, LineCurve, NodeCurve, ProductCurve, RolledCurve, ShiftedCurve, SlidCurve,
 };
 pub use error::{Error, Result};
 pub use fx::{
