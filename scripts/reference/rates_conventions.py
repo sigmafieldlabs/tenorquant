@@ -25,6 +25,12 @@ VERIFIED_OIS = {
     "KRW.KOFR.OIS": ("KRW.KOFR", "KR.KOREA", 1, 1, "act_365_f"),
 }
 
+VERIFIED_IRS = {
+    "USD.SOFR.TERM.3M.IRS": ("USD.SOFR.TERM.3M", "US.SETTLEMENT", 2, 0, "thirty360_bond_basis", "act_360"),
+    "EUR.EURIBOR.3M.IRS": ("EUR.EURIBOR.3M", "EUR.TARGET", 2, 0, "thirty_e360", "act_360"),
+    "EUR.EURIBOR.6M.IRS": ("EUR.EURIBOR.6M", "EUR.TARGET", 2, 0, "thirty_e360", "act_360"),
+}
+
 CLEARING_PROFILES = {
     "LCH.USD.SOFR.OIS": ("LCH SwapClear", 2, 2),
     "LCH.EUR.ESTR.OIS": ("LCH SwapClear", 2, 1),
@@ -46,9 +52,9 @@ def iso(value: ql.Date) -> str:
 
 def check_rates_metadata() -> None:
     document = json.loads(RATES_PATH.read_text(encoding="utf-8"))
-    assert len(document["indices"]) == 26
+    assert len(document["indices"]) == 27
     instruments = {entry["id"]: entry for entry in document["instruments"]}
-    assert len(instruments) == 25
+    assert len(instruments) == 27
     for code, entry in instruments.items():
         assert entry["provenance"]["source"]
         if code in VERIFIED_OIS:
@@ -62,6 +68,17 @@ def check_rates_metadata() -> None:
             assert entry["fixed_day_count"] == expected_dc
             assert entry["floating_day_count"] == expected_dc
             assert entry["rfr_fixing"]["payment_delay_days"] == expected_pay
+        elif code in VERIFIED_IRS:
+            expected_index, expected_cal, expected_spot, expected_pay, expected_fixed_dc, expected_float_dc = VERIFIED_IRS[code]
+            assert entry["status"] == "verified", (code, entry["status"])
+            assert entry["index"] == expected_index
+            assert entry["accrual_calendar"] == expected_cal
+            assert entry["payment_calendar"] == expected_cal
+            assert entry["spot_lag"] == expected_spot, (code, entry["spot_lag"])
+            assert entry["payment_lag"] == expected_pay, (code, entry["payment_lag"])
+            assert entry["fixed_day_count"] == expected_fixed_dc
+            assert entry["floating_day_count"] == expected_float_dc
+            assert entry["rfr_fixing"] is None
         else:
             assert entry["status"] == "provisional", (code, entry["status"])
 

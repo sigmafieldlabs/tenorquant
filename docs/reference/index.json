@@ -1813,7 +1813,7 @@
       "modules": [
         {
           "module": "tenorquant",
-          "source": "bindings/wasm/pkg/index.d.ts",
+          "source": "bindings/wasm/js/index.d.ts",
           "symbols": [
             {
               "name": "OutcomeDisplay",
@@ -2005,7 +2005,7 @@
         },
         {
           "module": "tenorquant/client.js",
-          "source": "bindings/wasm/pkg/client.d.ts",
+          "source": "bindings/wasm/client.d.ts",
           "symbols": [
             {
               "name": "HullWhiteWwrResponse",
@@ -2053,7 +2053,7 @@
         },
         {
           "module": "tenorquant/types",
-          "source": "bindings/wasm/pkg/types.d.ts",
+          "source": "bindings/wasm/types.d.ts",
           "symbols": [
             {
               "name": "BarrierDirection",

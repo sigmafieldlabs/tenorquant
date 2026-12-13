@@ -2,6 +2,7 @@
 
 import json
 import math
+import sys
 from pathlib import Path
 
 import pytest
@@ -375,6 +376,10 @@ def test_python_readme_workflows_run_end_to_end() -> None:
         tenorquant.set_show_handler(None)
 
 
+@pytest.mark.skipif(
+    sys.platform == "emscripten",
+    reason="Loopback TCP bridge server requires native OS sockets",
+)
 def test_open_feed_local_bridge_protocol_and_pna_headers() -> None:
     import threading
     import urllib.error

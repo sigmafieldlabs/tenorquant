@@ -22,7 +22,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "reference"
 PY = ROOT / "bindings" / "python" / "tenorquant"
-WASM_PKG = ROOT / "bindings" / "wasm" / "pkg"
 WASM_SRC = ROOT / "bindings" / "wasm"
 
 PYTHON_MODULES = [
@@ -32,16 +31,11 @@ PYTHON_MODULES = [
 ]
 
 
-def _wasm_file(rel_pkg: str, rel_fallback: str) -> Path:
-    cand = WASM_PKG / rel_pkg
-    return cand if cand.exists() else WASM_SRC / rel_fallback
-
-
 def javascript_modules() -> list[tuple[str, Path]]:
     return [
-        ("tenorquant", _wasm_file("index.d.ts", "js/index.d.ts")),
-        ("tenorquant/client.js", _wasm_file("client.d.ts", "client.d.ts")),
-        ("tenorquant/types", _wasm_file("types.d.ts", "types.d.ts")),
+        ("tenorquant", WASM_SRC / "js" / "index.d.ts"),
+        ("tenorquant/client.js", WASM_SRC / "client.d.ts"),
+        ("tenorquant/types", WASM_SRC / "types.d.ts"),
     ]
 
 
