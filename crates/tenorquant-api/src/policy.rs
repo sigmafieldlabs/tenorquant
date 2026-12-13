@@ -88,9 +88,24 @@ impl ValuationPolicySpec {
     /// Returns `true` when no custom curve routing or funding adjustment is active.
     pub fn is_noop(&self) -> bool {
         self.curve_framework == CurveFrameworkMode::Default
-            && self.discount_curve_id.as_deref().unwrap_or("").trim().is_empty()
-            && self.collateral_currency.as_deref().unwrap_or("").trim().is_empty()
-            && self.forecast_curve_id.as_deref().unwrap_or("").trim().is_empty()
+            && self
+                .discount_curve_id
+                .as_deref()
+                .unwrap_or("")
+                .trim()
+                .is_empty()
+            && self
+                .collateral_currency
+                .as_deref()
+                .unwrap_or("")
+                .trim()
+                .is_empty()
+            && self
+                .forecast_curve_id
+                .as_deref()
+                .unwrap_or("")
+                .trim()
+                .is_empty()
             && self
                 .second_forecast_curve_id
                 .as_deref()
@@ -99,7 +114,12 @@ impl ValuationPolicySpec {
                 .is_empty()
             && (self.funding_mode != FundingPolicyMode::DiscountOnFunding
                 || (self.funding_spread.abs() <= 1e-15
-                    && self.funding_curve_id.as_deref().unwrap_or("").trim().is_empty()))
+                    && self
+                        .funding_curve_id
+                        .as_deref()
+                        .unwrap_or("")
+                        .trim()
+                        .is_empty()))
     }
 
     /// Returns a copy with `funding_mode` forced to `DiscountOnFunding` for FVA delta evaluation.
@@ -636,8 +656,7 @@ pub fn apply_deal_policy_to_engine_market<T: Real>(
                             continue;
                         }
                         if let Some(direct_csa_id) = base.discount_route_id(ccy, coll_ccy) {
-                            builder =
-                                builder.with_discount_route(ccy, ccy, direct_csa_id.clone());
+                            builder = builder.with_discount_route(ccy, ccy, direct_csa_id.clone());
                         } else if base.discount_route_id(coll_ccy, ccy).is_some() {
                             // Implied inverse-pair CSA collateral curve via covered-interest parity:
                             // P_{ccy, coll}(t) = P_{ccy, ccy}(t) * P_{coll, coll}(t) / P_{coll, ccy}(t)
@@ -646,8 +665,7 @@ pub fn apply_deal_policy_to_engine_market<T: Real>(
                             let coll_in_ccy = base.discount(coll_ccy, ccy)?;
                             let implied =
                                 ImpliedCollateralCurve::new(ccy_dom, coll_dom, coll_in_ccy)?;
-                            let synth_id =
-                                CurveId::new(format!("SYNTH.CSA.{}.{}", ccy, coll_ccy))?;
+                            let synth_id = CurveId::new(format!("SYNTH.CSA.{}.{}", ccy, coll_ccy))?;
                             builder = builder
                                 .replace_curve(synth_id.clone(), Arc::new(implied))
                                 .with_discount_route(ccy, ccy, synth_id);
@@ -686,7 +704,10 @@ pub fn apply_deal_policy_to_engine_market<T: Real>(
                 current_market.discount(ccy, ccy)?
             };
             let funded_curve: Arc<dyn Curve<T>> = if pol.funding_spread.abs() > 1e-15 {
-                Arc::new(ShiftedCurve::new(base_disc, T::from_f64(pol.funding_spread)))
+                Arc::new(ShiftedCurve::new(
+                    base_disc,
+                    T::from_f64(pol.funding_spread),
+                ))
             } else {
                 base_disc
             };
@@ -706,7 +727,7 @@ pub fn apply_deal_policy_to_engine_market<T: Real>(
             for (idx, dt, fix) in base.fixings().publications() {
                 store = store.with_fixing(idx, dt, fix)?;
             }
-            let ts = Timestamp::new(&format!("{}T17:00:00Z", context.valuation))?;
+            let ts = Timestamp::new(format!("{}T17:00:00Z", context.valuation))?;
             if let Some(curr_val) = ov.current_period_fixing
                 && curr_val.is_finite()
             {
@@ -766,7 +787,7 @@ pub fn apply_deal_policy_to_engine_market<T: Real>(
                             DayCount::Act365F,
                         )),
                     };
-                    let _ = store.insert(eq_key, curve);
+                    store.insert(eq_key, curve);
                 });
             }
 

@@ -1,0 +1,17 @@
+Par-Par ASW (96.50 clean)      : Fair spread +30.53 bps
+Market-Value ASW (96.50 clean) : Fair spread +31.64 bps
+Spread ratio (MV / Par-Par)    : 1.0363 (100 / 96.50 = 1.0363)
+================================================================================
+Trade Risk — ASW-PAR-25BP
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     −$25,289
+Active quote buckets                                                           3
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+USD.SOFR.OIS:1Y                          −$2.97
+USD.SOFR.OIS:2Y                          −$17.52
+USD.SOFR.OIS:5Y                          +$4,393
+USD.SOFR.OIS:10Y                         —
+--------------------------------------------------------------------------------

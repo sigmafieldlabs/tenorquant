@@ -1,0 +1,15 @@
+================================================================================
+Full-Revaluation Stress Scenario Report
+Reporting Currency USD | 4 Scenarios | 4 Positions
+================================================================================
+Base book PV (USD)                                                      $888,133
+Worst scenario P&L                                                   −$1,572,045
+Best scenario P&L                                                      +$792,827
+--------------------------------------------------------------------------------
+[Scenario Valuation & P&L]
+Scenario              Shocked PV (USD)    Scenario P&L (USD)  Status
+Rates +100bp Para...  −$683,912           −$1,572,045         Converged
+2s10s Bear Steepener  −$77,926            −$966,059           Converged
+Risk-Off Tail Hed...  $1,680,960          +$792,827           Converged
+USD Rally (-5% EU...  $503,046            −$385,088           Converged
+--------------------------------------------------------------------------------

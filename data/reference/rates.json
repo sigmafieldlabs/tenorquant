@@ -18,6 +18,22 @@
       }
     },
     {
+      "id": "USD.SOFR.TERM.3M",
+      "currency": "USD",
+      "kind": "term_rfr",
+      "day_count": "act_360",
+      "calendar": "US.SETTLEMENT",
+      "tenor": "3M",
+      "lifecycle": {
+        "status": "active"
+      },
+      "provenance": {
+        "source": "https://www.cmegroup.com/market-data/cme-group-benchmark-administration/term-sofr.html",
+        "verified": "2026-12-06",
+        "notes": "CME Term SOFR 3M forward-looking reference rate."
+      }
+    },
+    {
       "id": "EUR.ESTR",
       "currency": "EUR",
       "kind": "rfr",
@@ -855,6 +871,48 @@
       "status": "provisional"
     },
     {
+      "id": "USD.SOFR.TERM.3M.IRS",
+      "index": "USD.SOFR.TERM.3M",
+      "spot_lag": 2,
+      "fixed_frequency": "semi_annual",
+      "floating_frequency": "quarterly",
+      "fixed_day_count": "thirty360_bond_basis",
+      "floating_day_count": "act_360",
+      "business_day_convention": "modified_following",
+      "accrual_calendar": "US.SETTLEMENT",
+      "payment_calendar": "US.SETTLEMENT",
+      "payment_lag": 0,
+      "roll": "effective_day",
+      "rfr_fixing": null,
+      "provenance": {
+        "source": "https://www.newyorkfed.org/arrc",
+        "verified": "2026-12-06",
+        "notes": "Standard USD 30/360 semi-annual fixed versus quarterly ACT/360 CME Term SOFR 3M swap."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "EUR.EURIBOR.3M.IRS",
+      "index": "EUR.EURIBOR.3M",
+      "spot_lag": 2,
+      "fixed_frequency": "annual",
+      "floating_frequency": "quarterly",
+      "fixed_day_count": "thirty_e360",
+      "floating_day_count": "act_360",
+      "business_day_convention": "modified_following",
+      "accrual_calendar": "EUR.TARGET",
+      "payment_calendar": "EUR.TARGET",
+      "payment_lag": 0,
+      "roll": "effective_day",
+      "rfr_fixing": null,
+      "provenance": {
+        "source": "https://www.lseg.com/en/post-trade/clearing/clearing-services/swapclear",
+        "verified": "2026-12-06",
+        "notes": "LCH SwapClear and EurexOTC Clear standard EUR annual 30E/360 fixed versus quarterly ACT/360 3M Euribor swap."
+      },
+      "status": "verified"
+    },
+    {
       "id": "EUR.EURIBOR.6M.IRS",
       "index": "EUR.EURIBOR.6M",
       "spot_lag": 2,
@@ -869,11 +927,11 @@
       "roll": "effective_day",
       "rfr_fixing": null,
       "provenance": {
-        "source": "https://www.isda.org/book/2021-isda-interest-rate-derivatives-definitions/",
-        "verified": "2026-11-16",
-        "notes": "Standard annual fixed versus six-month Euribor swap structure; venue review required."
+        "source": "https://www.lseg.com/en/post-trade/clearing/clearing-services/swapclear",
+        "verified": "2026-12-06",
+        "notes": "LCH SwapClear and EurexOTC Clear standard EUR annual 30E/360 fixed versus semi-annual ACT/360 6M Euribor swap."
       },
-      "status": "provisional"
+      "status": "verified"
     },
     {
       "id": "HKD.HIBOR.3M.IRS",

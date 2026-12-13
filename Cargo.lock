@@ -964,7 +964,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde_json",
  "tenorquant-analytics",
@@ -983,7 +983,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-analytics"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "libm",
  "schemars",
@@ -1002,7 +1002,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-api"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "csv",
@@ -1025,7 +1025,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-codegen"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "schemars",
  "serde_json",
@@ -1044,7 +1044,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-commodity"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "schemars",
  "serde",
@@ -1057,7 +1057,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "libm",
@@ -1071,7 +1071,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-credit"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "schemars",
  "serde",
@@ -1085,7 +1085,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-data"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "csv",
  "proptest",
@@ -1099,7 +1099,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-equity"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "schemars",
  "serde",
@@ -1112,7 +1112,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-fx"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "libm",
  "schemars",
@@ -1128,7 +1128,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-hybrids"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "schemars",
  "serde",
@@ -1147,7 +1147,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-market"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "schemars",
@@ -1160,7 +1160,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-pricing"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "schemars",
  "serde",
@@ -1173,7 +1173,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-py"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "pyo3",
  "serde_json",
@@ -1185,7 +1185,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-rates"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "proptest",
  "schemars",
@@ -1200,7 +1200,7 @@ dependencies = [
 
 [[package]]
 name = "tenorquant-wasm"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "js-sys",
  "serde_json",

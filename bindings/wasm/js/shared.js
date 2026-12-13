@@ -65,6 +65,14 @@ function makeEnvelope(tradeId, payload, opts = {}) {
   if (opts.conversion_pair ?? opts.conversionPair) {
     env.conversion_pair = opts.conversion_pair ?? opts.conversionPair;
   }
+  const policy = opts.valuation_policy ?? opts.valuationPolicy;
+  if (policy) {
+    env.valuation_policy = policy;
+  }
+  const overrides = opts.convention_overrides ?? opts.conventionOverrides;
+  if (overrides) {
+    env.convention_overrides = overrides;
+  }
   return env;
 }
 
@@ -224,6 +232,35 @@ export function installFacade() {
     return Trade.fromJson(makeEnvelope(tradeId, payload, opts));
   };
 
+  Trade.indexOption = function indexOption(tradeId, contractId, expiryOrMonth, opts = {}) {
+    const payload = {
+      type: 'index_option',
+      contract_id: contractId,
+      expiry_or_month: expiryOrMonth,
+      strike: opts.strike,
+      call: opts.call ?? true,
+      contracts: opts.contracts ?? 1.0,
+      long: opts.long ?? true,
+    };
+    if (opts.volatility !== undefined && opts.volatility !== null) payload.volatility = opts.volatility;
+    const td = opts.trade_date ?? opts.tradeDate;
+    if (td) payload.trade_date = td;
+    return Trade.fromJson(makeEnvelope(tradeId, payload, opts));
+  };
+
+  Trade.fromPayload = function fromPayload(tradeId, payload, opts = {}) {
+    return Trade.fromJson(makeEnvelope(tradeId, payload, opts));
+  };
+
+  Trade.prototype.withPolicy = function withPolicy(valuationPolicy, conventionOverrides = null) {
+    const env = JSON.parse(this.toJson());
+    env.valuation_policy = valuationPolicy;
+    if (conventionOverrides) {
+      env.convention_overrides = conventionOverrides;
+    }
+    return Trade.fromJson(env);
+  };
+
   const rawTradeValuation = Trade.prototype.valuation;
   Trade.prototype.valuation = function valuation(market) {
     return attachOutcomeMethods(rawTradeValuation.call(this, market));
@@ -274,6 +311,24 @@ export function installFacade() {
     return attachOutcomeMethods(
       rawBookExplain.call(this, prevMarket, currMarket, ccyOrOpts, Boolean(maybeSecondOrder)),
     );
+  };
+
+  const rawBookTheta = Book.prototype.theta;
+  Book.prototype.theta = function theta(market, targetDate, reportingCurrency = 'USD') {
+    const ccy =
+      typeof reportingCurrency === 'string'
+        ? reportingCurrency
+        : (reportingCurrency?.reportingCurrency ?? reportingCurrency?.reporting_currency ?? 'USD');
+    return rawBookTheta.call(this, market, targetDate, ccy);
+  };
+
+  const rawParametricVar = Book.prototype.parametricVar;
+  Book.prototype.parametricVar = function parametricVar(meanPnl, variancePnl, confidence = 0.99) {
+    return rawParametricVar.call(this, meanPnl, variancePnl, confidence);
+  };
+
+  Book.prototype.scenarios = function scenarios(market, scenariosSpec, reportingCurrency = 'USD') {
+    return runBookScenariosReport(this, market, scenariosSpec, reportingCurrency);
   };
 
   Book.prototype.report = function report(market, nextOrOpts = null, maybeCcy = 'USD') {
@@ -330,4 +385,60 @@ export function validateTradeImport(formatName, payload) {
 
 export function priceStructuredTemplate(template, models, market) {
   return raw.price_structured_template_json(toJsonString(template), toJsonString(models), market);
+}
+
+export function inspectScheduleReport(spec) {
+  return raw.inspect_schedule_report_wasm(toJsonString(spec));
+}
+
+export function analyzeSabrSmileReport(spec) {
+  return raw.analyze_sabr_smile_report_wasm(toJsonString(spec));
+}
+
+export function runBookScenariosReport(book, market, scenarios, reportingCurrency = 'USD') {
+  const ccy =
+    typeof reportingCurrency === 'string'
+      ? reportingCurrency
+      : (reportingCurrency?.reportingCurrency ?? reportingCurrency?.reporting_currency ?? 'USD');
+  return raw.run_book_scenarios_report_wasm(book, market, toJsonString(scenarios), ccy);
+}
+
+export function analyzeBookVarReport(book, market, spec = {}, reportingCurrency = 'USD') {
+  const ccy =
+    typeof reportingCurrency === 'string'
+      ? reportingCurrency
+      : (reportingCurrency?.reportingCurrency ?? reportingCurrency?.reporting_currency ?? 'USD');
+  return raw.analyze_book_var_report_wasm(book, market, toJsonString(spec ?? {}), ccy);
+}
+
+export function analyzeCreditEventReport(spec) {
+  return raw.analyze_credit_event_report_wasm(toJsonString(spec));
+}
+
+export function analyzeBaseCorrelationReport(spec) {
+  return raw.analyze_base_correlation_report_wasm(toJsonString(spec));
+}
+
+export function comparePricingEnginesReport(spec = {}) {
+  return raw.compare_pricing_engines_report_wasm(toJsonString(spec ?? {}));
+}
+
+export function analyzeXvaReport(book, market, spec = {}, reportingCurrency = 'USD') {
+  const ccy =
+    typeof reportingCurrency === 'string'
+      ? reportingCurrency
+      : (reportingCurrency?.reportingCurrency ?? reportingCurrency?.reporting_currency ?? 'USD');
+  return raw.analyze_xva_report_wasm(book, market, toJsonString(spec ?? {}), ccy);
+}
+
+export function analyzeRegulatoryCapitalReport(book, market, spec = {}, reportingCurrency = 'USD') {
+  const ccy =
+    typeof reportingCurrency === 'string'
+      ? reportingCurrency
+      : (reportingCurrency?.reportingCurrency ?? reportingCurrency?.reporting_currency ?? 'USD');
+  return raw.analyze_regulatory_capital_report_wasm(book, market, toJsonString(spec ?? {}), ccy);
+}
+
+export function analyzeQisAndHedgingReport(spec = {}) {
+  return raw.analyze_qis_and_hedging_report_wasm(toJsonString(spec ?? {}));
 }

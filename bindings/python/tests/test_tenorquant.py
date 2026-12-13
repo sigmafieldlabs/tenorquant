@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_version_and_dates() -> None:
-    assert tq.__version__ == "0.1.1"
+    assert tq.__version__ == "0.2.0"
     assert tq.date_add_days("2026-02-28", 1) == "2026-03-01"
     with pytest.raises(ValueError):
         tq.date_add_days("2026-02-30", 1)

@@ -1,0 +1,59 @@
+Total EOD P&L : +567,899.23 | Carry & Roll : -27,052.56 USD
+1st-Order Unexplained Residual : +12,000.81 USD
+2nd-Order Unexplained Residual : +4,018.09 USD
+================================================================================
+End-of-Day P&L Explain Report
+Reporting Currency USD | 4 Applied Fixings
+================================================================================
+Total P&L (USD)                                                        +$567,899
+Carry & roll                                                            −$27,053
+Risk explained                                                         +$590,934
+Unexplained residual                                                     +$4,018
+--------------------------------------------------------------------------------
+[First-Order Quote P&L Contributions]
+Quote                                    P&L (USD)
+FX.SPOT:EURUSD                           +$124,383
+USD.SOFR.OIS:5Y                          +$123,955
+USD.SOFR.OIS:10Y                         −$110,717
+EQ.FWD:SPX:6M                            +$95,551
+CDS.ACME.SNRFOR.USD.XR14:5Y              +$78,166
+EQ.FWD:SPX:3M                            +$66,714
+FX.SPOT:USDJPY                           +$53,402
+USD.SOFR.OIS:2Y                          +$45,008
+GBP.SONIA.OIS:5Y                         +$40,232
+EUR.ESTR.OIS:5Y                          +$37,257
+JPY.TONA.OIS:5Y                          +$32,502
+CDS.EUROTECH.SNRFOR.EUR.MM14:5Y          +$30,126
+CDS.ACME.SNRFOR.USD.XR14:3Y              −$20,774
+EQ.FWD:SPX:1Y                            −$18,757
+EQOPT:CBOE.SPX.OPT:M27:5900              −$15,275
+EQOPT:CBOE.SPX.OPT:Z27:5500              −$12,513
+EQOPT:CBOE.SPX.OPT:H27:5900              −$10,588
+EQOPT:CBOE.SPX.OPT:H27:5500              +$10,583
+FXOPT:EURUSD:1Y:ATM                      +$9,185
+FXOPT:EURUSD:6M:ATM                      +$8,789
+SWAPTION:USD.SOFR.OIS:1Yx5Y              +$7,823
+USD.SOFR.OIS:1Y                          −$7,027
+GBPUSD.XCS:5Y                            +$6,859
+USD.SOFR.OIS:6M                          +$6,777
+EUR.ESTR.OIS:6M                          +$3,866
+JPY.TONA.OIS:1Y                          −$1,506
+EUR.ESTR.OIS:1Y                          −$1,102
+FX.SPOT:GBPUSD                           +$767
+FXOPT:EURUSD:1Y:25RR                     −$684
+FXOPT:EURUSD:6M:25RR                     −$316
+FXOPT:EURUSD:1Y:25BF                     +$162
+EUR.ESTR.OIS:2Y                          +$97.22
+USD.SOFR.OIS:3M                          +$80.12
+GBP.SONIA.OIS:2Y                         −$64.46
+EUR.ESTR.OIS:3M                          +$49.89
+FXOPT:EURUSD:6M:25BF                     +$35.33
+JPY.TONA.OIS:2Y                          −$33.12
+CDS.ACME.SNRFOR.USD.XR14:1Y              −$32.09
+CDS.EUROTECH.SNRFOR.EUR.MM14:1Y          −$23.25
+GBP.SONIA.OIS:1Y                         −$13.03
+GBPUSD.XCS:2Y                            +$4.16
+GBPUSD.XCS:1Y                            +$1.05
+EUR.ESTR.OIS:10Y                         +$0.24
+GBP.SONIA.OIS:10Y                        −$0.22
+--------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+CSA-discounted 5Y OIS PV     : +175,663.53 USD
+Treasury-funded (+80bp) PV   : +172,188.86 USD
+Implied +80bp funding cost   : +3,474.67 USD
+================================================================================
+Trade Risk — USD-OIS-5Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $172,189
+Active quote buckets                                                           3
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+HAZARD:ACME.SNRFOR.USD.XR14:1Y           —
+HAZARD:ACME.SNRFOR.USD.XR14:3Y           —
+HAZARD:ACME.SNRFOR.USD.XR14:5Y           —
+ZERO:USD.DIRECT:1Y                       +$42.73
+ZERO:USD.DIRECT:2Y                       +$202
+ZERO:USD.DIRECT:5Y                       +$4,231
+--------------------------------------------------------------------------------

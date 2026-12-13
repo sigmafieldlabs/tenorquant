@@ -1345,8 +1345,7 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
-                let conv =
-                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
+                let conv = crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
                 let build_ois = |rate: f64| -> tenorquant_market::Result<Ois> {
@@ -1360,9 +1359,8 @@ impl Trade {
                     };
                     let mut swap = match &profile_opt {
                         Some(prof) => {
-                            let mut s = Ois::from_convention_with_profile(
-                                &conv, input, reference, prof,
-                            )?;
+                            let mut s =
+                                Ois::from_convention_with_profile(&conv, input, reference, prof)?;
                             if let Some(ov) = overrides
                                 && let Some(pl) = ov.payment_lag
                             {
@@ -1433,8 +1431,7 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
-                let conv =
-                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
+                let conv = crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
                 let (mut start, mut end, _payment) =
@@ -1502,13 +1499,13 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
-                let conv =
-                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
+                let conv = crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
                 let term =
                     Term::ExpiryTenor(Box::new(Term::Tenor(s_t)), Box::new(Term::Tenor(l_t)));
-                let (mut start, mut end, _pay) = spot_period_dates(&conv, t_date, &term, reference)?;
+                let (mut start, mut end, _pay) =
+                    spot_period_dates(&conv, t_date, &term, reference)?;
                 if let Some(ov) = overrides {
                     if let Some(eff) = ov.effective_date {
                         start = eff;
@@ -1560,10 +1557,7 @@ impl Trade {
                     stub: StubConvention::Short,
                 };
                 let _ = crate::policy::apply_schedule_and_notional_overrides(
-                    &mut sched,
-                    *notional,
-                    overrides,
-                    reference,
+                    &mut sched, *notional, overrides, reference,
                 )?;
                 let bond = FixedRateBond {
                     schedule: sched,
@@ -1959,8 +1953,7 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
-                let conv =
-                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
+                let conv = crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
                 let probe = Swaption::from_convention(
@@ -2028,8 +2021,7 @@ impl Trade {
                 if !validation.is_empty() {
                     return Err(Error::Validation(validation));
                 }
-                let conv =
-                    crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
+                let conv = crate::policy::apply_overrides_to_rate_convention(&raw_conv, overrides)?;
                 let ccy = currency_from_index(&conv.index)?;
                 let t_date = trade_date.unwrap_or_else(|| market.as_of_date());
                 let q_key = dummy_template_key(conv.id.as_str(), t_parsed, Measure::NormalVol)?;
@@ -2670,10 +2662,7 @@ impl Trade {
             None
         };
 
-        let needs_policy_wrapper = self
-            .valuation_policy
-            .as_ref()
-            .is_some_and(|p| !p.is_noop())
+        let needs_policy_wrapper = self.valuation_policy.as_ref().is_some_and(|p| !p.is_noop())
             || overrides.is_some_and(|o| o.has_market_level_overrides());
         let instrument = if needs_policy_wrapper {
             raw_instrument.with_market_transform(crate::policy::PolicyRoutedPriceable {

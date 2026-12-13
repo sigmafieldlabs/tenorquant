@@ -1,0 +1,18 @@
+Co-terminal 1Yx3Y European PV : 83,832.20 USD
+Annual 4NC1 Bermudan PV       : 102,850.15 USD
+Multi-date switch optionity   : +19,017.95 USD
+4.40% Callable Bond (par call): 9,948,019.04 USD
+================================================================================
+Trade Risk — BERM-4NC1
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $102,850
+Active quote buckets                                                           3
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+USD.SOFR.OIS:1Y                          −$412
+USD.SOFR.OIS:2Y                          +$2.56
+USD.SOFR.OIS:5Y                          +$1,622
+USD.SOFR.OIS:10Y                         —
+--------------------------------------------------------------------------------

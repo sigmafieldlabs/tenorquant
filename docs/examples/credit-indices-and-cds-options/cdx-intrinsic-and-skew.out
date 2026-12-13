@@ -1,0 +1,22 @@
+Intrinsic CDX Par Spread : 105.23 bps | Index Skew vs 92bp Quote : -13.23 bps
+================================================================================
+Trade Risk — CDX-IG43-5Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                      $46,855
+Active quote buckets                                                           9
+Credit CS01                                                              +$5,280
+Jump-to-default                                                     +$11,953,145
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+CDS.ACME.SNRFOR.USD.XR14:1Y              −$4.37
+CDS.ACME.SNRFOR.USD.XR14:3Y              −$24.41
+CDS.ACME.SNRFOR.USD.XR14:5Y              +$4,449
+HAZARD:BETA.SNRFOR.USD.XR14:1Y           +$52.87
+HAZARD:BETA.SNRFOR.USD.XR14:3Y           +$169
+HAZARD:BETA.SNRFOR.USD.XR14:5Y           +$2,450
+USD.SOFR.OIS:1Y                          +$0.65
+USD.SOFR.OIS:3Y                          −$9.39
+USD.SOFR.OIS:5Y                          −$10.84
+--------------------------------------------------------------------------------

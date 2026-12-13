@@ -1,0 +1,16 @@
+7Y 3.75% (CF 0.8732)  : Converted clean 112.6173 | Fut PV +118363.38 USD
+10Y 4.50% (CF 0.8965) : Converted clean 115.3691 | Fut PV +255955.29 USD
+================================================================================
+Trade Risk — TYH7-CTD-7Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $118,363
+Active quote buckets                                                           4
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+USD.SOFR.OIS:1Y                          −$5.11
+USD.SOFR.OIS:2Y                          +$5.43
+USD.SOFR.OIS:5Y                          −$1,462
+USD.SOFR.OIS:10Y                         −$1,944
+--------------------------------------------------------------------------------

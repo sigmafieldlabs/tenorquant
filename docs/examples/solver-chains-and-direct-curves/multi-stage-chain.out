@@ -1,0 +1,25 @@
+================================================================================
+Market Calibration Report
+As-of 2026-12-12 | Quotes 18 | Hash 67b01f879a77
+================================================================================
+USD 5Y zero rate                                                           4.02%
+USD.SOFR.OIS 1Yx2Y vol                                                   92.0 bp
+EUR/USD spot                                                              1.0650
+ACME 5Y survival                                                          91.92%
+Max solver residual                                                    < 0.01 bp
+--------------------------------------------------------------------------------
+[Calibrated Curves & Volatility Surfaces]
+Market Object     Methodology     Pillars         Terminal Ra...  Terminal DF...
+USD.SOFR          OIS Discoun...  3               4.02%           0.8174
+EUR.ESTR          OIS Discoun...  3               2.26%           0.8930
+EUR/USD XCS       RFR Cross-C...  3               USD collat.     0.9038
+ACME.USD          ISDA XR14 S...  3               91.92%          91.92%
+--------------------------------------------------------------------------------
+[Calibration Stages]
+Stage             Variables       Iterations      Max Residual    Condition No.
+rates             6               4               < 0.01 bp       4.8
+ibor_rates        3               4               < 0.01 bp       4.6
+fx                1               1               < 0.01 bp       1.0
+credit_xcs        6               4               < 0.01 bp       8.6
+rates_vol         2               1               < 0.01 bp       1.0
+--------------------------------------------------------------------------------

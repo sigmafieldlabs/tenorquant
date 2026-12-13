@@ -2,13 +2,13 @@
 //! policies, `IborCurve`, `DirectRateCurve` (`ZERO:` / `DF:`) & `DirectCreditCurve` (`HAZARD:`),
 //! selectable `InterpolationMethod`, and deal-level `ConventionOverridesSpec`.
 
+use tenorquant::rates::CompoundingMethod as RfrCompounding;
 use tenorquant::{
     ConventionOverridesSpec, CurveFrameworkMode, Date, DayCount, DirectCreditInputKind,
     DirectRateInputKind, DiscreteDividendOverrideSpec, Frequency, FundingPolicyMode,
     InterpolationMethod, Market, MarketSpec, MarketStageSpec, NotionalProfileSpec, Quotes, Result,
     RiskOptions, Trade, TradeEnvelope, TradePayloadSpec, ValuationPolicySpec, ZeroCompoundingKind,
 };
-use tenorquant::rates::CompoundingMethod as RfrCompounding;
 
 #[test]
 fn bi_curve_euribor_mono_curve_foreign_csa_and_funding_work_with_aad() -> Result<()> {
@@ -132,36 +132,45 @@ fn bi_curve_euribor_mono_curve_foreign_csa_and_funding_work_with_aad() -> Result
         .build()?;
     let pv_usd_csa = *usd_clean.valuation(&market)?.pv.amount();
 
-    let usd_eur_csa = usd_clean.clone().with_valuation_policy(ValuationPolicySpec {
-        curve_framework: CurveFrameworkMode::MultiCurveCsa,
-        collateral_currency: Some("EUR".into()),
-        ..Default::default()
-    });
+    let usd_eur_csa = usd_clean
+        .clone()
+        .with_valuation_policy(ValuationPolicySpec {
+            curve_framework: CurveFrameworkMode::MultiCurveCsa,
+            collateral_currency: Some("EUR".into()),
+            ..Default::default()
+        });
     let pv_eur_csa = *usd_eur_csa.valuation(&market)?.pv.amount();
     assert!(
         (pv_eur_csa - pv_usd_csa).abs() > 100.0,
         "EUR-CSA discounting on an ITM USD swap must reflect EURUSD cross-currency basis"
     );
     let csa_risk = usd_eur_csa.risk(&market, RiskOptions::new())?;
-    let has_xcs_delta = csa_risk.delta.values.iter().any(|(k, v)| {
-        tenorquant::format_shorthand_key(k).contains("EURUSD.XCS") && v.abs() > 1e-2
-    });
+    let has_xcs_delta =
+        csa_risk.delta.values.iter().any(|(k, v)| {
+            tenorquant::format_shorthand_key(k).contains("EURUSD.XCS") && v.abs() > 1e-2
+        });
     assert!(
         has_xcs_delta,
         "Foreign-CSA discounted swap must exhibit analytical AAD sensitivity to EURUSD.XCS basis quotes"
     );
 
     // 4. Own Treasury Funding (`ExplicitFva` & `DiscountOnFunding`).
-    let usd_fva_trade = usd_clean.clone().with_valuation_policy(ValuationPolicySpec {
-        curve_framework: CurveFrameworkMode::Default,
-        funding_mode: FundingPolicyMode::ExplicitFva,
-        funding_spread: 0.0080, // +80 bps Treasury funding spread
-        ..Default::default()
-    });
+    let usd_fva_trade = usd_clean
+        .clone()
+        .with_valuation_policy(ValuationPolicySpec {
+            curve_framework: CurveFrameworkMode::Default,
+            funding_mode: FundingPolicyMode::ExplicitFva,
+            funding_spread: 0.0080, // +80 bps Treasury funding spread
+            ..Default::default()
+        });
     let fva_val = usd_fva_trade.valuation(&market)?;
     assert!((*fva_val.pv.amount() - pv_usd_csa).abs() < 1e-9);
-    let fva_amt = fva_val.fva.expect("ExplicitFva must populate fva");
-    assert!(fva_amt > 1_000.0, "Positive MTM swap at +80bp funding must incur positive FVA cost");
+    assert!(fva_val.fva.is_some(), "ExplicitFva must populate fva");
+    let fva_amt = fva_val.fva.unwrap_or_default();
+    assert!(
+        fva_amt > 1_000.0,
+        "Positive MTM swap at +80bp funding must incur positive FVA cost"
+    );
 
     let usd_funded_trade = usd_clean.with_valuation_policy(ValuationPolicySpec {
         curve_framework: CurveFrameworkMode::Default,
@@ -218,12 +227,14 @@ fn cold_start_direct_zero_and_credit_curves_preserve_exact_dual_aad() -> Result<
     let risk = swap.risk(&market, RiskOptions::new())?;
 
     // Verify analytical Dual AAD DV01 at ZERO:USD.SCRATCH:5Y against +1bp finite difference!
-    let key_5y = tenorquant::parse_shorthand_key("ZERO:USD.SCRATCH:5Y").unwrap();
-    let aad_5y = *risk
+    let aad_5y = risk
         .delta
         .values
-        .get(&key_5y)
-        .expect("must have ZERO:USD.SCRATCH:5Y AAD bucket");
+        .iter()
+        .find(|(k, _)| tenorquant::format_shorthand_key(k) == "ZERO:USD.SCRATCH:5Y")
+        .map(|(_, &v)| v);
+    assert!(aad_5y.is_some(), "must have ZERO:USD.SCRATCH:5Y AAD bucket");
+    let aad_5y = aad_5y.unwrap_or_default();
 
     let mut bumped_pairs = base_pairs;
     bumped_pairs[2].1 += 1e-4; // +1bp on 5Y zero rate
@@ -240,9 +251,15 @@ fn cold_start_direct_zero_and_credit_curves_preserve_exact_dual_aad() -> Result<
         .notional(10_000_000.0)
         .build()?;
     let cds_risk = cds.risk(&market, RiskOptions::new())?;
-    let haz_5y = tenorquant::parse_shorthand_key("HAZARD:ACME.SNRFOR.USD.XR14:5Y").unwrap();
+    let haz_5y_delta = cds_risk
+        .delta
+        .values
+        .iter()
+        .find(|(k, _)| tenorquant::format_shorthand_key(k) == "HAZARD:ACME.SNRFOR.USD.XR14:5Y")
+        .map(|(_, &v)| v)
+        .unwrap_or(0.0);
     assert!(
-        cds_risk.delta.values.get(&haz_5y).copied().unwrap_or(0.0) > 100.0,
+        haz_5y_delta > 100.0,
         "Long protection CDS must have positive bucketed AAD sensitivity to 5Y hazard pillar"
     );
 

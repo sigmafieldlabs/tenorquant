@@ -1,0 +1,15 @@
+================================================================================
+Shared Numerical Engines Convergence Report
+Model heston | Spot 100.0 | Strike 95.0 | Maturity 1.00Y
+================================================================================
+Reference benchmark                                                       5.1026
+Active model                                                              heston
+Engines evaluated                                                              4
+--------------------------------------------------------------------------------
+[Engine Convergence & Pricing Error]
+Engine                      Option Price               Diff vs Benchmark
+COS Fourier (N=128)         5.1026                     —
+Carr-Madan FFT (N=512)      5.1026                     —
+MC Pcg64 (8,192 paths)      5.0474                     −0.0552
+MC Sobol + Bridge (4,096)   5.1121                     +0.0095
+--------------------------------------------------------------------------------

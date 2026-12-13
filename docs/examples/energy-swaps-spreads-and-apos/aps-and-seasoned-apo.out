@@ -1,0 +1,19 @@
+Jun-27 WTI CMA Swap : Fair avg 72.0571 | PV +61,788.12 USD
+Unseasoned Dec APO  : PV 110,552.12 USD (0 fixings in)
+Seasoned Nov APO    : High avg (76.50) 57,150.51 vs Low avg (73.50) 1,033.50 USD
+================================================================================
+Trade Risk — WTI-CMA-JUN27
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                      $61,788
+Active quote buckets                                                           4
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+CM.FWD:WTI:F27                           —
+CM.FWD:WTI:G27                           —
+CM.FWD:WTI:N27                           +$4.17
+CM.FWD:WTI:Q27                           +$1.67
+USD.SOFR.OIS:6M                          −$2.45
+USD.SOFR.OIS:1Y                          −$1.35
+--------------------------------------------------------------------------------

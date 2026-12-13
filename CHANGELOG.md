@@ -7,6 +7,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- **Deal-Level Curve Routing, Treasury Funding Policy & Direct Pillar Curves (`tenorquant-api`, `tenorquant-market`, `tenorquant-rates`, `tenorquant-credit`):**
+  - Added `ValuationPolicySpec` (`mono_curve`, `bi_curve`, `multi_curve_csa`, `custom_curves`, plus `FundingPolicyMode` for own-treasury uncollateralized funding and explicit FVA) and `ConventionOverridesSpec` across `Trade` and `TradeEnvelope`.
+  - Added `MarketStageSpec::DirectRateCurve` (`ZERO:<ID>:<TENOR>`, `DF:<ID>:<TENOR>`) and `MarketStageSpec::DirectCreditCurve` (`HAZARD:<ID>:<TENOR>`, `SURV:<ID>:<TENOR>`) with configurable compounding and interpolation (`LogLinearDf`, `LinearZero`, `PiecewiseFlatForward`, `MonotoneConvex`).
+- **Full Three-Language Practitioner Front-Door Parity (`tenorquant`, `bindings/python`, `bindings/wasm`):**
+  - Exposed full `Market` curve/forward/surface/credit/CPI inspection, expanded `Trade` product constructors and `with_policy` / `required_dependencies` helpers, `Book` `theta` / `scenarios` / `parametric_var`, and `Report`-backed domain analytics workflows (`inspect_schedule_report`, `analyze_sabr_smile_report`, `analyze_credit_event_report`, `analyze_base_correlation_report`, `compare_pricing_engines_report`, `analyze_book_var_report`, `analyze_xva_report`, `analyze_regulatory_capital_report`, and `analyze_qis_and_hedging_report`) across Rust, Python, and JavaScript/TypeScript.
+- **Library Guides & Generated API References (`docs/guides`, `docs/examples`, `docs/reference`):**
+  - Added a 12-module, 56-chapter Derivatives Theory & Trading-Desk Practice Workbook with CI-verified, character-for-character matching examples in Python, JavaScript, and Rust, plus AST/declaration-generated Python and TypeScript API references.
+
+### Changed
+
+- **Clean Library Boundary (`tenorquant-api`):** Removed private UI workstation orchestration modules from `tenorquant-api` so the open-source engine remains strictly UI-agnostic while exposing clean `Market`, `Trade`, and `Book` introspection primitives.
+
 ## [0.1.1] - 2026-12-08
 
 ### Added
@@ -84,6 +100,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     `tenorquant/worker.js`, generated `tenorquant/types`), 25 versioned JSON Schemas, and
     deterministic 80-column plain-text plus self-contained light/dark HTML5 + inline SVG reports.
 
-[Unreleased]: https://github.com/sigmafieldlabs/tenorquant/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/sigmafieldlabs/tenorquant/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/sigmafieldlabs/tenorquant/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/sigmafieldlabs/tenorquant/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sigmafieldlabs/tenorquant/releases/tag/v0.1.0

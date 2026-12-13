@@ -1,0 +1,4 @@
+Exact Full-Reval P&L            : -560,599.10 USD
+1st-Order Delta Only            : -664,720.30 USD (Err +104,121.20 USD)
+2nd-Order (Delta + Diag Gamma)  : -588,907.77 USD (Err +28,308.67 USD)
+2nd-Order (Full Cross-Gamma)    : -556,402.57 USD (Err -4,196.53 USD)

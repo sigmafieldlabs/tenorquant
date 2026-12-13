@@ -1,0 +1,21 @@
+5Y Lagged CPI (Aug 2031) : 354.2899 (Base 315.0000)
+5Y ZCIIS (2.15% K)       : PV +179792.29 USD | Par 2.3500%
+5Y YoYIIS (annual)       : Par YoY rate 2.3578%
+================================================================================
+Trade Risk — ZCIIS-5Y-215
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $179,792
+Active quote buckets                                                           4
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+USD.SOFR.OIS:1Y                          +$0.49
+USD.SOFR.OIS:2Y                          +$2.77
+USD.SOFR.OIS:5Y                          −$90.78
+USD.SOFR.OIS:10Y                         —
+ZCINF:US.CPI.U:1Y                        —
+ZCINF:US.CPI.U:2Y                        —
+ZCINF:US.CPI.U:5Y                        +$9,025
+ZCINF:US.CPI.U:10Y                       —
+--------------------------------------------------------------------------------

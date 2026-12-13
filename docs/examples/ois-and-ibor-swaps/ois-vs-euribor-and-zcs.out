@@ -1,0 +1,22 @@
+5Y ESTR OIS (2.20% K)    : PV +94615.73 EUR | Par 2.3000%
+5Y 6M-Euribor (2.44% K)  : PV +93275.67 EUR | Par 2.5400%
+5Y Euribor/ESTR Basis    : Par spread -20.28 bps
+5Y EUR Zero-Coupon Swap  : Par rate   2.3307%
+================================================================================
+Trade Risk — EURIBOR6M-5Y
+Currency EUR | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (EUR)                                                      €93,276
+Active quote buckets                                                           4
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (EUR)
+EUR.ESTR.OIS:1Y                          −€1.84
+EUR.ESTR.OIS:2Y                          −€7.24
+EUR.ESTR.OIS:5Y                          −€18.32
+EUR.ESTR.OIS:10Y                         —
+EUR.EURIBOR.6M.IRS:1Y                    —
+EUR.EURIBOR.6M.IRS:2Y                    —
+EUR.EURIBOR.6M.IRS:5Y                    +€9,328
+EUR.EURIBOR.6M.IRS:10Y                   —
+--------------------------------------------------------------------------------

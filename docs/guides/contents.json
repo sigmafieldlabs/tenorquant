@@ -1,0 +1,132 @@
+{
+  "groups": [
+    {
+      "title": "Get started",
+      "folder": "get-started",
+      "pages": [
+        "install",
+        "how-tenorquant-works",
+        "time-calendars-and-schedules",
+        "discounting-and-your-first-curve",
+        "your-first-trade-and-book"
+      ]
+    },
+    {
+      "title": "Market and curves",
+      "folder": "market-and-curves",
+      "pages": [
+        "quotes-fixings-and-snapshots",
+        "reference-data-and-conventions",
+        "solver-chains-and-direct-curves",
+        "multi-curve-csa-and-funding-policies",
+        "save-load-and-trade-interop"
+      ]
+    },
+    {
+      "title": "Linear rates and inflation",
+      "folder": "rates-linear",
+      "pages": [
+        "deposits-bills-repos-and-fras",
+        "ois-and-ibor-swaps",
+        "stir-and-bond-futures",
+        "bonds-frns-and-asset-swaps",
+        "inflation-curves-and-swaps"
+      ]
+    },
+    {
+      "title": "Rates volatility and exotics",
+      "folder": "rates-vol-and-exotics",
+      "pages": [
+        "black-bachelier-and-sabr",
+        "swaptions-and-swaption-cubes",
+        "caps-floors-and-in-arrears-rfr",
+        "cms-swaps-and-static-replication",
+        "short-rate-models-and-rates-exotics"
+      ]
+    },
+    {
+      "title": "FX and cross-currency",
+      "folder": "fx",
+      "pages": [
+        "fx-spot-forwards-and-swaps",
+        "ndfs-and-em-routing",
+        "cross-currency-basis-swaps",
+        "fx-smiles-vanillas-and-digitals",
+        "fx-barriers-and-structured-forwards"
+      ]
+    },
+    {
+      "title": "Credit and structured credit",
+      "folder": "credit",
+      "pages": [
+        "survival-curves-and-standard-cds",
+        "risky-bonds-basis-and-credit-events",
+        "credit-indices-and-cds-options",
+        "credit-linked-notes",
+        "gaussian-copula-baskets-and-tranches"
+      ]
+    },
+    {
+      "title": "Equities and structured notes",
+      "folder": "equity",
+      "pages": [
+        "equity-forwards-futures-and-swaps",
+        "listed-options-ssvi-and-americans",
+        "equity-stochastic-vol-and-jumps",
+        "variance-and-dispersion-swaps",
+        "autocallables-cliquets-and-equity-notes"
+      ]
+    },
+    {
+      "title": "Commodities and energy",
+      "folder": "commodity",
+      "pages": [
+        "commodity-curves-seasonality-and-lme",
+        "energy-swaps-spreads-and-apos",
+        "commodity-models-collars-and-swings",
+        "cross-commodity-and-fx-hedging"
+      ]
+    },
+    {
+      "title": "Hybrids, Payoff DSL and engines",
+      "folder": "hybrids-and-dsl",
+      "pages": [
+        "correlation-quantos-and-composites",
+        "joint-models-prdcs-and-convertibles",
+        "payoff-dsl-and-scripted-trades",
+        "shared-numerical-engines",
+        "beneath-the-front-door-rust"
+      ]
+    },
+    {
+      "title": "Risk, AAD and P&L explain",
+      "folder": "risk-and-pnl",
+      "pages": [
+        "quote-greeks-and-chained-aad",
+        "second-order-gamma-and-cross-gamma",
+        "theta-scenarios-and-stress-testing",
+        "var-expected-shortfall-and-backtesting",
+        "day-over-day-pnl-explain"
+      ]
+    },
+    {
+      "title": "XVA, margin and strategies",
+      "folder": "xva-margin-and-strategies",
+      "pages": [
+        "xva-and-wrong-way-risk-cva",
+        "saccr-simm-and-frtb",
+        "qis-vol-target-and-replication",
+        "reports-workers-and-production"
+      ]
+    },
+    {
+      "title": "Reference",
+      "folder": "reference",
+      "pages": [
+        "api-reference",
+        "methods-and-validation",
+        "releases-and-migration"
+      ]
+    }
+  ]
+}

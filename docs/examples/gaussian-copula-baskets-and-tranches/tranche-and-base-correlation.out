@@ -1,0 +1,20 @@
+Corr rho=0.15 | Equity [0-15%] PV +1,451,821.87 | Senior [30-60%] PV -374,182.49 USD
+Corr rho=0.55 | Equity [0-15%] PV +648,042.05 | Senior [30-60%] PV -160,450.20 USD
+================================================================================
+Trade Risk — MEZZ-15-30
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $455,932
+Active quote buckets                                                           8
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+HAZARD:NAME1.SNRFOR.USD.XR14:5Y          +$1,038
+HAZARD:NAME2.SNRFOR.USD.XR14:5Y          +$1,010
+HAZARD:NAME3.SNRFOR.USD.XR14:5Y          +$981
+HAZARD:NAME4.SNRFOR.USD.XR14:5Y          +$952
+HAZARD:NAME5.SNRFOR.USD.XR14:5Y          +$924
+USD.SOFR.OIS:1Y                          −$15.63
+USD.SOFR.OIS:3Y                          −$82.31
+USD.SOFR.OIS:5Y                          −$1.65
+--------------------------------------------------------------------------------

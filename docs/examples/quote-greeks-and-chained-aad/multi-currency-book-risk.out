@@ -1,0 +1,9 @@
+Book PV (USD)                : +825,890.79 USD
+Active quote delta buckets   : 15 / 55
+  USD.SOFR.OIS:5Y              :  +8995.92 USD / +1 bp
+  FX.SPOT:EURUSD               :   +909.36 USD / +1 bp
+  FXOPT:EURUSD:1Y:ATM          :   +619.18 USD / +1 bp
+  FXOPT:EURUSD:1Y:25RR         :    -89.74 USD / +1 bp
+  CDS.ACME.SNRFOR.USD.XR14:5Y  :  +6699.98 USD / +1 bp
+Aggregate Credit CS01        : +3,951.62 USD / +1 bp
+Aggregate Jump-to-Default    : +8,946,329.30 USD

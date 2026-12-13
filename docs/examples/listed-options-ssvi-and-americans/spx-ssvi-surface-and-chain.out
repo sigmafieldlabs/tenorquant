@@ -1,0 +1,36 @@
+M27 (2027-06-18) SPX forward : 5,994.30
+  Strike 5300.0 -> SSVI implied vol 25.23%
+  Strike 5500.0 -> SSVI implied vol 22.80%
+  Strike 5700.0 -> SSVI implied vol 20.31%
+  Strike 5900.0 -> SSVI implied vol 17.90%
+  Strike 6100.0 -> SSVI implied vol 16.05%
+  Strike 6300.0 -> SSVI implied vol 15.41%
+10x SPX M27 5500 Put  ($100x) : 191,362.60 USD
+10x SPX M27 6300 Call ($100x) : 154,434.18 USD
+================================================================================
+Trade Risk — SPX-M27-5500P
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $191,363
+Active quote buckets                                                           6
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EQOPT:CBOE.SPX.OPT:H27:5500              —
+EQOPT:CBOE.SPX.OPT:H27:5900              —
+EQOPT:CBOE.SPX.OPT:H27:6300              —
+EQOPT:CBOE.SPX.OPT:M27:5500              +$149
+EQOPT:CBOE.SPX.OPT:M27:5900              —
+EQOPT:CBOE.SPX.OPT:M27:6300              —
+EQOPT:CBOE.SPX.OPT:Z27:5500              —
+EQOPT:CBOE.SPX.OPT:Z27:5900              —
+EQOPT:CBOE.SPX.OPT:Z27:6300              —
+EQ.FWD:SPX:3M                            —
+EQ.FWD:SPX:6M                            −$0.02
+EQ.FWD:SPX:1Y                            —
+EQ.SPOT:SPX                              —
+USD.SOFR.OIS:3M                          +$2.39
+USD.SOFR.OIS:6M                          −$15.49
+USD.SOFR.OIS:1Y                          +$2.20
+USD.SOFR.OIS:2Y                          —
+--------------------------------------------------------------------------------

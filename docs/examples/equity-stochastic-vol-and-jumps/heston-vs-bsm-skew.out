@@ -1,0 +1,19 @@
+10x 5200 Put  | BSM (20% vol)    : 138,049.93 USD
+10x 5200 Put  | Heston (rho=0)   : 137,948.40 USD
+10x 5200 Put  | Heston (rho=-.75): 166,910.30 USD
+10x 6800 Call | BSM (20% vol)    : 213,185.48 USD
+10x 6800 Call | Heston (rho=-.75): 149,291.21 USD
+================================================================================
+Trade Risk — SPX-5200P-H75
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $166,910
+Active quote buckets                                                           3
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EQ.SPOT:SPX                              −$0.02
+USD.SOFR.OIS:6M                          −$2.52
+USD.SOFR.OIS:1Y                          −$103
+USD.SOFR.OIS:2Y                          —
+--------------------------------------------------------------------------------

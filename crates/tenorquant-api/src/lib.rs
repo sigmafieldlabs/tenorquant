@@ -13,6 +13,7 @@ mod reports;
 mod specialized;
 mod structured;
 mod trade;
+mod workflows;
 
 pub use book::{Book, BookBuilder, BookExplain, BookRisk, BookValuation, conversion_factor};
 pub use conventions::{
@@ -68,4 +69,10 @@ pub use trade::{
     IndexForwardTradeBuilder, IndexFutureTradeBuilder, IndexOptionTradeBuilder, OisTradeBuilder,
     ResolvedTrade, RiskOptions, RiskyBondTradeBuilder, StandardCdsTradeBuilder,
     SwaptionTradeBuilder, Trade, TradeMetadata, TradeRisk, TradeValuation, XcsTradeBuilder,
+};
+pub use workflows::{
+    analyze_base_correlation_report, analyze_book_var_report, analyze_credit_event_report,
+    analyze_qis_and_hedging_report, analyze_regulatory_capital_report, analyze_sabr_smile_report,
+    analyze_xva_report, compare_pricing_engines_report, inspect_schedule_report,
+    run_book_scenarios_report,
 };

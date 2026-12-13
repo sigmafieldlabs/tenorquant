@@ -737,11 +737,9 @@ impl IborLeg {
                 } else {
                     self.index_tenor.add_to(anchor)?
                 };
-                let fwd_frac = self.day_count.year_fraction(
-                    anchor,
-                    anchor_end,
-                    DayCountContext::default(),
-                )?;
+                let fwd_frac =
+                    self.day_count
+                        .year_fraction(anchor, anchor_end, DayCountContext::default())?;
                 df_ratio(&proj_curve, anchor, anchor_end, fwd_frac)? + T::from_f64(self.spread)
             } else {
                 let fwd_frac = self.day_count.year_fraction(
@@ -1042,11 +1040,10 @@ fn daily_rate<T: Real>(
         let anchor = curve.valuation_date();
         let cal = context.reference_data.calendar(&coupon.calendar)?;
         let anchor_next = cal.next_business_day(anchor)?;
-        let anchor_frac = coupon.day_count.year_fraction(
-            anchor,
-            anchor_next,
-            DayCountContext::default(),
-        )?;
+        let anchor_frac =
+            coupon
+                .day_count
+                .year_fraction(anchor, anchor_next, DayCountContext::default())?;
         return df_ratio(curve, anchor, anchor_next, anchor_frac);
     }
     df_ratio(curve, observation, next_observation, fraction)

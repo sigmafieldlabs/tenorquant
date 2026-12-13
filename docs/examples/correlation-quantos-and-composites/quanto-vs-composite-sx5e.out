@@ -1,0 +1,20 @@
+Quanto SX5E Call (USD 100x, rho=-0.40) : 36,330.67 USD
+Quanto SX5E Call (USD 100x, rho=+0.00) : 34,451.02 USD
+Quanto SX5E Call (USD 100x, rho=+0.40) : 32,638.84 USD
+Composite SX5E Call (K=$5,292, rho=+0.40) : 53,808.62 USD
+================================================================================
+Trade Risk — SX5E-COMP-CALL
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                      $53,809
+Active quote buckets                                                           3
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EQ.SPOT:SX5E                             +$0.01
+EUR.ESTR.OIS:1Y                          —
+EUR.ESTR.OIS:2Y                          —
+FX.SPOT:EURUSD                           +$27.72
+USD.SOFR.OIS:1Y                          +$23.94
+USD.SOFR.OIS:2Y                          —
+--------------------------------------------------------------------------------

@@ -26,15 +26,18 @@ pub use tenorquant_api::{
     StructuredTemplateSpec, SwaptionSettlement, SwaptionTradeBuilder,
     TRADE_ENVELOPE_SCHEMA_VERSION, Trade, TradeEnvelope, TradeMetadata, TradeMetadataSpec,
     TradePayloadSpec, TradeRisk, TradeValuation, ValidationIssue, ValidationReport,
-    ValuationPolicySpec, VolatilityModel, XcsTradeBuilder, ZeroCompoundingKind, build_model_store,
+    ValuationPolicySpec, VolatilityModel, XcsTradeBuilder, ZeroCompoundingKind,
+    analyze_base_correlation_report, analyze_book_var_report, analyze_credit_event_report,
+    analyze_qis_and_hedging_report, analyze_regulatory_capital_report, analyze_sabr_smile_report,
+    analyze_xva_report, build_model_store, compare_pricing_engines_report,
     compute_hull_white_wwr_cva_json, compute_simm_public_json, conversion_factor,
     expand_structured_payoff_json, export_book_json, export_trade_json, format_shorthand_key,
     import_book_json, import_cdm_trade_json, import_fpml_trade_xml, import_trade_json,
-    parse_shorthand_key, price_structured_template_json, register_commodity_observables,
-    register_credit_observables, register_equity_observables, register_fx_observables,
-    register_hybrid_observables, register_rates_observables, set_show_handler,
-    standard_observable_registry, standard_reference_data, validate_payoff_dsl_to_json,
-    validate_trade_import_json,
+    inspect_schedule_report, parse_shorthand_key, price_structured_template_json,
+    register_commodity_observables, register_credit_observables, register_equity_observables,
+    register_fx_observables, register_hybrid_observables, register_rates_observables,
+    run_book_scenarios_report, set_show_handler, standard_observable_registry,
+    standard_reference_data, validate_payoff_dsl_to_json, validate_trade_import_json,
 };
 pub use tenorquant_core::{
     Currency, Date, DayCount, Diagnostic, Diagnostics, Frequency, Money, Severity, Tenor,
@@ -46,6 +49,11 @@ pub mod datasets {
     pub use tenorquant_api::datasets::*;
 }
 
+/// Returns the released crate version string (such as `"0.2.0"`).
+pub const fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
 /// Ergonomic import bundle for Tier 1 practitioner workflows (`use tenorquant::prelude::*;`).
 pub mod prelude {
     #[cfg(feature = "io")]
@@ -55,9 +63,12 @@ pub mod prelude {
         Error, Frequency, Market, MarketSpec, MarketStageSpec, ModelTemplate, ModelTemplateSpec,
         Money, Quotes, ReferenceData, Report, Result, RiskOptions, Severity, StandardReferenceData,
         StructuredTemplate, StructuredTemplateSpec, SwaptionSettlement, Tenor, Trade,
-        ValidationReport, VolatilityModel, compute_hull_white_wwr_cva_json,
-        compute_simm_public_json, datasets, set_show_handler, standard_reference_data,
-        validate_payoff_dsl_to_json, validate_trade_import_json,
+        ValidationReport, ValuationPolicySpec, VolatilityModel, analyze_base_correlation_report,
+        analyze_book_var_report, analyze_credit_event_report, analyze_qis_and_hedging_report,
+        analyze_regulatory_capital_report, analyze_sabr_smile_report, analyze_xva_report,
+        compare_pricing_engines_report, compute_hull_white_wwr_cva_json, compute_simm_public_json,
+        datasets, inspect_schedule_report, run_book_scenarios_report, set_show_handler,
+        standard_reference_data, validate_payoff_dsl_to_json, validate_trade_import_json, version,
     };
 }
 

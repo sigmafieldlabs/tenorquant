@@ -1,0 +1,15 @@
+================================================================================
+ISDA Credit-Event & Auction Settlement Report
+ACME.SNRFOR.USD.XR14 | Event ISDA-DC-2027-014 | Auction Recovery 36.5%
+================================================================================
+Protection payout                                                    +$6,350,000
+Accrued-on-default                                                      −$12,500
+Net cash settlement                                                  +$6,337,500
+Idempotency status                                     Applied -> AlreadyApplied
+--------------------------------------------------------------------------------
+[Auction Settlement Cashflow Breakdown]
+Component                                Cashflow (USD)
+Protection Payout (1 - R) * N            +$6,350,000
+Accrued Premium Rebate                   −$12,500
+Net Auction Cash Settlement              +$6,337,500
+--------------------------------------------------------------------------------

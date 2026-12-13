@@ -30,6 +30,8 @@ export interface BookEnvelope {
   readonly trades: TradeEnvelope[];
 }
 
+export type BusinessDayConvention = "unadjusted" | "following" | "modified_following" | "preceding" | "modified_preceding";
+
 export interface CmsReplicationConfig {
   readonly lower_strike: number;
   readonly upper_strike: number;
@@ -37,6 +39,8 @@ export interface CmsReplicationConfig {
 }
 
 export type CompareOp = "lt" | "le" | "gt" | "ge";
+
+export type CompoundingMethod = "compounding" | "averaging";
 
 export interface CondCompare {
   readonly cond: "compare";
@@ -74,6 +78,42 @@ export type Cond = CondCompare | CondBetween | CondAnd | CondOr | CondNot;
 export interface ContractMonth {
   readonly year: number;
   readonly month: number;
+}
+
+export interface ConventionOverridesSpec {
+  readonly spot_lag?: number | null;
+  readonly effective_date?: Date | null;
+  readonly maturity_date?: Date | null;
+  readonly payment_lag?: number | null;
+  readonly fixing_lag?: number | null;
+  readonly fixed_frequency?: Frequency | null;
+  readonly floating_frequency?: Frequency | null;
+  readonly fixed_day_count?: DayCount | null;
+  readonly floating_day_count?: DayCount | null;
+  readonly business_day_convention?: BusinessDayConvention | null;
+  readonly accrual_calendar?: string | null;
+  readonly payment_calendar?: string | null;
+  readonly roll?: RollConvention | null;
+  readonly stub?: StubConvention | null;
+  readonly schedule_direction?: GenerationDirection | null;
+  readonly notional_profile?: NotionalProfileSpec | null;
+  readonly rfr_method?: CompoundingMethod | null;
+  readonly lookback_days?: number | null;
+  readonly lockout_days?: number | null;
+  readonly observation_shift?: boolean | null;
+  readonly spread_handling?: SpreadHandling | null;
+  readonly rate_rounding?: number | null;
+  readonly current_period_fixing?: number | null;
+  readonly seasoned_fixings?: DealFixingOverrideSpec[];
+  readonly volatility_day_count?: DayCount | null;
+  readonly fx_delta_convention?: string | null;
+  readonly fx_expiry_cutoff?: string | null;
+  readonly delivery_date?: Date | null;
+  readonly cash_settlement_days?: number | null;
+  readonly doc_clause?: string | null;
+  readonly equity_repo_spread?: number | null;
+  readonly equity_flat_dividend_yield?: number | null;
+  readonly discrete_dividends?: DiscreteDividendOverrideSpec[];
 }
 
 export interface ConvertibleCallPutEvent {
@@ -132,9 +172,26 @@ export interface CsaSpec {
 
 export type Currency = string;
 
+export type CurveFrameworkMode = "default" | "mono_curve" | "bi_curve" | "multi_curve_csa" | "custom_curves";
+
 export type Date = string;
 
 export type DayCount = "act_360" | "act_365_f" | "act_365_l" | "act_act_isda" | "act_act_icma" | "thirty360_bond_basis" | "thirty_e360" | "thirty360_eurobond" | "thirty_e360_isda" | "one_one" | "bus252";
+
+export interface DealFixingOverrideSpec {
+  readonly index?: string | null;
+  readonly date: Date;
+  readonly value: number;
+}
+
+export type DirectCreditInputKind = "hazard_rate" | "survival_probability";
+
+export type DirectRateInputKind = "zero_rate" | "discount_factor";
+
+export interface DiscreteDividendOverrideSpec {
+  readonly ex_date: Date;
+  readonly amount: number;
+}
 
 export interface EngineSpecClosedForm {
   readonly engine: "closed_form";
@@ -228,6 +285,8 @@ export type Expr = ExprConst | ExprVar | ExprObserve | ExprUnary | ExprBinary | 
 
 export type Frequency = "daily" | "weekly" | "monthly" | "quarterly" | "semi_annual" | "annual";
 
+export type FundingPolicyMode = "collateralized" | "discount_on_funding" | "explicit_fva";
+
 export interface FxTouchKindOneTouch {
   readonly kind: "one_touch";
   readonly direction: BarrierDirection;
@@ -254,6 +313,8 @@ export interface FxTouchKindDoubleOneTouch {
 
 export type FxTouchKind = FxTouchKindOneTouch | FxTouchKindNoTouch | FxTouchKindDoubleNoTouch | FxTouchKindDoubleOneTouch;
 
+export type GenerationDirection = "backward" | "forward";
+
 export interface HullWhiteWwrSpec {
   readonly times: number[];
   readonly exposures: number[][];
@@ -262,6 +323,44 @@ export interface HullWhiteWwrSpec {
   readonly lgd: number;
   readonly wwr_slope_b: number;
 }
+
+export interface InterpolationMethodLinear {
+  readonly method: "linear";
+}
+
+export interface InterpolationMethodLogLinear {
+  readonly method: "log_linear";
+}
+
+export interface InterpolationMethodLinearZeroRate {
+  readonly method: "linear_zero_rate";
+}
+
+export interface InterpolationMethodFlatForward {
+  readonly method: "flat_forward";
+}
+
+export interface InterpolationMethodMonotoneConvex {
+  readonly method: "monotone_convex";
+}
+
+export interface InterpolationMethodNaturalCubic {
+  readonly method: "natural_cubic";
+}
+
+export interface InterpolationMethodClampedCubic {
+  readonly method: "clamped_cubic";
+  readonly start_slope: number;
+  readonly end_slope: number;
+}
+
+export interface InterpolationMethodBSpline {
+  readonly method: "b_spline";
+  readonly degree: number;
+  readonly basis_count: number;
+}
+
+export type InterpolationMethod = InterpolationMethodLinear | InterpolationMethodLogLinear | InterpolationMethodLinearZeroRate | InterpolationMethodFlatForward | InterpolationMethodMonotoneConvex | InterpolationMethodNaturalCubic | InterpolationMethodClampedCubic | InterpolationMethodBSpline;
 
 export interface LsmcBasisSpecMonomial {
   readonly kind: "monomial";
@@ -290,6 +389,29 @@ export interface MarketStageSpecRateCurve {
   readonly type: "rate_curve";
   readonly convention: string;
   readonly tenors: string[];
+  readonly interpolation?: InterpolationMethod | null;
+  readonly day_count?: DayCount | null;
+}
+
+export interface MarketStageSpecIborCurve {
+  readonly type: "ibor_curve";
+  readonly convention: string;
+  readonly tenors: string[];
+  readonly discount_curve?: string | null;
+  readonly interpolation?: InterpolationMethod | null;
+}
+
+export interface MarketStageSpecDirectRateCurve {
+  readonly type: "direct_rate_curve";
+  readonly curve_id: string;
+  readonly currency?: string | null;
+  readonly is_discount_default?: boolean;
+  readonly route_index?: string | null;
+  readonly input_kind?: DirectRateInputKind;
+  readonly compounding?: ZeroCompoundingKind;
+  readonly day_count?: DayCount | null;
+  readonly interpolation?: InterpolationMethod | null;
+  readonly pillars: string[];
 }
 
 export interface MarketStageSpecFxSpot {
@@ -302,6 +424,7 @@ export interface MarketStageSpecXcsCurve {
   readonly base_ois_convention: string;
   readonly quote_ois_convention: string;
   readonly tenors: string[];
+  readonly interpolation?: InterpolationMethod | null;
 }
 
 export interface MarketStageSpecCdsCurve {
@@ -311,6 +434,15 @@ export interface MarketStageSpecCdsCurve {
   readonly running_coupon: number;
   readonly recovery_rate: number;
   readonly use_upfront?: boolean;
+}
+
+export interface MarketStageSpecDirectCreditCurve {
+  readonly type: "direct_credit_curve";
+  readonly credit_id: string;
+  readonly input_kind?: DirectCreditInputKind;
+  readonly recovery_rate?: number;
+  readonly interpolation?: InterpolationMethod | null;
+  readonly pillars: string[];
 }
 
 export interface MarketStageSpecSwaptionAtmCube {
@@ -333,6 +465,13 @@ export interface MarketStageSpecFxVolSurface {
   readonly type: "fx_vol_surface";
   readonly pair: string;
   readonly expiries: string[];
+}
+
+export interface MarketStageSpecFxStrikeVolSurface {
+  readonly type: "fx_strike_vol_surface";
+  readonly pair: string;
+  readonly expiries: string[];
+  readonly strikes: number[];
 }
 
 export interface MarketStageSpecEquitySpot {
@@ -370,7 +509,7 @@ export interface MarketStageSpecCpiCurve {
   readonly seasonality?: number[] | null;
 }
 
-export type MarketStageSpec = MarketStageSpecRateCurve | MarketStageSpecFxSpot | MarketStageSpecXcsCurve | MarketStageSpecCdsCurve | MarketStageSpecSwaptionAtmCube | MarketStageSpecCapletSurface | MarketStageSpecFxVolSurface | MarketStageSpecEquitySpot | MarketStageSpecEquityDividendCurve | MarketStageSpecEquitySsviSurface | MarketStageSpecCommodityForwardCurve | MarketStageSpecCpiCurve;
+export type MarketStageSpec = MarketStageSpecRateCurve | MarketStageSpecIborCurve | MarketStageSpecDirectRateCurve | MarketStageSpecFxSpot | MarketStageSpecXcsCurve | MarketStageSpecCdsCurve | MarketStageSpecDirectCreditCurve | MarketStageSpecSwaptionAtmCube | MarketStageSpecCapletSurface | MarketStageSpecFxVolSurface | MarketStageSpecFxStrikeVolSurface | MarketStageSpecEquitySpot | MarketStageSpecEquityDividendCurve | MarketStageSpecEquitySsviSurface | MarketStageSpecCommodityForwardCurve | MarketStageSpecCpiCurve;
 
 export interface ModelTemplate {
   readonly schema_version: number;
@@ -504,6 +643,22 @@ export interface ModelTemplateSpecAssetStochasticRates {
 
 export type ModelTemplateSpec = ModelTemplateSpecHullWhite1F | ModelTemplateSpecG2PlusPlus | ModelTemplateSpecCheyette | ModelTemplateSpecJarrowYildirim | ModelTemplateSpecGarmanKohlhagen | ModelTemplateSpecHeston | ModelTemplateSpecDupireLocalVol | ModelTemplateSpecLocalStochasticVol | ModelTemplateSpecEquityBlackScholes | ModelTemplateSpecEquityHeston | ModelTemplateSpecTwoCurrencyRatesFx | ModelTemplateSpecAssetStochasticRates;
 
+export interface NotionalProfileSpecBullet {
+  readonly mode: "bullet";
+}
+
+export interface NotionalProfileSpecLinearAmortizing {
+  readonly mode: "linear_amortizing";
+  readonly final_notional: number;
+}
+
+export interface NotionalProfileSpecCustomSchedule {
+  readonly mode: "custom_schedule";
+  readonly steps: [Date, number][];
+}
+
+export type NotionalProfileSpec = NotionalProfileSpecBullet | NotionalProfileSpecLinearAmortizing | NotionalProfileSpecCustomSchedule;
+
 export type OptionType = "call" | "put";
 
 export interface Payoff {
@@ -548,6 +703,14 @@ export interface RangeAccrualPeriod {
   readonly payment_date: Date;
   readonly year_fraction: number;
 }
+
+export interface RollConventionVariant1 {
+  readonly day: number;
+}
+
+export type RollConvention = "none" | RollConventionVariant1 | "effective_day" | "end_of_month" | "imm";
+
+export type SpreadHandling = "none" | "isda_compounding" | "flat_compounding";
 
 export interface StmtLet {
   readonly stmt: "let";
@@ -895,6 +1058,8 @@ export interface StructuredTemplateSpecConvertibleBond {
 
 export type StructuredTemplateSpec = StructuredTemplateSpecBermudanSwaption | StructuredTemplateSpecCallableBond | StructuredTemplateSpecRangeAccrual | StructuredTemplateSpecSnowball | StructuredTemplateSpecTargetRedemptionNote | StructuredTemplateSpecFxBarrierOption | StructuredTemplateSpecFxTouchOption | StructuredTemplateSpecDualCurrencyInvestment | StructuredTemplateSpecFxAccumulator | StructuredTemplateSpecFxTarf | StructuredTemplateSpecFxPivot | StructuredTemplateSpecFxKiko | StructuredTemplateSpecCreditLinkedNote | StructuredTemplateSpecNthToDefaultBasket | StructuredTemplateSpecCdsIndexTranche | StructuredTemplateSpecPayoffDsl | StructuredTemplateSpecPayoffAst | StructuredTemplateSpecEquityAutocallable | StructuredTemplateSpecCommodityLinkedNote | StructuredTemplateSpecStrategyLinkedNote | StructuredTemplateSpecQuantoOption | StructuredTemplateSpecCompositeOption | StructuredTemplateSpecCallablePrdc | StructuredTemplateSpecConvertibleBond;
 
+export type StubConvention = "none" | "short" | "long";
+
 export interface SwaptionSettlementPhysical {
   readonly type: "physical";
 }
@@ -917,6 +1082,8 @@ export interface TradeEnvelope {
   readonly quantity: number;
   readonly conversion_pair?: string | null;
   readonly metadata?: TradeMetadataSpec;
+  readonly valuation_policy?: ValuationPolicySpec | null;
+  readonly convention_overrides?: ConventionOverridesSpec | null;
   readonly payload: TradePayloadSpec;
 }
 
@@ -1776,6 +1943,17 @@ export type TradePayloadSpec = TradePayloadSpecOis | TradePayloadSpecFra | Trade
 
 export type UnaryOp = "neg" | "abs" | "exp" | "ln" | "sqrt";
 
+export interface ValuationPolicySpec {
+  readonly curve_framework?: CurveFrameworkMode;
+  readonly discount_curve_id?: string | null;
+  readonly collateral_currency?: string | null;
+  readonly forecast_curve_id?: string | null;
+  readonly second_forecast_curve_id?: string | null;
+  readonly funding_mode?: FundingPolicyMode;
+  readonly funding_spread?: number;
+  readonly funding_curve_id?: string | null;
+}
+
 export interface VolatilityModelNormal {
   readonly type: "normal";
 }
@@ -1790,6 +1968,8 @@ export interface VolatilityModelShiftedBlack76 {
 }
 
 export type VolatilityModel = VolatilityModelNormal | VolatilityModelBlack76 | VolatilityModelShiftedBlack76;
+
+export type ZeroCompoundingKind = "continuous" | "annual" | "semi_annual" | "simple";
 
 export interface ValidationIssue {
   readonly path: string;

@@ -198,6 +198,119 @@ impl PyMarket {
             .map_err(tq_error)
     }
 
+    fn forward_rate(&self, index: &str, start: &str, end: &str) -> PyResult<f64> {
+        let s: Date = start
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| single_issue_err("start", e.to_string()))?;
+        let e_dt: Date = end
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| single_issue_err("end", e.to_string()))?;
+        self.inner
+            .forward_rate(index, s, e_dt, DayCount::Act360)
+            .map_err(tq_error)
+    }
+
+    fn fx_spot(&self, pair: &str) -> PyResult<f64> {
+        self.inner.fx_spot(pair).map_err(tq_error)
+    }
+
+    fn fx_forward(&self, pair: &str, settlement: &str) -> PyResult<f64> {
+        let d: Date = settlement.parse().map_err(|e: ::tenorquant::core::Error| {
+            single_issue_err("settlement", e.to_string())
+        })?;
+        self.inner.fx_forward(pair, d).map_err(tq_error)
+    }
+
+    fn survival_probability(&self, credit_id: &str, date: &str) -> PyResult<f64> {
+        let d: Date = date
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| single_issue_err("date", e.to_string()))?;
+        self.inner
+            .survival_probability(credit_id, d)
+            .map_err(tq_error)
+    }
+
+    fn swaption_vol(
+        &self,
+        convention: &str,
+        expiry_years: f64,
+        swap_tenor_years: f64,
+        forward: f64,
+        strike: f64,
+    ) -> PyResult<f64> {
+        self.inner
+            .swaption_vol(convention, expiry_years, swap_tenor_years, forward, strike)
+            .map_err(tq_error)
+    }
+
+    fn caplet_vol(&self, index: &str, expiry_years: f64, strike: f64) -> PyResult<f64> {
+        self.inner
+            .caplet_vol(index, expiry_years, strike)
+            .map_err(tq_error)
+    }
+
+    fn fx_vol(&self, pair: &str, expiry: &str, strike: f64) -> PyResult<f64> {
+        let d: Date = expiry
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| single_issue_err("expiry", e.to_string()))?;
+        self.inner.fx_vol(pair, d, strike).map_err(tq_error)
+    }
+
+    fn equity_spot(&self, index: &str) -> PyResult<f64> {
+        self.inner.equity_spot(index).map_err(tq_error)
+    }
+
+    fn equity_forward(&self, index: &str, delivery: &str) -> PyResult<f64> {
+        let d: Date = delivery
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| single_issue_err("delivery", e.to_string()))?;
+        self.inner.equity_forward(index, d).map_err(tq_error)
+    }
+
+    fn equity_vol(&self, contract_id: &str, expiry: &str, strike: f64) -> PyResult<f64> {
+        let d: Date = expiry
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| single_issue_err("expiry", e.to_string()))?;
+        self.inner
+            .equity_vol(contract_id, d, strike)
+            .map_err(tq_error)
+    }
+
+    fn commodity_forward(&self, index: &str, contract_month: &str) -> PyResult<f64> {
+        self.inner
+            .commodity_forward(index, contract_month)
+            .map_err(tq_error)
+    }
+
+    fn cpi_value(&self, cpi_curve_id: &str, date: &str) -> PyResult<f64> {
+        let d: Date = date
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| single_issue_err("date", e.to_string()))?;
+        self.inner.cpi_value(cpi_curve_id, d).map_err(tq_error)
+    }
+
+    fn curve_discount_factor(&self, curve_id: &str, date: &str) -> PyResult<f64> {
+        let d: Date = date
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| single_issue_err("date", e.to_string()))?;
+        self.inner
+            .curve_discount_factor_by_id(curve_id, d)
+            .map_err(tq_error)
+    }
+
+    fn curve_zero_rate(&self, curve_id: &str, date: &str) -> PyResult<f64> {
+        let d: Date = date
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| single_issue_err("date", e.to_string()))?;
+        self.inner
+            .curve_zero_rate_by_id(curve_id, d, DayCount::Act365F)
+            .map_err(tq_error)
+    }
+
+    fn curve_ids(&self) -> Vec<String> {
+        self.inner.curve_ids()
+    }
+
     fn report(&self) -> PyReport {
         PyReport {
             inner: self.inner.report(),
@@ -258,6 +371,10 @@ impl PyTrade {
 
     fn id(&self) -> String {
         self.inner.id().to_owned()
+    }
+
+    fn summary(&self) -> String {
+        self.inner.product_summary()
     }
 
     fn valuation(
@@ -446,6 +563,41 @@ impl PyBook {
             .historical_var(&pnl, confidence)
             .map_err(tq_error)?;
         Ok((v.confidence, v.value_at_risk, v.expected_shortfall))
+    }
+
+    fn parametric_var(
+        &self,
+        mean_pnl: f64,
+        variance_pnl: f64,
+        confidence: f64,
+    ) -> PyResult<(f64, f64, f64)> {
+        let v = self
+            .inner
+            .parametric_var(mean_pnl, variance_pnl, confidence)
+            .map_err(tq_error)?;
+        Ok((v.confidence, v.value_at_risk, v.expected_shortfall))
+    }
+
+    fn theta(
+        &self,
+        py: Python<'_>,
+        market: &PyMarket,
+        target_date: &str,
+        reporting_currency: &str,
+    ) -> PyResult<f64> {
+        let ccy = Currency::new(reporting_currency)
+            .map_err(|e| single_issue_err("reporting_currency", e.to_string()))?;
+        let d: Date = target_date
+            .parse()
+            .map_err(|e: ::tenorquant::core::Error| {
+                single_issue_err("target_date", e.to_string())
+            })?;
+        let bk = self.inner.clone();
+        let mkt = market.inner.clone();
+        let m = py
+            .detach(move || bk.theta(&mkt, d, ccy))
+            .map_err(tq_error)?;
+        Ok(*m.amount())
     }
 
     fn explain(
@@ -655,6 +807,124 @@ fn compute_hull_white_wwr_cva_json(py: Python<'_>, spec_json: &str) -> PyResult<
         .map_err(tq_error)
 }
 
+#[pyfunction]
+fn inspect_schedule_report_py(spec_json: &str) -> PyResult<PyReport> {
+    ::tenorquant::inspect_schedule_report(spec_json)
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn analyze_sabr_smile_report_py(py: Python<'_>, spec_json: &str) -> PyResult<PyReport> {
+    let owned = spec_json.to_owned();
+    py.detach(move || ::tenorquant::analyze_sabr_smile_report(&owned))
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn run_book_scenarios_report_py(
+    py: Python<'_>,
+    book: &PyBook,
+    market: &PyMarket,
+    scenarios_json: &str,
+    reporting_currency: &str,
+) -> PyResult<PyReport> {
+    let ccy = Currency::new(reporting_currency)
+        .map_err(|e| single_issue_err("reporting_currency", e.to_string()))?;
+    let bk = book.inner.clone();
+    let mkt = market.inner.clone();
+    let owned = scenarios_json.to_owned();
+    py.detach(move || ::tenorquant::run_book_scenarios_report(&bk, &mkt, &owned, ccy))
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn analyze_book_var_report_py(
+    py: Python<'_>,
+    book: &PyBook,
+    market: &PyMarket,
+    spec_json: &str,
+    reporting_currency: &str,
+) -> PyResult<PyReport> {
+    let ccy = Currency::new(reporting_currency)
+        .map_err(|e| single_issue_err("reporting_currency", e.to_string()))?;
+    let bk = book.inner.clone();
+    let mkt = market.inner.clone();
+    let owned = spec_json.to_owned();
+    py.detach(move || ::tenorquant::analyze_book_var_report(&bk, &mkt, &owned, ccy))
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn analyze_credit_event_report_py(spec_json: &str) -> PyResult<PyReport> {
+    ::tenorquant::analyze_credit_event_report(spec_json)
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn analyze_base_correlation_report_py(py: Python<'_>, spec_json: &str) -> PyResult<PyReport> {
+    let owned = spec_json.to_owned();
+    py.detach(move || ::tenorquant::analyze_base_correlation_report(&owned))
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn compare_pricing_engines_report_py(py: Python<'_>, spec_json: &str) -> PyResult<PyReport> {
+    let owned = spec_json.to_owned();
+    py.detach(move || ::tenorquant::compare_pricing_engines_report(&owned))
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn analyze_xva_report_py(
+    py: Python<'_>,
+    book: &PyBook,
+    market: &PyMarket,
+    spec_json: &str,
+    reporting_currency: &str,
+) -> PyResult<PyReport> {
+    let ccy = Currency::new(reporting_currency)
+        .map_err(|e| single_issue_err("reporting_currency", e.to_string()))?;
+    let bk = book.inner.clone();
+    let mkt = market.inner.clone();
+    let owned = spec_json.to_owned();
+    py.detach(move || ::tenorquant::analyze_xva_report(&bk, &mkt, &owned, ccy))
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn analyze_regulatory_capital_report_py(
+    py: Python<'_>,
+    book: &PyBook,
+    market: &PyMarket,
+    spec_json: &str,
+    reporting_currency: &str,
+) -> PyResult<PyReport> {
+    let ccy = Currency::new(reporting_currency)
+        .map_err(|e| single_issue_err("reporting_currency", e.to_string()))?;
+    let bk = book.inner.clone();
+    let mkt = market.inner.clone();
+    let owned = spec_json.to_owned();
+    py.detach(move || ::tenorquant::analyze_regulatory_capital_report(&bk, &mkt, &owned, ccy))
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
+#[pyfunction]
+fn analyze_qis_and_hedging_report_py(py: Python<'_>, spec_json: &str) -> PyResult<PyReport> {
+    let owned = spec_json.to_owned();
+    py.detach(move || ::tenorquant::analyze_qis_and_hedging_report(&owned))
+        .map(|inner| PyReport { inner })
+        .map_err(tq_error)
+}
+
 fn spec() -> tenorquant_market::Result<CurveSpec> {
     Ok(CurveSpec {
         schema_version: 1,
@@ -802,6 +1072,22 @@ fn tenorquant(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(compute_simm_public_json, module)?)?;
     module.add_function(wrap_pyfunction!(validate_trade_import_json, module)?)?;
     module.add_function(wrap_pyfunction!(compute_hull_white_wwr_cva_json, module)?)?;
+    module.add_function(wrap_pyfunction!(inspect_schedule_report_py, module)?)?;
+    module.add_function(wrap_pyfunction!(analyze_sabr_smile_report_py, module)?)?;
+    module.add_function(wrap_pyfunction!(run_book_scenarios_report_py, module)?)?;
+    module.add_function(wrap_pyfunction!(analyze_book_var_report_py, module)?)?;
+    module.add_function(wrap_pyfunction!(analyze_credit_event_report_py, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        analyze_base_correlation_report_py,
+        module
+    )?)?;
+    module.add_function(wrap_pyfunction!(compare_pricing_engines_report_py, module)?)?;
+    module.add_function(wrap_pyfunction!(analyze_xva_report_py, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        analyze_regulatory_capital_report_py,
+        module
+    )?)?;
+    module.add_function(wrap_pyfunction!(analyze_qis_and_hedging_report_py, module)?)?;
     module.add_function(wrap_pyfunction!(calibrate_sofr, module)?)?;
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())

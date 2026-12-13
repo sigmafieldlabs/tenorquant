@@ -1,0 +1,19 @@
+================================================================================
+SA-CCR, ISDA SIMM & FRTB Regulatory Capital Report
+Netting Set NS-G10-MACRO-01 | 5 Positions | Currency USD
+================================================================================
+SA-CCR EAD                                                            $1,069,177
+ISDA SIMM margin                                                        $296,203
+FRTB SBM binding                                                        $700,024
+--------------------------------------------------------------------------------
+[Regulatory Capital & Margin Breakdown]
+Metric                                   Amount (USD)
+SA-CCR Replacement Cost (RC)             $23,051
+SA-CCR PFE Add-On                        $740,647
+SA-CCR Exposure at Default (1.4x)        $1,069,177
+ISDA SIMM Initial Margin                 $296,203
+FRTB SBM Low Correlation (0.75x)         $700,024
+FRTB SBM Medium Correlation (1.00x)      $674,481
+FRTB SBM High Correlation (1.25x)        $647,229
+FRTB SBM Binding (Low)                   $700,024
+--------------------------------------------------------------------------------

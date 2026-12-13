@@ -273,8 +273,9 @@ impl<T: Real> CalibrationInstrument<T> for DirectRatePillarInstrument {
                 ZeroCompoundingKind::SemiAnnual => {
                     Ok((df.powf(-0.5 / self.year_fraction)? - T::from_f64(1.0)) * T::from_f64(2.0))
                 }
-                ZeroCompoundingKind::Simple => Ok((T::from_f64(1.0) / df - T::from_f64(1.0))
-                    / T::from_f64(self.year_fraction)),
+                ZeroCompoundingKind::Simple => Ok(
+                    (T::from_f64(1.0) / df - T::from_f64(1.0)) / T::from_f64(self.year_fraction)
+                ),
             },
         }
     }
@@ -3608,9 +3609,7 @@ fn build_validated_direct_rate_curve(
             DirectRateInputKind::ZeroRate => match req.compounding {
                 ZeroCompoundingKind::Continuous => (-q.value * yf).exp(),
                 ZeroCompoundingKind::Annual => (1.0 + q.value).max(0.05).powf(-yf),
-                ZeroCompoundingKind::SemiAnnual => {
-                    (1.0 + 0.5 * q.value).max(0.05).powf(-2.0 * yf)
-                }
+                ZeroCompoundingKind::SemiAnnual => (1.0 + 0.5 * q.value).max(0.05).powf(-2.0 * yf),
                 ZeroCompoundingKind::Simple => 1.0 / (1.0 + q.value * yf).max(0.05),
             },
         }
@@ -3742,13 +3741,13 @@ fn build_validated_ibor_curve(
     // When a domestic OIS discount curve already exists (or an explicit discount_curve is named),
     // `assign_currency = None` keeps OIS as domestic discounting (true Bi-Curve). When no domestic
     // discount curve exists for `currency`, this IBOR curve self-discounts (Mono-Curve cold start).
-    let assign_currency = if discount_override.is_some() || calibrated_currencies.contains(&currency)
-    {
-        None
-    } else {
-        calibrated_currencies.insert(currency);
-        Some(currency)
-    };
+    let assign_currency =
+        if discount_override.is_some() || calibrated_currencies.contains(&currency) {
+            None
+        } else {
+            calibrated_currencies.insert(currency);
+            Some(currency)
+        };
 
     let mut zipped = Vec::new();
     let mut seen_tenors = BTreeSet::new();
@@ -3796,7 +3795,10 @@ fn build_validated_ibor_curve(
             validation.push(&t_path, "failed to build IBOR swap floating schedule");
             continue;
         };
-        let Some(maturity) = float_sched.periods().last().map(|p| p.accrual_end.max(p.payment))
+        let Some(maturity) = float_sched
+            .periods()
+            .last()
+            .map(|p| p.accrual_end.max(p.payment))
         else {
             validation.push(&t_path, "IBOR swap schedule produced no periods");
             continue;
@@ -4873,7 +4875,8 @@ fn build_validated_direct_credit_curve(
             validation.push(&p_path, "credit pillar date must strictly follow valuation");
             continue;
         }
-        let Ok(yf) = DayCount::Act365F.year_fraction(valuation, maturity, DayCountContext::default())
+        let Ok(yf) =
+            DayCount::Act365F.year_fraction(valuation, maturity, DayCountContext::default())
         else {
             validation.push(&p_path, "failed to compute credit pillar year fraction");
             continue;
@@ -5009,9 +5012,7 @@ fn build_validated_fx_strike_vol_surface(
         validation.push(format!("{path}.pair"), "invalid FX option convention ID");
         return;
     };
-    let opt_conv = reference
-        .get::<FxOptionConventionCatalogue>(&conv_id)
-        .ok();
+    let opt_conv = reference.get::<FxOptionConventionCatalogue>(&conv_id).ok();
     if let Some(oc) = &opt_conv {
         enforce_convention_verification(
             oc.status,
@@ -5052,54 +5053,51 @@ fn build_validated_fx_strike_vol_surface(
     let mut slices = Vec::new();
     for (e_idx, exp_raw) in req.expiries.iter().enumerate() {
         let e_path = format!("{path}.expiries[{e_idx}]");
-        let (expiry, delivery) = if exp_raw.trim().len() == 10
-            && exp_raw.trim().as_bytes().get(4) == Some(&b'-')
-        {
-            match exp_raw.trim().parse::<Date>() {
-                Ok(exp) => match fx_settlement_date(reference, &pair, exp) {
-                    Ok(del) => (exp, del),
-                    Err(err) => {
-                        validation.push(&e_path, err.to_string());
-                        continue;
-                    }
-                },
-                Err(err) => {
-                    validation.push(&e_path, err.to_string());
-                    continue;
-                }
-            }
-        } else {
-            let tenor: Tenor = match exp_raw.parse() {
-                Ok(t) => t,
-                Err(err) => {
-                    validation.push(&e_path, err.to_string());
-                    continue;
-                }
-            };
-            if let Some(oc) = &opt_conv {
-                match oc.dates_for_tenor(valuation, tenor, reference) {
-                    Ok(pair_dates) => pair_dates,
+        let (expiry, delivery) =
+            if exp_raw.trim().len() == 10 && exp_raw.trim().as_bytes().get(4) == Some(&b'-') {
+                match exp_raw.trim().parse::<Date>() {
+                    Ok(exp) => match fx_settlement_date(reference, &pair, exp) {
+                        Ok(del) => (exp, del),
+                        Err(err) => {
+                            validation.push(&e_path, err.to_string());
+                            continue;
+                        }
+                    },
                     Err(err) => {
                         validation.push(&e_path, err.to_string());
                         continue;
                     }
                 }
             } else {
-                match resolve_pillar_date(valuation, exp_raw, None)
-                    .and_then(|exp| {
+                let tenor: Tenor = match exp_raw.parse() {
+                    Ok(t) => t,
+                    Err(err) => {
+                        validation.push(&e_path, err.to_string());
+                        continue;
+                    }
+                };
+                if let Some(oc) = &opt_conv {
+                    match oc.dates_for_tenor(valuation, tenor, reference) {
+                        Ok(pair_dates) => pair_dates,
+                        Err(err) => {
+                            validation.push(&e_path, err.to_string());
+                            continue;
+                        }
+                    }
+                } else {
+                    match resolve_pillar_date(valuation, exp_raw, None).and_then(|exp| {
                         fx_settlement_date(reference, &pair, exp)
                             .map(|del| (exp, del))
                             .map_err(|e| e.to_string())
-                    })
-                {
-                    Ok(pair_dates) => pair_dates,
-                    Err(msg) => {
-                        validation.push(&e_path, msg);
-                        continue;
+                    }) {
+                        Ok(pair_dates) => pair_dates,
+                        Err(msg) => {
+                            validation.push(&e_path, msg);
+                            continue;
+                        }
                     }
                 }
-            }
-        };
+            };
 
         let mut slice_obs = Vec::with_capacity(req.strikes.len());
         let mut mid_vol = 0.10_f64;

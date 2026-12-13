@@ -1,0 +1,30 @@
+Diagonal Gamma (USD / +1 bp^2):
+  FX.SPOT:EURUSD         :  +1.3219
+  FXOPT:EURUSD:1Y:ATM    :  +0.0345
+  USD.SOFR.OIS:10Y       : +11.7601
+Off-Diagonal Cross-Gamma (USD / +1 bp^2):
+  FX.SPOT:EURUSD x FXOPT:EURUSD:1Y:ATM          :  +0.2977
+  FX.SPOT:EURUSD x USD.SOFR.OIS:1Y              :  +1.4104
+  USD.SOFR.OIS:1Y x FXOPT:EURUSD:1Y:ATM         :  +0.2140
+================================================================================
+Book Quote Risk Report
+Reporting Currency USD | 10 Quote Buckets | Unit +1 bp
+================================================================================
+Net present value (USD)                                                 $619,956
+Rates DV01                                                              −$20,631
+Volatility vega                                                        +$135,764
+Credit CS01                                                                    —
+--------------------------------------------------------------------------------
+[Quote Delta Ladder]
+Quote                                    Delta (USD / +1 bp)
+EUR.ESTR.OIS:1Y                          −$1,124
+EUR.ESTR.OIS:2Y                          —
+FXOPT:EURUSD:1Y:ATM                      +$1,054
+FXOPT:EURUSD:1Y:25RR                     +$172
+FXOPT:EURUSD:1Y:25BF                     +$131
+FX.SPOT:EURUSD                           +$1,035
+USD.SOFR.OIS:1Y                          +$1,044
+USD.SOFR.OIS:2Y                          —
+USD.SOFR.OIS:5Y                          —
+USD.SOFR.OIS:10Y                         −$20,550
+--------------------------------------------------------------------------------

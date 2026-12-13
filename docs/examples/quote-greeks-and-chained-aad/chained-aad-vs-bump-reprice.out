@@ -1,0 +1,26 @@
+USD.SOFR.OIS:2Y  | AAD   +42.65 | Central FD   +42.65 | Diff 0.0000 USD
+USD.SOFR.OIS:5Y  | AAD   -15.80 | Central FD   -15.80 | Diff 0.0000 USD
+EUR.ESTR.OIS:2Y  | AAD   -10.76 | Central FD   -10.76 | Diff 0.0000 USD
+EUR.ESTR.OIS:5Y  | AAD   +14.91 | Central FD   +14.91 | Diff 0.0000 USD
+EURUSD.XCS:2Y    | AAD +3562.25 | Central FD +3562.25 | Diff 0.0000 USD
+EURUSD.XCS:5Y    | AAD +4442.01 | Central FD +4442.01 | Diff 0.0000 USD
+================================================================================
+Trade Risk — EURUSD-XCS-3Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                    −$211,345
+Active quote buckets                                                          10
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EUR.ESTR.OIS:1Y                          +$21.22
+EUR.ESTR.OIS:2Y                          −$10.76
+EUR.ESTR.OIS:5Y                          +$14.91
+EURUSD.XCS:1Y                            +$7.05
+EURUSD.XCS:2Y                            +$3,562
+EURUSD.XCS:5Y                            +$4,442
+FX.SPOT:EURUSD                           −$19.81
+USD.SOFR.OIS:1Y                          −$18.80
+USD.SOFR.OIS:2Y                          +$42.65
+USD.SOFR.OIS:5Y                          −$15.80
+--------------------------------------------------------------------------------

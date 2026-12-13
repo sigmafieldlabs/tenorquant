@@ -1,0 +1,27 @@
+2Y Rec notional : 42,945,036 USD | 10Y Pay notional : 10,000,000 USD
+Net parallel DV01 : +0.00 USD/bp
+================================================================================
+Multi-Desk Derivatives Book
+As of 2026-11-20 | 2 Trades | Reporting Currency USD
+================================================================================
+Net present value (USD)                                                    $0.00
+Gross book PV (USD)                                                        $0.00
+Rates DV01                                                                     —
+Volatility vega                                                                —
+Credit CS01                                                                    —
+Value at risk, 99%, 1d                                                  $148,208
+--------------------------------------------------------------------------------
+[Exposure & Valuation by Desk]
+Desk              Trades          Gross PV (USD)  Net PV (USD)    Share of Gross
+USD Swaps         2               $0.00           —               100.0%
+--------------------------------------------------------------------------------
+[Quote Sensitivities & Convexity]
+Quote                       Delta (USD / +1 bp)        Diag Gamma (USD / +1 bp²)
+USD.SOFR.OIS:2Y             −$8,191                    +$1.62
+USD.SOFR.OIS:10Y            +$8,191                    −$4.68
+--------------------------------------------------------------------------------
+[Positions Blotter]
+Trade            Desk         Instrument   Ccy          Native PV    PV (USD)
+REC-SOFR-2Y      USD Swaps    USD 2Y O...  USD          —            —
+PAY-SOFR-10Y     USD Swaps    USD 10Y ...  USD          —            —
+--------------------------------------------------------------------------------

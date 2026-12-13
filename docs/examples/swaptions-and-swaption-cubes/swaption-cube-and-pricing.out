@@ -1,0 +1,21 @@
+1Yx5Y fwd par : 3.8537% | ATM Payer : $149514.45 | ATM Rec : $149514.45
+1Yx5Y 4.10% P : $102055.31 | 18Mx7Y ATM : $242667.16 (86.40 bp)
+================================================================================
+Trade Risk — SWPT-1Yx5Y-410-P
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $102,055
+Active quote buckets                                                           5
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+USD.SOFR.OIS:1Y                          −$375
+USD.SOFR.OIS:2Y                          −$9.24
+USD.SOFR.OIS:5Y                          +$1,342
+USD.SOFR.OIS:10Y                         +$685
+USD.SOFR.OIS:15Y                         —
+SWAPTION:USD.SOFR.OIS:1Yx5Y              +$1,669
+SWAPTION:USD.SOFR.OIS:1Yx10Y             —
+SWAPTION:USD.SOFR.OIS:2Yx5Y              —
+SWAPTION:USD.SOFR.OIS:2Yx10Y             —
+--------------------------------------------------------------------------------

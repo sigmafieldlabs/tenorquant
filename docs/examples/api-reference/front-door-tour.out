@@ -1,0 +1,31 @@
+TenorQuant version : 0.2.0
+Snapshot SHA-256   : befa0c7c7adc4a6b...
+================================================================================
+Multi-Desk Derivatives Book
+As of 2026-11-20 | 2 Trades | Reporting Currency USD
+================================================================================
+Net present value (USD)                                                 $102,292
+Gross book PV (USD)                                                     $102,292
+Rates DV01                                                               +$4,474
+Volatility vega                                                                —
+Credit CS01                                                                    —
+Value at risk, 99%, 1d                                                  $159,795
+--------------------------------------------------------------------------------
+[Exposure & Valuation by Desk]
+Desk              Trades          Gross PV (USD)  Net PV (USD)    Share of Gross
+Rates             1               $58,676         $58,676         57.4%
+FX                1               $43,616         $43,616         42.6%
+--------------------------------------------------------------------------------
+[Quote Sensitivities & Convexity]
+Quote                       Delta (USD / +1 bp)        Diag Gamma (USD / +1 bp²)
+EUR.ESTR.OIS:1Y             −$1,060                    +$0.21
+FX.SPOT:EURUSD              +$976                      —
+USD.SOFR.OIS:1Y             +$1,036                    −$0.20
+USD.SOFR.OIS:2Y             −$4.42                     —
+USD.SOFR.OIS:5Y             +$4,502                    −$1.74
+--------------------------------------------------------------------------------
+[Positions Blotter]
+Trade            Desk         Instrument   Ccy          Native PV    PV (USD)
+USD-OIS-5Y       Rates        USD 5Y O...  USD          $58,676      $58,676
+EURUSD-FWD-1Y    FX           EURUSD 1...  USD          $43,616      $43,616
+--------------------------------------------------------------------------------

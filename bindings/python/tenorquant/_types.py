@@ -112,6 +112,45 @@ class ContractMonth:
         return _strip_none(asdict(self))
 
 @dataclass(frozen=True, kw_only=True)
+class ConventionOverridesSpec:
+    spot_lag: int | None = None
+    effective_date: Date | None = None
+    maturity_date: Date | None = None
+    payment_lag: int | None = None
+    fixing_lag: int | None = None
+    fixed_frequency: Frequency | None = None
+    floating_frequency: Frequency | None = None
+    fixed_day_count: DayCount | None = None
+    floating_day_count: DayCount | None = None
+    business_day_convention: BusinessDayConvention | None = None
+    accrual_calendar: str | None = None
+    payment_calendar: str | None = None
+    roll: RollConvention | None = None
+    stub: StubConvention | None = None
+    schedule_direction: GenerationDirection | None = None
+    notional_profile: NotionalProfileSpec | None = None
+    rfr_method: CompoundingMethod | None = None
+    lookback_days: int | None = None
+    lockout_days: int | None = None
+    observation_shift: bool | None = None
+    spread_handling: SpreadHandling | None = None
+    rate_rounding: int | None = None
+    current_period_fixing: float | None = None
+    seasoned_fixings: list[DealFixingOverrideSpec] | None = None
+    volatility_day_count: DayCount | None = None
+    fx_delta_convention: str | None = None
+    fx_expiry_cutoff: str | None = None
+    delivery_date: Date | None = None
+    cash_settlement_days: int | None = None
+    doc_clause: str | None = None
+    equity_repo_spread: float | None = None
+    equity_flat_dividend_yield: float | None = None
+    discrete_dividends: list[DiscreteDividendOverrideSpec] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
 class ConvertibleCallPutEvent:
     time: float
     clean_call_price: float | None = None
@@ -177,6 +216,23 @@ class CsaSpec:
     independent_amount: float | None = None
     mpor_days: int
     rehypothecable: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class DealFixingOverrideSpec:
+    index: str | None = None
+    date: Date
+    value: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class DiscreteDividendOverrideSpec:
+    ex_date: Date
+    amount: float
 
     def to_dict(self) -> dict[str, Any]:
         return _strip_none(asdict(self))
@@ -355,6 +411,66 @@ class HullWhiteWwrSpec:
         return _strip_none(asdict(self))
 
 @dataclass(frozen=True, kw_only=True)
+class InterpolationMethodLinear:
+    method: Literal["linear"] = "linear"
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class InterpolationMethodLogLinear:
+    method: Literal["log_linear"] = "log_linear"
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class InterpolationMethodLinearZeroRate:
+    method: Literal["linear_zero_rate"] = "linear_zero_rate"
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class InterpolationMethodFlatForward:
+    method: Literal["flat_forward"] = "flat_forward"
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class InterpolationMethodMonotoneConvex:
+    method: Literal["monotone_convex"] = "monotone_convex"
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class InterpolationMethodNaturalCubic:
+    method: Literal["natural_cubic"] = "natural_cubic"
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class InterpolationMethodClampedCubic:
+    method: Literal["clamped_cubic"] = "clamped_cubic"
+    start_slope: float
+    end_slope: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class InterpolationMethodBSpline:
+    method: Literal["b_spline"] = "b_spline"
+    degree: int
+    basis_count: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
 class LsmcBasisSpecMonomial:
     kind: Literal["monomial"] = "monomial"
     degree: int
@@ -392,6 +508,35 @@ class MarketStageSpecRateCurve:
     type: Literal["rate_curve"] = "rate_curve"
     convention: str
     tenors: list[str]
+    interpolation: InterpolationMethod | None = None
+    day_count: DayCount | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class MarketStageSpecIborCurve:
+    type: Literal["ibor_curve"] = "ibor_curve"
+    convention: str
+    tenors: list[str]
+    discount_curve: str | None = None
+    interpolation: InterpolationMethod | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class MarketStageSpecDirectRateCurve:
+    type: Literal["direct_rate_curve"] = "direct_rate_curve"
+    curve_id: str
+    currency: str | None = None
+    is_discount_default: bool | None = None
+    route_index: str | None = None
+    input_kind: DirectRateInputKind | None = None
+    compounding: ZeroCompoundingKind | None = None
+    day_count: DayCount | None = None
+    interpolation: InterpolationMethod | None = None
+    pillars: list[str]
 
     def to_dict(self) -> dict[str, Any]:
         return _strip_none(asdict(self))
@@ -410,6 +555,7 @@ class MarketStageSpecXcsCurve:
     base_ois_convention: str
     quote_ois_convention: str
     tenors: list[str]
+    interpolation: InterpolationMethod | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _strip_none(asdict(self))
@@ -422,6 +568,18 @@ class MarketStageSpecCdsCurve:
     running_coupon: float
     recovery_rate: float
     use_upfront: bool | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class MarketStageSpecDirectCreditCurve:
+    type: Literal["direct_credit_curve"] = "direct_credit_curve"
+    credit_id: str
+    input_kind: DirectCreditInputKind | None = None
+    recovery_rate: float | None = None
+    interpolation: InterpolationMethod | None = None
+    pillars: list[str]
 
     def to_dict(self) -> dict[str, Any]:
         return _strip_none(asdict(self))
@@ -453,6 +611,16 @@ class MarketStageSpecFxVolSurface:
     type: Literal["fx_vol_surface"] = "fx_vol_surface"
     pair: str
     expiries: list[str]
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class MarketStageSpecFxStrikeVolSurface:
+    type: Literal["fx_strike_vol_surface"] = "fx_strike_vol_surface"
+    pair: str
+    expiries: list[str]
+    strikes: list[float]
 
     def to_dict(self) -> dict[str, Any]:
         return _strip_none(asdict(self))
@@ -677,6 +845,29 @@ class ModelTemplateSpecAssetStochasticRates:
         return _strip_none(asdict(self))
 
 @dataclass(frozen=True, kw_only=True)
+class NotionalProfileSpecBullet:
+    mode: Literal["bullet"] = "bullet"
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class NotionalProfileSpecLinearAmortizing:
+    mode: Literal["linear_amortizing"] = "linear_amortizing"
+    final_notional: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class NotionalProfileSpecCustomSchedule:
+    mode: Literal["custom_schedule"] = "custom_schedule"
+    steps: list[tuple[Date, float]]
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
 class Payoff:
     schema_version: int
     name: str
@@ -733,6 +924,13 @@ class RangeAccrualPeriod:
     observation_dates: list[Date]
     payment_date: Date
     year_fraction: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
+class RollConventionVariant1:
+    day: int
 
     def to_dict(self) -> dict[str, Any]:
         return _strip_none(asdict(self))
@@ -1200,6 +1398,8 @@ class TradeEnvelope:
     quantity: float
     conversion_pair: str | None = None
     metadata: TradeMetadataSpec | None = None
+    valuation_policy: ValuationPolicySpec | None = None
+    convention_overrides: ConventionOverridesSpec | None = None
     payload: TradePayloadSpec
 
     def to_dict(self) -> dict[str, Any]:
@@ -2247,6 +2447,20 @@ class TradePayloadSpecContingentCds:
         return _strip_none(asdict(self))
 
 @dataclass(frozen=True, kw_only=True)
+class ValuationPolicySpec:
+    curve_framework: CurveFrameworkMode | None = None
+    discount_curve_id: str | None = None
+    collateral_currency: str | None = None
+    forecast_curve_id: str | None = None
+    second_forecast_curve_id: str | None = None
+    funding_mode: FundingPolicyMode | None = None
+    funding_spread: float | None = None
+    funding_curve_id: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _strip_none(asdict(self))
+
+@dataclass(frozen=True, kw_only=True)
 class VolatilityModelNormal:
     type: Literal["normal"] = "normal"
 
@@ -2272,24 +2486,37 @@ BarrierDirection: TypeAlias = Literal["down"] | Literal["up"]
 BarrierKnock: TypeAlias = Literal["out"] | Literal["in"]
 BarrierMonitoring: TypeAlias = BarrierMonitoringContinuous | BarrierMonitoringDiscrete
 BinaryOp: TypeAlias = Literal["add"] | Literal["sub"] | Literal["mul"] | Literal["div"] | Literal["min"] | Literal["max"] | Literal["pow"]
+BusinessDayConvention: TypeAlias = Literal["unadjusted"] | Literal["following"] | Literal["modified_following"] | Literal["preceding"] | Literal["modified_preceding"]
 CompareOp: TypeAlias = Literal["lt"] | Literal["le"] | Literal["gt"] | Literal["ge"]
+CompoundingMethod: TypeAlias = Literal["compounding"] | Literal["averaging"]
 Cond: TypeAlias = CondCompare | CondBetween | CondAnd | CondOr | CondNot
 CrifRiskType: TypeAlias = Literal["Risk_IRCurve"] | Literal["Risk_IRVol"] | Literal["Risk_FX"] | Literal["Risk_FXVol"] | Literal["Risk_CreditQ"] | Literal["Risk_CreditVol"] | Literal["Risk_Equity"] | Literal["Risk_EquityVol"] | Literal["Risk_Commodity"] | Literal["Risk_CommodityVol"]
 Currency: TypeAlias = str
+CurveFrameworkMode: TypeAlias = Literal["default"] | Literal["mono_curve"] | Literal["bi_curve"] | Literal["multi_curve_csa"] | Literal["custom_curves"]
 Date: TypeAlias = str
 DayCount: TypeAlias = Literal["act_360"] | Literal["act_365_f"] | Literal["act_365_l"] | Literal["act_act_isda"] | Literal["act_act_icma"] | Literal["thirty360_bond_basis"] | Literal["thirty_e360"] | Literal["thirty360_eurobond"] | Literal["thirty_e360_isda"] | Literal["one_one"] | Literal["bus252"]
+DirectCreditInputKind: TypeAlias = Literal["hazard_rate"] | Literal["survival_probability"]
+DirectRateInputKind: TypeAlias = Literal["zero_rate"] | Literal["discount_factor"]
 EngineSpec: TypeAlias = EngineSpecClosedForm | EngineSpecCos | EngineSpecCarrMadan | EngineSpecTrinomialTree | EngineSpecPde1D | EngineSpecPde2D | EngineSpecMonteCarlo
 Expr: TypeAlias = ExprConst | ExprVar | ExprObserve | ExprUnary | ExprBinary | ExprSelect
 Frequency: TypeAlias = Literal["daily"] | Literal["weekly"] | Literal["monthly"] | Literal["quarterly"] | Literal["semi_annual"] | Literal["annual"]
+FundingPolicyMode: TypeAlias = Literal["collateralized"] | Literal["discount_on_funding"] | Literal["explicit_fva"]
 FxTouchKind: TypeAlias = FxTouchKindOneTouch | FxTouchKindNoTouch | FxTouchKindDoubleNoTouch | FxTouchKindDoubleOneTouch
+GenerationDirection: TypeAlias = Literal["backward"] | Literal["forward"]
+InterpolationMethod: TypeAlias = InterpolationMethodLinear | InterpolationMethodLogLinear | InterpolationMethodLinearZeroRate | InterpolationMethodFlatForward | InterpolationMethodMonotoneConvex | InterpolationMethodNaturalCubic | InterpolationMethodClampedCubic | InterpolationMethodBSpline
 LsmcBasisSpec: TypeAlias = LsmcBasisSpecMonomial | LsmcBasisSpecLaguerre | LsmcBasisSpecWeightedLaguerre
-MarketStageSpec: TypeAlias = MarketStageSpecRateCurve | MarketStageSpecFxSpot | MarketStageSpecXcsCurve | MarketStageSpecCdsCurve | MarketStageSpecSwaptionAtmCube | MarketStageSpecCapletSurface | MarketStageSpecFxVolSurface | MarketStageSpecEquitySpot | MarketStageSpecEquityDividendCurve | MarketStageSpecEquitySsviSurface | MarketStageSpecCommodityForwardCurve | MarketStageSpecCpiCurve
+MarketStageSpec: TypeAlias = MarketStageSpecRateCurve | MarketStageSpecIborCurve | MarketStageSpecDirectRateCurve | MarketStageSpecFxSpot | MarketStageSpecXcsCurve | MarketStageSpecCdsCurve | MarketStageSpecDirectCreditCurve | MarketStageSpecSwaptionAtmCube | MarketStageSpecCapletSurface | MarketStageSpecFxVolSurface | MarketStageSpecFxStrikeVolSurface | MarketStageSpecEquitySpot | MarketStageSpecEquityDividendCurve | MarketStageSpecEquitySsviSurface | MarketStageSpecCommodityForwardCurve | MarketStageSpecCpiCurve
 ModelTemplateSpec: TypeAlias = ModelTemplateSpecHullWhite1F | ModelTemplateSpecG2PlusPlus | ModelTemplateSpecCheyette | ModelTemplateSpecJarrowYildirim | ModelTemplateSpecGarmanKohlhagen | ModelTemplateSpecHeston | ModelTemplateSpecDupireLocalVol | ModelTemplateSpecLocalStochasticVol | ModelTemplateSpecEquityBlackScholes | ModelTemplateSpecEquityHeston | ModelTemplateSpecTwoCurrencyRatesFx | ModelTemplateSpecAssetStochasticRates
+NotionalProfileSpec: TypeAlias = NotionalProfileSpecBullet | NotionalProfileSpecLinearAmortizing | NotionalProfileSpecCustomSchedule
 OptionType: TypeAlias = Literal["call"] | Literal["put"]
+RollConvention: TypeAlias = Literal["none"] | RollConventionVariant1 | Literal["effective_day"] | Literal["end_of_month"] | Literal["imm"]
+SpreadHandling: TypeAlias = Literal["none"] | Literal["isda_compounding"] | Literal["flat_compounding"]
 Stmt: TypeAlias = StmtLet | StmtSetState | StmtPay | StmtIf | StmtTerminate
 StrongId: TypeAlias = str
 StructuredTemplateSpec: TypeAlias = StructuredTemplateSpecBermudanSwaption | StructuredTemplateSpecCallableBond | StructuredTemplateSpecRangeAccrual | StructuredTemplateSpecSnowball | StructuredTemplateSpecTargetRedemptionNote | StructuredTemplateSpecFxBarrierOption | StructuredTemplateSpecFxTouchOption | StructuredTemplateSpecDualCurrencyInvestment | StructuredTemplateSpecFxAccumulator | StructuredTemplateSpecFxTarf | StructuredTemplateSpecFxPivot | StructuredTemplateSpecFxKiko | StructuredTemplateSpecCreditLinkedNote | StructuredTemplateSpecNthToDefaultBasket | StructuredTemplateSpecCdsIndexTranche | StructuredTemplateSpecPayoffDsl | StructuredTemplateSpecPayoffAst | StructuredTemplateSpecEquityAutocallable | StructuredTemplateSpecCommodityLinkedNote | StructuredTemplateSpecStrategyLinkedNote | StructuredTemplateSpecQuantoOption | StructuredTemplateSpecCompositeOption | StructuredTemplateSpecCallablePrdc | StructuredTemplateSpecConvertibleBond
+StubConvention: TypeAlias = Literal["none"] | Literal["short"] | Literal["long"]
 SwaptionSettlement: TypeAlias = SwaptionSettlementPhysical | SwaptionSettlementCollateralizedCashPrice | SwaptionSettlementParYieldCurve
 TradePayloadSpec: TypeAlias = TradePayloadSpecOis | TradePayloadSpecFra | TradePayloadSpecFixedBond | TradePayloadSpecFxForward | TradePayloadSpecFxSwap | TradePayloadSpecCrossCurrencySwap | TradePayloadSpecStandardCds | TradePayloadSpecSwaption | TradePayloadSpecFxOption | TradePayloadSpecIndexForward | TradePayloadSpecIndexFuture | TradePayloadSpecIndexOption | TradePayloadSpecStructured | TradePayloadSpecDeposit | TradePayloadSpecBill | TradePayloadSpecFrn | TradePayloadSpecRiskyBond | TradePayloadSpecCapFloor | TradePayloadSpecCmsSwap | TradePayloadSpecFxDigital | TradePayloadSpecIborSwap | TradePayloadSpecStirFuture | TradePayloadSpecBondFuture | TradePayloadSpecBondAssetSwap | TradePayloadSpecZcInflationSwap | TradePayloadSpecYoyInflationSwap | TradePayloadSpecInflationLinkedBond | TradePayloadSpecInflationCapFloor | TradePayloadSpecFxNdf | TradePayloadSpecMtmCrossCurrencySwap | TradePayloadSpecCdsOption | TradePayloadSpecEquityTrs | TradePayloadSpecDividendSwap | TradePayloadSpecAmericanStockOption | TradePayloadSpecVarianceSwap | TradePayloadSpecDispersionSwap | TradePayloadSpecCommodityForward | TradePayloadSpecAveragePriceSwap | TradePayloadSpecAveragePriceOption | TradePayloadSpecCommoditySpreadOption | TradePayloadSpecCommoditySwing | TradePayloadSpecQuantoCds | TradePayloadSpecCrossAssetWorstOf | TradePayloadSpecCreditIndex | TradePayloadSpecCreditAssetSwap | TradePayloadSpecZeroCouponSwap | TradePayloadSpecBondRepo | TradePayloadSpecCmsCapFloor | TradePayloadSpecCmsSpreadOption | TradePayloadSpecStirFutureOption | TradePayloadSpecBondFutureOption | TradePayloadSpecFxDeposit | TradePayloadSpecNonDeliverableSwap | TradePayloadSpecEquityLinkedNote | TradePayloadSpecEquityAccumulator | TradePayloadSpecEquityBarrierOption | TradePayloadSpecEquityCliquet | TradePayloadSpecCommodityFutureOption | TradePayloadSpecCommodityCollar | TradePayloadSpecCommodityAccumulator | TradePayloadSpecQuantoForward | TradePayloadSpecContingentCds
 UnaryOp: TypeAlias = Literal["neg"] | Literal["abs"] | Literal["exp"] | Literal["ln"] | Literal["sqrt"]
 VolatilityModel: TypeAlias = VolatilityModelNormal | VolatilityModelBlack76 | VolatilityModelShiftedBlack76
+ZeroCompoundingKind: TypeAlias = Literal["continuous"] | Literal["annual"] | Literal["semi_annual"] | Literal["simple"]

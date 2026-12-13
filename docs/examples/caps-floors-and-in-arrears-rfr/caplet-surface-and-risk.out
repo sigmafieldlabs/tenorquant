@@ -1,0 +1,22 @@
+Stripped forward caplet normal vol @ T=1.0Y : 85.16 bp/yr
+Stripped forward caplet normal vol @ T=2.0Y : 93.15 bp/yr
+Stripped forward caplet normal vol @ T=3.0Y : 95.35 bp/yr
+Stripped forward caplet normal vol @ T=5.0Y : 95.75 bp/yr
+================================================================================
+Trade Risk — SOFR-CAP-5Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $544,873
+Active quote buckets                                                           5
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+USD.SOFR.OIS:1Y                          +$443
+CAP:USD.SOFR.OIS:1Y:0.0400               —
+USD.SOFR.OIS:2Y                          +$23.22
+CAP:USD.SOFR.OIS:2Y:0.0400               —
+USD.SOFR.OIS:3Y                          −$105
+CAP:USD.SOFR.OIS:3Y:0.0400               —
+USD.SOFR.OIS:5Y                          +$5,073
+CAP:USD.SOFR.OIS:5Y:0.0400               +$6,273
+--------------------------------------------------------------------------------

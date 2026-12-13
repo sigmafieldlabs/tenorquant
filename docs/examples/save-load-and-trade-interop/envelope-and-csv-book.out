@@ -1,0 +1,22 @@
+Trade JSON roundtrip : orig=+111783.12 | reloaded=+111783.12 USD
+Book JSON (3 trades) : Total PV +138784.88 USD
+================================================================================
+Book Valuation Report
+Reporting Currency USD | 3 Positions | 3 Desks
+================================================================================
+Net present value (USD)                                                 $138,785
+Gross book PV (USD)                                                     $156,477
+Active desks                                                                   3
+--------------------------------------------------------------------------------
+[Subtotals by Desk]
+Desk                                     Net PV (USD)
+Rates                                    $112,356
+FX                                       $35,275
+Credit                                   −$8,846
+--------------------------------------------------------------------------------
+[Position Present Values]
+Trade                       Native PV                  PV (USD)
+OIS-USD-5Y                  +112,356.50                $112,356
+FWD-EUR-1Y                  +35,274.60                 $35,275
+CDS-ACME-5Y                 −8,846.22                  −$8,846
+--------------------------------------------------------------------------------

@@ -1,0 +1,21 @@
+5Y SOFR OIS par rate         : 3.9200%
+5Y Swap receiving 10Y CMS    : 4.1219% (par fixed rate)
+10Y CMS vs 5Y OIS pickup     : +20.19 bp
+================================================================================
+Trade Risk — CMS-5Y-10Y-REC
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                      $91,026
+Active quote buckets                                                           8
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+USD.SOFR.OIS:1Y                          −$115
+USD.SOFR.OIS:2Y                          −$457
+USD.SOFR.OIS:5Y                          −$575
+USD.SOFR.OIS:10Y                         +$2,838
+USD.SOFR.OIS:15Y                         +$2,783
+SWAPTION:USD.SOFR.OIS:1Yx10Y             +$64.07
+SWAPTION:USD.SOFR.OIS:2Yx10Y             +$247
+SWAPTION:USD.SOFR.OIS:5Yx10Y             +$303
+--------------------------------------------------------------------------------

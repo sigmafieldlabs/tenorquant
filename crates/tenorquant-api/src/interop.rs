@@ -2154,15 +2154,10 @@ impl TradeEnvelope {
         match self.payload {
             TradePayloadSpec::Structured { template, models } => {
                 let built = Trade::structured(*template, models)?.build()?;
-                Ok(Trade::from_parts(
-                    id,
-                    qty,
-                    conv,
-                    Vec::new(),
-                    meta,
-                    built.kind().clone(),
+                Ok(
+                    Trade::from_parts(id, qty, conv, Vec::new(), meta, built.kind().clone())
+                        .with_optional_policy_and_overrides(val_policy, conv_overrides),
                 )
-                .with_optional_policy_and_overrides(val_policy, conv_overrides))
             }
             other => {
                 let kind = match other {

@@ -1,0 +1,29 @@
+Seasoned Const-Notional XCS (FX0=1.2200) PV : +470,628.36 USD
+Principal-Resetting MTM XCS              PV : +5,685.97 USD
+================================================================================
+Trade Risk — GBPUSD-CONST-5Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $470,628
+Active quote buckets                                                          10
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+CDS.ACME.SNRFOR.USD.XR14:1Y              —
+CDS.ACME.SNRFOR.USD.XR14:3Y              —
+CDS.ACME.SNRFOR.USD.XR14:5Y              —
+EUR.ESTR.OIS:1Y                          —
+EUR.ESTR.OIS:2Y                          —
+EUR.ESTR.OIS:5Y                          —
+FX.SPOT:EURUSD                           —
+FX.SPOT:GBPUSD                           +$1,001
+GBP.SONIA.OIS:1Y                         −$3.76
+GBP.SONIA.OIS:2Y                         +$2.61
+GBP.SONIA.OIS:5Y                         −$5.39
+GBPUSD.XCS:1Y                            −$7.31
+GBPUSD.XCS:2Y                            −$8.07
+GBPUSD.XCS:5Y                            −$5,700
+USD.SOFR.OIS:1Y                          +$3.73
+USD.SOFR.OIS:2Y                          −$2.88
+USD.SOFR.OIS:5Y                          +$3.67
+--------------------------------------------------------------------------------

@@ -1,0 +1,4 @@
+Caught 3 validation issues:
+  rows[1].instrument -> instrument shorthand cannot be empty
+  rows[1].value -> expected finite numeric quote value, found "not_a_number"
+  rows[2].value -> expected finite numeric quote value, found "NaN"

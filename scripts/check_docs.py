@@ -38,6 +38,8 @@ PRIVATE_REQUIRED_WHEN_PRESENT = [
     ".private/reviews",
     ".private/review-input",
 ]
+FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.DOTALL | re.MULTILINE)
+INLINE_CODE = re.compile(r"`[^`\n]+`")
 LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 LEGACY_MATH = re.compile(r"\\[\[\]\(\)](?!\d)")
 
@@ -55,8 +57,8 @@ def main() -> int:
         for relative in PRIVATE_REQUIRED_WHEN_PRESENT:
             if not (ROOT / relative).exists():
                 fail(f"missing private working path: {relative}", errors)
-    if (DOCS / "guides").exists():
-        fail("docs/guides is intentionally deferred until the API matures", errors)
+    if (DOCS / "guides").exists() and not (DOCS / "guides" / "contents.json").exists():
+        fail("docs/guides exists without docs/guides/contents.json", errors)
     ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
     if "/.private/" not in ignore:
         fail(".gitignore does not exclude /.private/", errors)
@@ -70,7 +72,8 @@ def main() -> int:
             fail(f"{source.relative_to(ROOT)} uses legacy math delimiters; use $...$ and $$...$$", errors)
         if text.count("$$") % 2:
             fail(f"{source.relative_to(ROOT)} has an unbalanced display-math block", errors)
-        for raw in LINK.findall(text):
+        unquoted = INLINE_CODE.sub(" ", FENCE.sub(" ", text))
+        for raw in LINK.findall(unquoted):
             target = raw.strip()
             if target.startswith("<") and target.endswith(">"):
                 target = target[1:-1]

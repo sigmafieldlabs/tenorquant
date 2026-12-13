@@ -1,0 +1,17 @@
+Step-Down Phoenix (No Memory) PV : 10,092,969.93 USD
+Step-Down Phoenix (Memory)    PV : 10,117,826.76 USD
+Snowball Memory Coupon Value     : +24,856.83 USD
+================================================================================
+Trade Risk — SPX-PHOENIX-2Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                  $10,117,827
+Active quote buckets                                                           4
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EQ.SPOT:SPX                              +$0.01
+USD.SOFR.OIS:6M                          −$325
+USD.SOFR.OIS:1Y                          −$203
+USD.SOFR.OIS:2Y                          −$187
+--------------------------------------------------------------------------------

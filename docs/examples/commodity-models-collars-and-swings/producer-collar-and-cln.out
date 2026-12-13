@@ -1,0 +1,19 @@
+2-Way Zero-Cost Collar (64P)   : Solved cap 73.95 | PV +0.00 USD
+3-Way Seagull (52P/64P/80C)    : Ceiling 80.00 | PV -80,127.37 USD
+100%-Protected WTI Bull CLN    : PV 10,384,790.87 USD (103.85% of par)
+================================================================================
+Trade Risk — WTI-CLN-Z27
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                  $10,384,791
+Active quote buckets                                                           3
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+CM.FWD:WTI:H27                           —
+CM.FWD:WTI:M27                           —
+CM.FWD:WTI:Z27                           +$4.37
+USD.SOFR.OIS:6M                          −$16.98
+USD.SOFR.OIS:1Y                          −$1,000
+USD.SOFR.OIS:2Y                          —
+--------------------------------------------------------------------------------

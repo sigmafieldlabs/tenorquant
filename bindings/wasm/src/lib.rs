@@ -286,6 +286,149 @@ impl WasmMarket {
             .map_err(wasm_err)
     }
 
+    /// Simple Act/360 forward rate for `index` over `[start, end)`.
+    #[wasm_bindgen(js_name = forwardRate)]
+    pub fn forward_rate(&self, index: &str, start: &str, end: &str) -> Result<f64, JsValue> {
+        let s: Date = start
+            .parse()
+            .map_err(|e: tenorquant::core::Error| single_validation_err("start", e.to_string()))?;
+        let e_dt: Date = end
+            .parse()
+            .map_err(|e: tenorquant::core::Error| single_validation_err("end", e.to_string()))?;
+        self.inner
+            .forward_rate(index, s, e_dt, DayCount::Act360)
+            .map_err(wasm_err)
+    }
+
+    /// Calibrated FX spot rate for `pair` (`"EURUSD"` or `"EUR/USD"`).
+    #[wasm_bindgen(js_name = fxSpot)]
+    pub fn fx_spot(&self, pair: &str) -> Result<f64, JsValue> {
+        self.inner.fx_spot(pair).map_err(wasm_err)
+    }
+
+    /// Covered-interest-parity FX forward rate for `pair` on `settlement`.
+    #[wasm_bindgen(js_name = fxForward)]
+    pub fn fx_forward(&self, pair: &str, settlement: &str) -> Result<f64, JsValue> {
+        let d: Date = settlement.parse().map_err(|e: tenorquant::core::Error| {
+            single_validation_err("settlement", e.to_string())
+        })?;
+        self.inner.fx_forward(pair, d).map_err(wasm_err)
+    }
+
+    /// Calibrated survival probability $Q(0, d)$ for `creditId` on `date`.
+    #[wasm_bindgen(js_name = survivalProbability)]
+    pub fn survival_probability(&self, credit_id: &str, date: &str) -> Result<f64, JsValue> {
+        let d: Date = date
+            .parse()
+            .map_err(|e: tenorquant::core::Error| single_validation_err("date", e.to_string()))?;
+        self.inner
+            .survival_probability(credit_id, d)
+            .map_err(wasm_err)
+    }
+
+    /// Calibrated swaption volatility at `(expiryYears, swapTenorYears, forward, strike)`.
+    #[wasm_bindgen(js_name = swaptionVol)]
+    pub fn swaption_vol(
+        &self,
+        convention: &str,
+        expiry_years: f64,
+        swap_tenor_years: f64,
+        forward: f64,
+        strike: f64,
+    ) -> Result<f64, JsValue> {
+        self.inner
+            .swaption_vol(convention, expiry_years, swap_tenor_years, forward, strike)
+            .map_err(wasm_err)
+    }
+
+    /// Calibrated caplet volatility at `(expiryYears, strike)`.
+    #[wasm_bindgen(js_name = capletVol)]
+    pub fn caplet_vol(&self, index: &str, expiry_years: f64, strike: f64) -> Result<f64, JsValue> {
+        self.inner
+            .caplet_vol(index, expiry_years, strike)
+            .map_err(wasm_err)
+    }
+
+    /// Calibrated Garman–Kohlhagen FX volatility for `pair` at `(expiry, strike)`.
+    #[wasm_bindgen(js_name = fxVol)]
+    pub fn fx_vol(&self, pair: &str, expiry: &str, strike: f64) -> Result<f64, JsValue> {
+        let d: Date = expiry
+            .parse()
+            .map_err(|e: tenorquant::core::Error| single_validation_err("expiry", e.to_string()))?;
+        self.inner.fx_vol(pair, d, strike).map_err(wasm_err)
+    }
+
+    /// Calibrated equity or single-stock spot level.
+    #[wasm_bindgen(js_name = equitySpot)]
+    pub fn equity_spot(&self, index: &str) -> Result<f64, JsValue> {
+        self.inner.equity_spot(index).map_err(wasm_err)
+    }
+
+    /// Arbitrage-free equity forward price on `delivery`.
+    #[wasm_bindgen(js_name = equityForward)]
+    pub fn equity_forward(&self, index: &str, delivery: &str) -> Result<f64, JsValue> {
+        let d: Date = delivery.parse().map_err(|e: tenorquant::core::Error| {
+            single_validation_err("delivery", e.to_string())
+        })?;
+        self.inner.equity_forward(index, d).map_err(wasm_err)
+    }
+
+    /// Calibrated SSVI implied volatility for `contractId` at `(expiry, strike)`.
+    #[wasm_bindgen(js_name = equityVol)]
+    pub fn equity_vol(&self, contract_id: &str, expiry: &str, strike: f64) -> Result<f64, JsValue> {
+        let d: Date = expiry
+            .parse()
+            .map_err(|e: tenorquant::core::Error| single_validation_err("expiry", e.to_string()))?;
+        self.inner
+            .equity_vol(contract_id, d, strike)
+            .map_err(wasm_err)
+    }
+
+    /// Calibrated commodity forward/futures price for `(index, contractMonth)`.
+    #[wasm_bindgen(js_name = commodityForward)]
+    pub fn commodity_forward(&self, index: &str, contract_month: &str) -> Result<f64, JsValue> {
+        self.inner
+            .commodity_forward(index, contract_month)
+            .map_err(wasm_err)
+    }
+
+    /// Calibrated CPI index level on `date`.
+    #[wasm_bindgen(js_name = cpiValue)]
+    pub fn cpi_value(&self, cpi_curve_id: &str, date: &str) -> Result<f64, JsValue> {
+        let d: Date = date
+            .parse()
+            .map_err(|e: tenorquant::core::Error| single_validation_err("date", e.to_string()))?;
+        self.inner.cpi_value(cpi_curve_id, d).map_err(wasm_err)
+    }
+
+    /// Discount factor or value of a named `curveId` on `date`.
+    #[wasm_bindgen(js_name = curveDiscountFactor)]
+    pub fn curve_discount_factor(&self, curve_id: &str, date: &str) -> Result<f64, JsValue> {
+        let d: Date = date
+            .parse()
+            .map_err(|e: tenorquant::core::Error| single_validation_err("date", e.to_string()))?;
+        self.inner
+            .curve_discount_factor_by_id(curve_id, d)
+            .map_err(wasm_err)
+    }
+
+    /// Continuously compounded Act/365F zero rate of a named `curveId` on `date`.
+    #[wasm_bindgen(js_name = curveZeroRate)]
+    pub fn curve_zero_rate(&self, curve_id: &str, date: &str) -> Result<f64, JsValue> {
+        let d: Date = date
+            .parse()
+            .map_err(|e: tenorquant::core::Error| single_validation_err("date", e.to_string()))?;
+        self.inner
+            .curve_zero_rate_by_id(curve_id, d, DayCount::Act365F)
+            .map_err(wasm_err)
+    }
+
+    /// All calibrated curve identifiers in deterministic order.
+    #[wasm_bindgen(js_name = curveIds)]
+    pub fn curve_ids(&self) -> Vec<String> {
+        self.inner.curve_ids()
+    }
+
     /// Renders a calibration summary `Report`.
     pub fn report(&self) -> WasmReport {
         WasmReport {
@@ -341,6 +484,11 @@ impl WasmTrade {
     /// Stable trade identifier.
     pub fn id(&self) -> String {
         self.inner.id().to_owned()
+    }
+
+    /// Concise human-readable summary of the instrument terms.
+    pub fn summary(&self) -> String {
+        self.inner.product_summary()
     }
 
     /// Evaluates present value, par rate/spread, and `Report`.
@@ -541,6 +689,47 @@ impl WasmBook {
             &JsValue::from_f64(v.expected_shortfall),
         );
         Ok(obj.into())
+    }
+
+    /// Evaluates analytic normal parametric VaR & Expected Shortfall from `(meanPnl, variancePnl, confidence)`.
+    #[wasm_bindgen(js_name = parametricVar)]
+    pub fn parametric_var(
+        &self,
+        mean_pnl: f64,
+        variance_pnl: f64,
+        confidence: f64,
+    ) -> Result<JsValue, JsValue> {
+        let v = self
+            .inner
+            .parametric_var(mean_pnl, variance_pnl, confidence)
+            .map_err(wasm_err)?;
+        let obj = Object::new();
+        set_prop(&obj, "confidence", &JsValue::from_f64(v.confidence));
+        set_prop(&obj, "var", &JsValue::from_f64(v.value_at_risk));
+        set_prop(
+            &obj,
+            "expectedShortfall",
+            &JsValue::from_f64(v.expected_shortfall),
+        );
+        Ok(obj.into())
+    }
+
+    /// Evaluates roll/carry theta from rolling `market` forward to `targetDate` in `reportingCurrency`.
+    pub fn theta(
+        &self,
+        market: &WasmMarket,
+        target_date: &str,
+        reporting_currency: &str,
+    ) -> Result<f64, JsValue> {
+        let ccy = Currency::new(reporting_currency)
+            .map_err(|e| single_validation_err("reporting_currency", e.to_string()))?;
+        let d: Date = target_date.parse().map_err(|e: tenorquant::core::Error| {
+            single_validation_err("target_date", e.to_string())
+        })?;
+        self.inner
+            .theta(&market.inner, d, ccy)
+            .map(|m| *m.amount())
+            .map_err(wasm_err)
     }
 
     /// Evaluates EOD P&L explain between `prevMarket` and `currMarket`.
@@ -779,4 +968,112 @@ pub fn validate_trade_import_json(format: &str, payload: &str) -> Result<String,
 pub fn compute_hull_white_wwr_cva_json(spec_json: &str) -> Result<String, JsError> {
     tenorquant::compute_hull_white_wwr_cva_json(spec_json)
         .map_err(|error| JsError::new(&error.to_string()))
+}
+
+/// Generates an accrual schedule and compares day-count conventions across periods.
+#[wasm_bindgen]
+pub fn inspect_schedule_report_wasm(spec_json: &str) -> Result<WasmReport, JsValue> {
+    tenorquant::inspect_schedule_report(spec_json)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
+}
+
+/// Evaluates SABR, Shifted-Black, Bachelier, and finite-volume Arbitrage-Free SABR smiles.
+#[wasm_bindgen]
+pub fn analyze_sabr_smile_report_wasm(spec_json: &str) -> Result<WasmReport, JsValue> {
+    tenorquant::analyze_sabr_smile_report(spec_json)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
+}
+
+/// Evaluates full-recalibration stress scenarios on `book`.
+#[wasm_bindgen]
+pub fn run_book_scenarios_report_wasm(
+    book: &WasmBook,
+    market: &WasmMarket,
+    scenarios_json: &str,
+    reporting_currency: &str,
+) -> Result<WasmReport, JsValue> {
+    let ccy = Currency::new(reporting_currency)
+        .map_err(|e| single_validation_err("reporting_currency", e.to_string()))?;
+    tenorquant::run_book_scenarios_report(&book.inner, &market.inner, scenarios_json, ccy)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
+}
+
+/// Evaluates Historical VaR, Parametric VaR, Euler Component VaR, PCA, and Kupiec/Christoffersen backtests.
+#[wasm_bindgen]
+pub fn analyze_book_var_report_wasm(
+    book: &WasmBook,
+    market: &WasmMarket,
+    spec_json: &str,
+    reporting_currency: &str,
+) -> Result<WasmReport, JsValue> {
+    let ccy = Currency::new(reporting_currency)
+        .map_err(|e| single_validation_err("reporting_currency", e.to_string()))?;
+    tenorquant::analyze_book_var_report(&book.inner, &market.inner, spec_json, ccy)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
+}
+
+/// Evaluates ISDA credit-event auction settlement and idempotent event ledger handling.
+#[wasm_bindgen]
+pub fn analyze_credit_event_report_wasm(spec_json: &str) -> Result<WasmReport, JsValue> {
+    tenorquant::analyze_credit_event_report(spec_json)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
+}
+
+/// Calibrates a 1-factor Gaussian copula synthetic tranche base-correlation curve.
+#[wasm_bindgen]
+pub fn analyze_base_correlation_report_wasm(spec_json: &str) -> Result<WasmReport, JsValue> {
+    tenorquant::analyze_base_correlation_report(spec_json)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
+}
+
+/// Compares shared numerical pricing engines (COS, Carr-Madan, Tree, PDE, Pcg64/Sobol MC, or Commodity 2F).
+#[wasm_bindgen]
+pub fn compare_pricing_engines_report_wasm(spec_json: &str) -> Result<WasmReport, JsValue> {
+    tenorquant::compare_pricing_engines_report(spec_json)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
+}
+
+/// Simulates forward-measure exposure profiles and computes bilateral CVA/DVA/FVA and WWR CVA.
+#[wasm_bindgen]
+pub fn analyze_xva_report_wasm(
+    book: &WasmBook,
+    market: &WasmMarket,
+    spec_json: &str,
+    reporting_currency: &str,
+) -> Result<WasmReport, JsValue> {
+    let ccy = Currency::new(reporting_currency)
+        .map_err(|e| single_validation_err("reporting_currency", e.to_string()))?;
+    tenorquant::analyze_xva_report(&book.inner, &market.inner, spec_json, ccy)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
+}
+
+/// Computes Basel SA-CCR EAD, ISDA SIMM margin, and Basel FRTB SBM capital on `book`.
+#[wasm_bindgen]
+pub fn analyze_regulatory_capital_report_wasm(
+    book: &WasmBook,
+    market: &WasmMarket,
+    spec_json: &str,
+    reporting_currency: &str,
+) -> Result<WasmReport, JsValue> {
+    let ccy = Currency::new(reporting_currency)
+        .map_err(|e| single_validation_err("reporting_currency", e.to_string()))?;
+    tenorquant::analyze_regulatory_capital_report(&book.inner, &market.inner, spec_json, ccy)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
+}
+
+/// Evaluates causal Volatility-Target QIS indices, Carr-Madan static replication, or dynamic delta hedging.
+#[wasm_bindgen]
+pub fn analyze_qis_and_hedging_report_wasm(spec_json: &str) -> Result<WasmReport, JsValue> {
+    tenorquant::analyze_qis_and_hedging_report(spec_json)
+        .map(|inner| WasmReport { inner })
+        .map_err(wasm_err)
 }

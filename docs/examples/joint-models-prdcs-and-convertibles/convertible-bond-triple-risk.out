@@ -1,0 +1,20 @@
+Conversion Parity (44,000 x $225) : 9,900,000.00 USD
+Risky Straight Bond Floor         : 9,091,618.78 USD
+Callable/Putable Convertible PV   : 11,415,500.45 USD
+================================================================================
+Trade Risk — ACME-AAPL-CB-3Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                  $11,415,500
+Active quote buckets                                                           6
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+CDS.ACME.SNRFOR.USD.XR14:1Y              +$32.82
+CDS.ACME.SNRFOR.USD.XR14:3Y              −$1,474
+CDS.ACME.SNRFOR.USD.XR14:5Y              —
+EQ.SPOT:AAPL                             +$3.00
+USD.SOFR.OIS:1Y                          +$17.47
+USD.SOFR.OIS:2Y                          −$564
+USD.SOFR.OIS:5Y                          −$720
+--------------------------------------------------------------------------------

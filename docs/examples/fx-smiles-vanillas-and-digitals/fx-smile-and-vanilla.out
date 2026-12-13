@@ -1,0 +1,24 @@
+6M EURUSD Implied Vol @ K=1.0400 : 9.008%
+6M EURUSD Implied Vol @ K=1.0850 : 8.186%
+6M EURUSD Implied Vol @ K=1.1400 : 7.926%
+================================================================================
+Trade Risk — EURUSD-CALL-6M
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $219,433
+Active quote buckets                                                           6
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EUR.ESTR.OIS:6M                          −$276
+EUR.ESTR.OIS:1Y                          —
+FXOPT:EURUSD:6M:ATM                      +$303
+FXOPT:EURUSD:6M:25RR                     +$10.79
+FXOPT:EURUSD:6M:25BF                     +$2.05
+FXOPT:EURUSD:1Y:ATM                      —
+FXOPT:EURUSD:1Y:25RR                     —
+FXOPT:EURUSD:1Y:25BF                     —
+FX.SPOT:EURUSD                           +$501
+USD.SOFR.OIS:6M                          +$262
+USD.SOFR.OIS:1Y                          —
+--------------------------------------------------------------------------------

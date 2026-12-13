@@ -1,0 +1,19 @@
+OTC WTI Z27 (50k bbl)      : Fair 70.20 | Discounted PV +81,612.87 USD
+NYMEX CL Z27 (50x1k bbl)   : Fair 70.20 | Margined MTM  +85,000.00 USD
+================================================================================
+Trade Risk — WTI-OTC-Z27
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                      $81,613
+Active quote buckets                                                           3
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+CM.FWD:WTI:H27                           —
+CM.FWD:WTI:M27                           —
+CM.FWD:WTI:U27                           —
+CM.FWD:WTI:Z27                           +$4.80
+USD.SOFR.OIS:6M                          −$0.20
+USD.SOFR.OIS:1Y                          −$7.73
+USD.SOFR.OIS:2Y                          —
+--------------------------------------------------------------------------------

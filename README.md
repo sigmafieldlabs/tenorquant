@@ -265,6 +265,7 @@ performs no network I/O, trade booking, or order management.
 
 ## Documentation
 
+[Library guides](docs/guides/README.md) ·
 [Rust API (`docs.rs`)](https://docs.rs/tenorquant) ·
 [Python package](bindings/python/README.md) ·
 [JavaScript package](bindings/wasm/README.md) ·

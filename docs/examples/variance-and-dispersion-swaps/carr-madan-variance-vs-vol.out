@@ -1,0 +1,24 @@
+SPX Z27 ATM Implied Vol (K=5900)    : 18.645%
+Fair Variance Swap Strike (K_var)   : 21.510% | PV +2,023.00 USD
+Fair Volatility Swap Strike (K_vol) : 21.038% | PV +1,472.34 USD
+================================================================================
+Trade Risk — SPX-VAR-Z27
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                       $2,023
+Active quote buckets                                                          10
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EQOPT:CBOE.SPX.OPT:Z27:5000              +$13.56
+EQOPT:CBOE.SPX.OPT:Z27:5500              +$1.57
+EQOPT:CBOE.SPX.OPT:Z27:5900              −$5.41
+EQOPT:CBOE.SPX.OPT:Z27:6300              −$5.08
+EQOPT:CBOE.SPX.OPT:Z27:6800              +$9.00
+EQ.FWD:SPX:6M                            —
+EQ.FWD:SPX:1Y                            —
+EQ.SPOT:SPX                              —
+USD.SOFR.OIS:6M                          −$0.10
+USD.SOFR.OIS:1Y                          +$0.11
+USD.SOFR.OIS:2Y                          −$0.23
+--------------------------------------------------------------------------------

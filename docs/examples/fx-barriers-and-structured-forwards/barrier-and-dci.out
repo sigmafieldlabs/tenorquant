@@ -1,0 +1,70 @@
+Down-and-Out Call (1.03 B) : 189,229.84 USD
+Down-and-In  Call (1.03 B) : 24,690.09 USD
+DKO + DKI vs Vanilla Call  : 213,919.93 vs 214,272.64 USD
+6M Double-No-Touch [1.04, 1.13] ($250k) : 24,422.92 USD
+6M 7.80% Dual Currency Deposit ($1.085M): 1,082,977.79 USD
+================================================================================
+Trade Risk — EURUSD-DKO-103
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $189,230
+Active quote buckets                                                           7
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EQOPT:CBOE.SPX.OPT:H27:5500              —
+EQOPT:CBOE.SPX.OPT:H27:5900              —
+EQOPT:CBOE.SPX.OPT:H27:6300              —
+EQOPT:CBOE.SPX.OPT:M27:5500              —
+EQOPT:CBOE.SPX.OPT:M27:5900              —
+EQOPT:CBOE.SPX.OPT:M27:6300              —
+EQOPT:CBOE.SPX.OPT:Z27:5500              —
+EQOPT:CBOE.SPX.OPT:Z27:5900              —
+EQOPT:CBOE.SPX.OPT:Z27:6300              —
+CDS.ACME.SNRFOR.USD.XR14:1Y              —
+CDS.ACME.SNRFOR.USD.XR14:3Y              —
+CDS.ACME.SNRFOR.USD.XR14:5Y              —
+CDS.EUROTECH.SNRFOR.EUR.MM14:1Y          —
+CDS.EUROTECH.SNRFOR.EUR.MM14:5Y          —
+EQ.FWD:SPX:3M                            —
+EQ.FWD:SPX:6M                            —
+EQ.FWD:SPX:1Y                            —
+EQ.SPOT:SPX                              —
+EUR.ESTR.OIS:3M                          −$3.11
+EUR.ESTR.OIS:6M                          −$3.11
+EUR.ESTR.OIS:1Y                          −$275
+EUR.ESTR.OIS:2Y                          —
+EUR.ESTR.OIS:5Y                          —
+EUR.ESTR.OIS:10Y                         —
+FXOPT:EURUSD:3M:ATM                      —
+FXOPT:EURUSD:3M:25RR                     —
+FXOPT:EURUSD:3M:25BF                     —
+FXOPT:EURUSD:6M:ATM                      —
+FXOPT:EURUSD:6M:25RR                     —
+FXOPT:EURUSD:6M:25BF                     —
+FXOPT:EURUSD:1Y:ATM                      —
+FXOPT:EURUSD:1Y:25RR                     —
+FXOPT:EURUSD:1Y:25BF                     —
+FX.SPOT:EURUSD                           +$345
+FX.SPOT:GBPUSD                           —
+FX.SPOT:USDJPY                           —
+GBP.SONIA.OIS:1Y                         —
+GBP.SONIA.OIS:2Y                         —
+GBP.SONIA.OIS:5Y                         —
+GBP.SONIA.OIS:10Y                        —
+GBPUSD.XCS:1Y                            —
+GBPUSD.XCS:2Y                            —
+GBPUSD.XCS:5Y                            —
+JPY.TONA.OIS:1Y                          —
+JPY.TONA.OIS:2Y                          —
+JPY.TONA.OIS:5Y                          —
+JPY.TONA.OIS:10Y                         —
+USD.SOFR.OIS:3M                          +$2.87
+USD.SOFR.OIS:6M                          +$2.93
+USD.SOFR.OIS:1Y                          +$252
+USD.SOFR.OIS:2Y                          —
+USD.SOFR.OIS:5Y                          —
+USD.SOFR.OIS:10Y                         —
+SWAPTION:USD.SOFR.OIS:1Yx5Y              —
+SWAPTION:USD.SOFR.OIS:2Yx5Y              —
+--------------------------------------------------------------------------------

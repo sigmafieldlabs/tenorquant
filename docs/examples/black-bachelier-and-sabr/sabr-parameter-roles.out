@@ -1,0 +1,6 @@
+Regime             | 2.90% Rec | 3.90% ATM | 4.90% Pay |     Skew |     Bfly
+----------------------------------------------------------------------------
+Neg skew, low nu   |  108.7 bp |  104.7 bp |  101.8 bp |  -6.9 bp | +0.55 bp
+Pos skew, low nu   |  103.4 bp |  104.8 bp |  107.3 bp |  +3.9 bp | +0.55 bp
+Neg skew, high nu  |  119.5 bp |  106.6 bp |  101.5 bp | -18.0 bp | +3.90 bp
+Pos skew, high nu  |  106.2 bp |  106.9 bp |  116.4 bp | +10.2 bp | +4.40 bp

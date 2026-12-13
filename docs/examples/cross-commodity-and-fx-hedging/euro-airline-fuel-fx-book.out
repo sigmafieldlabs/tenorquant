@@ -1,0 +1,34 @@
+================================================================================
+Multi-Desk Derivatives Book
+As of 2026-11-20 | 4 Trades | Reporting Currency EUR
+================================================================================
+Net present value (EUR)                                                 €666,468
+Gross book PV (EUR)                                                     €679,648
+Rates DV01                                                               +€1,933
+Volatility vega                                                                —
+Credit CS01                                                                    —
+Value at risk, 99%, 1d                                                  €108,506
+--------------------------------------------------------------------------------
+[Exposure & Valuation by Desk]
+Desk              Trades          Gross PV (EUR)  Net PV (EUR)    Share of Gross
+Fuel Hedging      2               €663,257        €663,257        97.6%
+FX Treasury       2               €16,392         €3,212          2.4%
+--------------------------------------------------------------------------------
+[Quote Sensitivities & Convexity]
+Quote                       Delta (EUR / +1 bp)        Diag Gamma (EUR / +1 bp²)
+CM.FWD:BRENT:Q27            +€8.98                     —
+CM.FWD:BRENT:U27            +€4.38                     —
+EUR.ESTR.OIS:6M             +€273                      −€0.02
+EUR.ESTR.OIS:1Y             +€156                      −€0.02
+EUR.ESTR.OIS:2Y             +€1,959                    −€0.39
+FX.SPOT:EURUSD              −€696                      +€0.13
+USD.SOFR.OIS:6M             −€295                      +€0.03
+USD.SOFR.OIS:1Y             −€174                      +€0.02
+--------------------------------------------------------------------------------
+[Positions Blotter]
+Trade            Desk         Instrument   Ccy          Native PV    PV (EUR)
+BRENT-APS-JUN27  Fuel Hed...  BRENT CM...  USD          $165,603     €152,630
+BRENT-CAP-JUL27  Fuel Hed...  BRENT AP...  USD          $554,030     €510,627
+EURUSD-FX-HEDGE  FX Treasury  EURUSD 2...  USD          −$7,150      −€6,590
+EUR-DEBT-OIS-2Y  FX Treasury  EUR 2Y O...  EUR          €9,802       €9,802
+--------------------------------------------------------------------------------

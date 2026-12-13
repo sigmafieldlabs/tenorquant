@@ -1,0 +1,21 @@
+5Y Par IRS (2.60%) : PV +0.00 EUR
+5Y ITM Bi-Curve    : PV +187129.26 EUR
+5Y ITM Mono-Curve  : PV +186282.54 EUR
+================================================================================
+Trade Risk — EUR-IRS-ITM
+Currency EUR | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (EUR)                                                     €187,129
+Active quote buckets                                                           4
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (EUR)
+EUR.ESTR.OIS:1Y                          −€3.67
+EUR.ESTR.OIS:2Y                          −€14.56
+EUR.ESTR.OIS:5Y                          −€36.81
+EUR.ESTR.OIS:10Y                         —
+EUR.EURIBOR.6M.IRS:1Y                    —
+EUR.EURIBOR.6M.IRS:2Y                    —
+EUR.EURIBOR.6M.IRS:5Y                    +€4,678
+EUR.EURIBOR.6M.IRS:10Y                   —
+--------------------------------------------------------------------------------

@@ -804,7 +804,12 @@ pub fn parse_shorthand_key(shorthand: &str) -> std::result::Result<QuoteKey, Str
                 "{}.{}.{}.{}",
                 key.entity, key.tier, key.currency, key.doc_clause
             );
-            build_template_key(&format!("SURV.{credit_id}"), term, Measure::Price, Side::Mid)
+            build_template_key(
+                &format!("SURV.{credit_id}"),
+                term,
+                Measure::Price,
+                Side::Mid,
+            )
         }
         ["FXSTRIKE", pair_raw, term_raw, strike_raw] => {
             let pair = parse_currency_pair(pair_raw)?;

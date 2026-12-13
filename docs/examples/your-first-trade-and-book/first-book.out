@@ -1,0 +1,37 @@
+================================================================================
+Multi-Desk Derivatives Book
+As of 2026-11-20 | 4 Trades | Reporting Currency USD
+================================================================================
+Net present value (USD)                                                 $459,051
+Gross book PV (USD)                                                     $459,051
+Rates DV01                                                               +$1,176
+Volatility vega                                                                —
+Credit CS01                                                              +$3,955
+Value at risk, 99%, 1d                                                  $220,789
+--------------------------------------------------------------------------------
+[Exposure & Valuation by Desk]
+Desk              Trades          Gross PV (USD)  Net PV (USD)    Share of Gross
+Rates             2               $334,153        $334,153        72.8%
+FX                1               $91,368         $91,368         19.9%
+Credit            1               $33,530         $33,530         7.3%
+--------------------------------------------------------------------------------
+[Quote Sensitivities & Convexity]
+Quote                       Delta (USD / +1 bp)        Diag Gamma (USD / +1 bp²)
+CDS.ACME.SNRFOR.USD.XR1...  −$1.66                     —
+CDS.ACME.SNRFOR.USD.XR1...  −$6.47                     —
+CDS.ACME.SNRFOR.USD.XR1...  +$6,700                    −$2.21
+EUR.ESTR.OIS:1Y             −$1,062                    +$0.21
+EUR.ESTR.OIS:2Y             −$11.99                    —
+EUR.ESTR.OIS:5Y             −$7,730                    +$3.04
+FX.SPOT:EURUSD              +$990                      —
+USD.SOFR.OIS:1Y             +$1,027                    −$0.20
+USD.SOFR.OIS:2Y             −$16.02                    —
+USD.SOFR.OIS:5Y             +$8,968                    −$3.46
+--------------------------------------------------------------------------------
+[Positions Blotter]
+Trade            Desk         Instrument   Ccy          Native PV    PV (USD)
+USD-OIS-5Y       Rates        USD 5Y O...  USD          $180,166     $180,166
+EUR-OIS-5Y       Rates        EUR 5Y O...  EUR          €141,924     $153,987
+EURUSD-FWD-1Y    FX           EURUSD 1...  USD          $91,368      $91,368
+ACME-CDS-5Y      Credit       ACME 203...  USD          $33,530      $33,530
+--------------------------------------------------------------------------------

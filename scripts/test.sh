@@ -2,7 +2,7 @@
 # Runs the checks that CI runs, across Rust, Python, and JavaScript/WebAssembly.
 #
 #   scripts/test.sh                  every stage
-#   scripts/test.sh lint rust        only the stages named: lint, rust, python, js
+#   scripts/test.sh lint rust        only the stages named: lint, rust, python, js, guides
 #
 # Every stage runs even when an earlier one fails, and a summary is printed at the end.
 
@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.." || exit 1
 root=$(pwd)
 
 if [ $# -eq 0 ]; then
-  stages=(lint rust python js)
+  stages=(lint rust python js guides)
 else
   stages=("$@")
 fi
@@ -54,6 +54,7 @@ stage_lint() {
   run cargo run --quiet -p tenorquant-codegen -- --check
   run .venv/bin/python scripts/check_schemas.py
   run .venv/bin/python scripts/check_docs.py --public-only
+  run .venv/bin/python scripts/reference_docs.py --check
   run .venv/bin/python scripts/check-consistency.py --run-examples
 }
 
@@ -113,6 +114,11 @@ stage_js() {
   fi
 }
 
+stage_guides() {
+  venv_python || return
+  run .venv/bin/python scripts/guides.py --python "$root/.venv/bin/python"
+}
+
 for stage in "${stages[@]}"; do
   stage_ok=1
   case "$stage" in
@@ -120,7 +126,8 @@ for stage in "${stages[@]}"; do
     rust) stage_rust ;;
     python) stage_python ;;
     js) stage_js ;;
-    *) printf 'unknown stage: %s (expected: lint, rust, python, js)\n' "$stage" >&2; exit 2 ;;
+    guides) stage_guides ;;
+    *) printf 'unknown stage: %s (expected: lint, rust, python, js, guides)\n' "$stage" >&2; exit 2 ;;
   esac
   if [ "$stage_ok" -eq 1 ]; then
     results+=("PASS  $stage")

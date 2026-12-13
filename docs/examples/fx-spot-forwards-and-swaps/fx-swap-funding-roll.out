@@ -1,0 +1,19 @@
+Outright 6M Forward spot delta : +987.51 USD/bp
+3Mx6M FX Swap net spot delta   : +5.82 USD/bp
+================================================================================
+Trade Risk — FX-SWAP-3Mx6M
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                       $2,111
+Active quote buckets                                                           5
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EUR.ESTR.OIS:3M                          −$274
+EUR.ESTR.OIS:6M                          +$532
+EUR.ESTR.OIS:1Y                          —
+FX.SPOT:EURUSD                           +$5.82
+USD.SOFR.OIS:3M                          +$272
+USD.SOFR.OIS:6M                          −$527
+USD.SOFR.OIS:1Y                          —
+--------------------------------------------------------------------------------

@@ -1,0 +1,455 @@
+[package]
+name = "tenorquant-guides"
+version = "0.2.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tenorquant = { path = "../../crates/tenorquant" }
+serde_json = "1.0"
+
+# The examples, written by scripts/guides.py --record.
+
+[[example]]
+name = "api-reference--front-door-tour"
+path = "api-reference/front-door-tour.rs"
+
+[[example]]
+name = "api-reference--typed-envelopes-and-risk-buffers"
+path = "api-reference/typed-envelopes-and-risk-buffers.rs"
+
+[[example]]
+name = "autocallables-cliquets-and-equity-notes--stepdown-phoenix-autocallable"
+path = "autocallables-cliquets-and-equity-notes/stepdown-phoenix-autocallable.rs"
+
+[[example]]
+name = "autocallables-cliquets-and-equity-notes--worstof-participation-note"
+path = "autocallables-cliquets-and-equity-notes/worstof-participation-note.rs"
+
+[[example]]
+name = "beneath-the-front-door-rust--custom-priceable"
+path = "beneath-the-front-door-rust/custom-priceable.rs"
+
+[[example]]
+name = "black-bachelier-and-sabr--sabr-parameter-roles"
+path = "black-bachelier-and-sabr/sabr-parameter-roles.rs"
+
+[[example]]
+name = "black-bachelier-and-sabr--sabr-smile-report"
+path = "black-bachelier-and-sabr/sabr-smile-report.rs"
+
+[[example]]
+name = "bonds-frns-and-asset-swaps--fixed-bond-and-frn"
+path = "bonds-frns-and-asset-swaps/fixed-bond-and-frn.rs"
+
+[[example]]
+name = "bonds-frns-and-asset-swaps--par-vs-market-value-asw"
+path = "bonds-frns-and-asset-swaps/par-vs-market-value-asw.rs"
+
+[[example]]
+name = "caps-floors-and-in-arrears-rfr--cap-floor-collar-parity"
+path = "caps-floors-and-in-arrears-rfr/cap-floor-collar-parity.rs"
+
+[[example]]
+name = "caps-floors-and-in-arrears-rfr--caplet-surface-and-risk"
+path = "caps-floors-and-in-arrears-rfr/caplet-surface-and-risk.rs"
+
+[[example]]
+name = "cms-swaps-and-static-replication--cms-convexity-and-par"
+path = "cms-swaps-and-static-replication/cms-convexity-and-par.rs"
+
+[[example]]
+name = "cms-swaps-and-static-replication--cms-replication-bounds"
+path = "cms-swaps-and-static-replication/cms-replication-bounds.rs"
+
+[[example]]
+name = "commodity-curves-seasonality-and-lme--backwardation-vs-seasonality"
+path = "commodity-curves-seasonality-and-lme/backwardation-vs-seasonality.rs"
+
+[[example]]
+name = "commodity-curves-seasonality-and-lme--commodity-forward-and-future"
+path = "commodity-curves-seasonality-and-lme/commodity-forward-and-future.rs"
+
+[[example]]
+name = "commodity-models-collars-and-swings--gas-swing-take-or-pay"
+path = "commodity-models-collars-and-swings/gas-swing-take-or-pay.rs"
+
+[[example]]
+name = "commodity-models-collars-and-swings--producer-collar-and-cln"
+path = "commodity-models-collars-and-swings/producer-collar-and-cln.rs"
+
+[[example]]
+name = "correlation-quantos-and-composites--quanto-cds-fx-jump"
+path = "correlation-quantos-and-composites/quanto-cds-fx-jump.rs"
+
+[[example]]
+name = "correlation-quantos-and-composites--quanto-vs-composite-sx5e"
+path = "correlation-quantos-and-composites/quanto-vs-composite-sx5e.rs"
+
+[[example]]
+name = "credit-indices-and-cds-options--cds-swaption-ko-vs-fep"
+path = "credit-indices-and-cds-options/cds-swaption-ko-vs-fep.rs"
+
+[[example]]
+name = "credit-indices-and-cds-options--cdx-intrinsic-and-skew"
+path = "credit-indices-and-cds-options/cdx-intrinsic-and-skew.rs"
+
+[[example]]
+name = "credit-linked-notes--dual-default-issuer-cln"
+path = "credit-linked-notes/dual-default-issuer-cln.rs"
+
+[[example]]
+name = "credit-linked-notes--funded-cln-par-and-risk"
+path = "credit-linked-notes/funded-cln-par-and-risk.rs"
+
+[[example]]
+name = "cross-commodity-and-fx-hedging--cross-asset-commodity-fx"
+path = "cross-commodity-and-fx-hedging/cross-asset-commodity-fx.rs"
+
+[[example]]
+name = "cross-commodity-and-fx-hedging--euro-airline-fuel-fx-book"
+path = "cross-commodity-and-fx-hedging/euro-airline-fuel-fx-book.rs"
+
+[[example]]
+name = "cross-currency-basis-swaps--constant-vs-mtm-xcs"
+path = "cross-currency-basis-swaps/constant-vs-mtm-xcs.rs"
+
+[[example]]
+name = "cross-currency-basis-swaps--xcs-basis-curve-and-cip"
+path = "cross-currency-basis-swaps/xcs-basis-curve-and-cip.rs"
+
+[[example]]
+name = "day-over-day-pnl-explain--eod-book-tearsheet-report"
+path = "day-over-day-pnl-explain/eod-book-tearsheet-report.rs"
+
+[[example]]
+name = "day-over-day-pnl-explain--first-vs-second-order-explain"
+path = "day-over-day-pnl-explain/first-vs-second-order-explain.rs"
+
+[[example]]
+name = "deposits-bills-repos-and-fras--fra-pricing-and-dv01"
+path = "deposits-bills-repos-and-fras/fra-pricing-and-dv01.rs"
+
+[[example]]
+name = "deposits-bills-repos-and-fras--money-market-deposits-and-bills"
+path = "deposits-bills-repos-and-fras/money-market-deposits-and-bills.rs"
+
+[[example]]
+name = "discounting-and-your-first-curve--bootstrap-sofr"
+path = "discounting-and-your-first-curve/bootstrap-sofr.rs"
+
+[[example]]
+name = "discounting-and-your-first-curve--interpolation-compare"
+path = "discounting-and-your-first-curve/interpolation-compare.rs"
+
+[[example]]
+name = "energy-swaps-spreads-and-apos--aps-and-seasoned-apo"
+path = "energy-swaps-spreads-and-apos/aps-and-seasoned-apo.rs"
+
+[[example]]
+name = "energy-swaps-spreads-and-apos--crack-spread-kirk-vs-quadrature"
+path = "energy-swaps-spreads-and-apos/crack-spread-kirk-vs-quadrature.rs"
+
+[[example]]
+name = "equity-forwards-futures-and-swaps--equity-trs-and-dividend-swap"
+path = "equity-forwards-futures-and-swaps/equity-trs-and-dividend-swap.rs"
+
+[[example]]
+name = "equity-forwards-futures-and-swaps--forwards-dividends-and-futures"
+path = "equity-forwards-futures-and-swaps/forwards-dividends-and-futures.rs"
+
+[[example]]
+name = "equity-stochastic-vol-and-jumps--engine-convergence-report"
+path = "equity-stochastic-vol-and-jumps/engine-convergence-report.rs"
+
+[[example]]
+name = "equity-stochastic-vol-and-jumps--heston-vs-bsm-skew"
+path = "equity-stochastic-vol-and-jumps/heston-vs-bsm-skew.rs"
+
+[[example]]
+name = "fx-barriers-and-structured-forwards--barrier-and-dci"
+path = "fx-barriers-and-structured-forwards/barrier-and-dci.rs"
+
+[[example]]
+name = "fx-barriers-and-structured-forwards--tarf-and-kiko-lsv"
+path = "fx-barriers-and-structured-forwards/tarf-and-kiko-lsv.rs"
+
+[[example]]
+name = "fx-smiles-vanillas-and-digitals--digital-analytic-vs-callspread"
+path = "fx-smiles-vanillas-and-digitals/digital-analytic-vs-callspread.rs"
+
+[[example]]
+name = "fx-smiles-vanillas-and-digitals--fx-smile-and-vanilla"
+path = "fx-smiles-vanillas-and-digitals/fx-smile-and-vanilla.rs"
+
+[[example]]
+name = "fx-spot-forwards-and-swaps--cip-forwards-and-points"
+path = "fx-spot-forwards-and-swaps/cip-forwards-and-points.rs"
+
+[[example]]
+name = "fx-spot-forwards-and-swaps--fx-swap-funding-roll"
+path = "fx-spot-forwards-and-swaps/fx-swap-funding-roll.rs"
+
+[[example]]
+name = "gaussian-copula-baskets-and-tranches--nth-to-default-correlation"
+path = "gaussian-copula-baskets-and-tranches/nth-to-default-correlation.rs"
+
+[[example]]
+name = "gaussian-copula-baskets-and-tranches--tranche-and-base-correlation"
+path = "gaussian-copula-baskets-and-tranches/tranche-and-base-correlation.rs"
+
+[[example]]
+name = "how-tenorquant-works--front-doors"
+path = "how-tenorquant-works/front-doors.rs"
+
+[[example]]
+name = "how-tenorquant-works--results-and-reports"
+path = "how-tenorquant-works/results-and-reports.rs"
+
+[[example]]
+name = "how-tenorquant-works--validation"
+path = "how-tenorquant-works/validation.rs"
+
+[[example]]
+name = "inflation-curves-and-swaps--cpi-curve-and-zciis-yoyiis"
+path = "inflation-curves-and-swaps/cpi-curve-and-zciis-yoyiis.rs"
+
+[[example]]
+name = "inflation-curves-and-swaps--tips-linker-and-deflation-floor"
+path = "inflation-curves-and-swaps/tips-linker-and-deflation-floor.rs"
+
+[[example]]
+name = "install--verify"
+path = "install/verify.rs"
+
+[[example]]
+name = "joint-models-prdcs-and-convertibles--callable-prdc-usdjpy"
+path = "joint-models-prdcs-and-convertibles/callable-prdc-usdjpy.rs"
+
+[[example]]
+name = "joint-models-prdcs-and-convertibles--convertible-bond-triple-risk"
+path = "joint-models-prdcs-and-convertibles/convertible-bond-triple-risk.rs"
+
+[[example]]
+name = "listed-options-ssvi-and-americans--american-stock-tree-vs-pde"
+path = "listed-options-ssvi-and-americans/american-stock-tree-vs-pde.rs"
+
+[[example]]
+name = "listed-options-ssvi-and-americans--spx-ssvi-surface-and-chain"
+path = "listed-options-ssvi-and-americans/spx-ssvi-surface-and-chain.rs"
+
+[[example]]
+name = "methods-and-validation--calibration-roundtrip-residuals"
+path = "methods-and-validation/calibration-roundtrip-residuals.rs"
+
+[[example]]
+name = "methods-and-validation--no-arbitrage-parity-identities"
+path = "methods-and-validation/no-arbitrage-parity-identities.rs"
+
+[[example]]
+name = "multi-curve-csa-and-funding-policies--foreign-csa-and-fva"
+path = "multi-curve-csa-and-funding-policies/foreign-csa-and-fva.rs"
+
+[[example]]
+name = "multi-curve-csa-and-funding-policies--mono-vs-bicurve-euribor"
+path = "multi-curve-csa-and-funding-policies/mono-vs-bicurve-euribor.rs"
+
+[[example]]
+name = "ndfs-and-em-routing--ndf-pricing-and-fixing"
+path = "ndfs-and-em-routing/ndf-pricing-and-fixing.rs"
+
+[[example]]
+name = "ndfs-and-em-routing--ndf-vs-deliverable-risk"
+path = "ndfs-and-em-routing/ndf-vs-deliverable-risk.rs"
+
+[[example]]
+name = "ois-and-ibor-swaps--dv01-neutral-steepener"
+path = "ois-and-ibor-swaps/dv01-neutral-steepener.rs"
+
+[[example]]
+name = "ois-and-ibor-swaps--ois-vs-euribor-and-zcs"
+path = "ois-and-ibor-swaps/ois-vs-euribor-and-zcs.rs"
+
+[[example]]
+name = "payoff-dsl-and-scripted-trades--dsl-snowball-pricing-and-aad"
+path = "payoff-dsl-and-scripted-trades/dsl-snowball-pricing-and-aad.rs"
+
+[[example]]
+name = "payoff-dsl-and-scripted-trades--dsl-validation-and-no-lookahead"
+path = "payoff-dsl-and-scripted-trades/dsl-validation-and-no-lookahead.rs"
+
+[[example]]
+name = "qis-vol-target-and-replication--static-strip-and-dynamic-hedge"
+path = "qis-vol-target-and-replication/static-strip-and-dynamic-hedge.rs"
+
+[[example]]
+name = "qis-vol-target-and-replication--vol-target-qis-and-note"
+path = "qis-vol-target-and-replication/vol-target-qis-and-note.rs"
+
+[[example]]
+name = "quote-greeks-and-chained-aad--chained-aad-vs-bump-reprice"
+path = "quote-greeks-and-chained-aad/chained-aad-vs-bump-reprice.rs"
+
+[[example]]
+name = "quote-greeks-and-chained-aad--multi-currency-book-risk"
+path = "quote-greeks-and-chained-aad/multi-currency-book-risk.rs"
+
+[[example]]
+name = "quotes-fixings-and-snapshots--from-pairs-and-csv"
+path = "quotes-fixings-and-snapshots/from-pairs-and-csv.rs"
+
+[[example]]
+name = "quotes-fixings-and-snapshots--snapshot-roundtrip"
+path = "quotes-fixings-and-snapshots/snapshot-roundtrip.rs"
+
+[[example]]
+name = "reference-data-and-conventions--clearing-profiles-and-g10"
+path = "reference-data-and-conventions/clearing-profiles-and-g10.rs"
+
+[[example]]
+name = "reference-data-and-conventions--convention-overrides-amortizing"
+path = "reference-data-and-conventions/convention-overrides-amortizing.rs"
+
+[[example]]
+name = "releases-and-migration--schema-version-and-envelope-check"
+path = "releases-and-migration/schema-version-and-envelope-check.rs"
+
+[[example]]
+name = "releases-and-migration--v020-policy-and-direct-curves"
+path = "releases-and-migration/v020-policy-and-direct-curves.rs"
+
+[[example]]
+name = "reports-workers-and-production--dual-text-and-html-reports"
+path = "reports-workers-and-production/dual-text-and-html-reports.rs"
+
+[[example]]
+name = "reports-workers-and-production--production-validation-and-archival"
+path = "reports-workers-and-production/production-validation-and-archival.rs"
+
+[[example]]
+name = "risky-bonds-basis-and-credit-events--isda-auction-settlement"
+path = "risky-bonds-basis-and-credit-events/isda-auction-settlement.rs"
+
+[[example]]
+name = "risky-bonds-basis-and-credit-events--risky-bond-and-cds-basis"
+path = "risky-bonds-basis-and-credit-events/risky-bond-and-cds-basis.rs"
+
+[[example]]
+name = "saccr-simm-and-frtb--crif-isda-simm-margin"
+path = "saccr-simm-and-frtb/crif-isda-simm-margin.rs"
+
+[[example]]
+name = "saccr-simm-and-frtb--unified-saccr-simm-frtb-report"
+path = "saccr-simm-and-frtb/unified-saccr-simm-frtb-report.rs"
+
+[[example]]
+name = "save-load-and-trade-interop--cdm-and-fpml-import"
+path = "save-load-and-trade-interop/cdm-and-fpml-import.rs"
+
+[[example]]
+name = "save-load-and-trade-interop--envelope-and-csv-book"
+path = "save-load-and-trade-interop/envelope-and-csv-book.rs"
+
+[[example]]
+name = "second-order-gamma-and-cross-gamma--option-and-swap-convexity"
+path = "second-order-gamma-and-cross-gamma/option-and-swap-convexity.rs"
+
+[[example]]
+name = "second-order-gamma-and-cross-gamma--taylor-quadratic-prediction"
+path = "second-order-gamma-and-cross-gamma/taylor-quadratic-prediction.rs"
+
+[[example]]
+name = "shared-numerical-engines--fourier-tree-pde-mc-benchmark"
+path = "shared-numerical-engines/fourier-tree-pde-mc-benchmark.rs"
+
+[[example]]
+name = "shared-numerical-engines--pricing-setup-engine-hotswap"
+path = "shared-numerical-engines/pricing-setup-engine-hotswap.rs"
+
+[[example]]
+name = "short-rate-models-and-rates-exotics--bermudan-and-callable-bond"
+path = "short-rate-models-and-rates-exotics/bermudan-and-callable-bond.rs"
+
+[[example]]
+name = "short-rate-models-and-rates-exotics--range-accrual-and-tarn"
+path = "short-rate-models-and-rates-exotics/range-accrual-and-tarn.rs"
+
+[[example]]
+name = "solver-chains-and-direct-curves--direct-zero-and-hazard"
+path = "solver-chains-and-direct-curves/direct-zero-and-hazard.rs"
+
+[[example]]
+name = "solver-chains-and-direct-curves--multi-stage-chain"
+path = "solver-chains-and-direct-curves/multi-stage-chain.rs"
+
+[[example]]
+name = "stir-and-bond-futures--bond-future-ctd-delivery"
+path = "stir-and-bond-futures/bond-future-ctd-delivery.rs"
+
+[[example]]
+name = "stir-and-bond-futures--stir-future-and-convexity"
+path = "stir-and-bond-futures/stir-future-and-convexity.rs"
+
+[[example]]
+name = "survival-curves-and-standard-cds--cds-bootstrap-and-upfront"
+path = "survival-curves-and-standard-cds/cds-bootstrap-and-upfront.rs"
+
+[[example]]
+name = "survival-curves-and-standard-cds--recovery-and-doc-clauses"
+path = "survival-curves-and-standard-cds/recovery-and-doc-clauses.rs"
+
+[[example]]
+name = "swaptions-and-swaption-cubes--physical-vs-cash-settlement"
+path = "swaptions-and-swaption-cubes/physical-vs-cash-settlement.rs"
+
+[[example]]
+name = "swaptions-and-swaption-cubes--swaption-cube-and-pricing"
+path = "swaptions-and-swaption-cubes/swaption-cube-and-pricing.rs"
+
+[[example]]
+name = "theta-scenarios-and-stress-testing--carry-and-rolldown-theta"
+path = "theta-scenarios-and-stress-testing/carry-and-rolldown-theta.rs"
+
+[[example]]
+name = "theta-scenarios-and-stress-testing--macro-stress-scenarios"
+path = "theta-scenarios-and-stress-testing/macro-stress-scenarios.rs"
+
+[[example]]
+name = "time-calendars-and-schedules--day-count-override"
+path = "time-calendars-and-schedules/day-count-override.rs"
+
+[[example]]
+name = "time-calendars-and-schedules--schedule-inspect"
+path = "time-calendars-and-schedules/schedule-inspect.rs"
+
+[[example]]
+name = "var-expected-shortfall-and-backtesting--euler-component-var-and-pca"
+path = "var-expected-shortfall-and-backtesting/euler-component-var-and-pca.rs"
+
+[[example]]
+name = "var-expected-shortfall-and-backtesting--historical-vs-parametric-var"
+path = "var-expected-shortfall-and-backtesting/historical-vs-parametric-var.rs"
+
+[[example]]
+name = "variance-and-dispersion-swaps--carr-madan-variance-vs-vol"
+path = "variance-and-dispersion-swaps/carr-madan-variance-vs-vol.rs"
+
+[[example]]
+name = "variance-and-dispersion-swaps--seasoned-var-and-dispersion"
+path = "variance-and-dispersion-swaps/seasoned-var-and-dispersion.rs"
+
+[[example]]
+name = "xva-and-wrong-way-risk-cva--hull-white-wwr-cva-sweep"
+path = "xva-and-wrong-way-risk-cva/hull-white-wwr-cva-sweep.rs"
+
+[[example]]
+name = "xva-and-wrong-way-risk-cva--netting-set-xva-profile"
+path = "xva-and-wrong-way-risk-cva/netting-set-xva-profile.rs"
+
+[[example]]
+name = "your-first-trade-and-book--first-book"
+path = "your-first-trade-and-book/first-book.rs"
+
+[[example]]
+name = "your-first-trade-and-book--first-swap"
+path = "your-first-trade-and-book/first-swap.rs"

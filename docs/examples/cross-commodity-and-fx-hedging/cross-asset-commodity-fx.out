@@ -1,0 +1,21 @@
+Worst-Of EUR Note (rho = -0.35, no quanto) : 9,934,734.53 EUR
+Worst-Of EUR Note (rho = +0.35, no quanto) : 10,135,555.35 EUR
+Worst-Of EUR Note (rho = +0.35, quanto)    : 10,143,666.20 EUR (Quanto +8,110.85 EUR)
+================================================================================
+Trade Risk — WORSTOF-POS-QUANTO
+Currency EUR | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (EUR)                                                  €10,143,666
+Active quote buckets                                                           6
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (EUR)
+CM.FWD:WTI:Z27                           +€1.36
+EUR.ESTR.OIS:6M                          −€23.73
+EUR.ESTR.OIS:1Y                          −€1,414
+EUR.ESTR.OIS:2Y                          —
+FX.SPOT:EURUSD                           +€396
+USD.SOFR.OIS:6M                          +€7.03
+USD.SOFR.OIS:1Y                          +€414
+USD.SOFR.OIS:2Y                          —
+--------------------------------------------------------------------------------

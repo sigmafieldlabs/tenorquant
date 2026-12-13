@@ -54,6 +54,28 @@
           "$ref": "#/$defs/TradeMetadataSpec",
           "default": {}
         },
+        "valuation_policy": {
+          "description": "Optional deal-level curve routing (`mono_curve`, `bi_curve`, `multi_curve_csa`, `custom_curves`) and treasury funding policy.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ValuationPolicySpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "convention_overrides": {
+          "description": "Optional deal-level convention, schedule, amortization, fixing, and equity dividend/repo overrides.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConventionOverridesSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "payload": {
           "description": "Economic product payload.",
           "$ref": "#/$defs/TradePayloadSpec"
@@ -99,6 +121,775 @@
           ]
         }
       }
+    },
+    "ValuationPolicySpec": {
+      "description": "Deal-level discount, forecast, collateral CSA, and treasury funding routing specification.",
+      "type": "object",
+      "properties": {
+        "curve_framework": {
+          "description": "Multi-curve routing mode (`default`, `mono_curve`, `bi_curve`, `multi_curve_csa`, `custom_curves`).",
+          "$ref": "#/$defs/CurveFrameworkMode",
+          "default": "default"
+        },
+        "discount_curve_id": {
+          "description": "Explicit discount curve ID (or convention/index alias, e.g. `\"USD.SOFR\"`, `\"USD.TREASURY\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "collateral_currency": {
+          "description": "CSA collateral currency code for cross-currency basis discounting (e.g. `\"EUR\"`, `\"USD\"`, `\"JPY\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "forecast_curve_id": {
+          "description": "Explicit primary forecast curve ID override (e.g. `\"EUR.EURIBOR.6M\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "second_forecast_curve_id": {
+          "description": "Explicit secondary forecast curve ID override (for basis or cross-currency deals).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "funding_mode": {
+          "description": "Treasury / issuer funding policy (`collateralized`, `discount_on_funding`, `explicit_fva`).",
+          "$ref": "#/$defs/FundingPolicyMode",
+          "default": "collateralized"
+        },
+        "funding_spread": {
+          "description": "Parallel treasury funding spread in decimal (`0.0065` = `+65 bps`).",
+          "type": "number",
+          "format": "double",
+          "default": 0.0
+        },
+        "funding_curve_id": {
+          "description": "Optional explicit funding curve ID replacing or shifting discounting when `funding_mode != Collateralized`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "CurveFrameworkMode": {
+      "description": "Multi-curve routing framework applied to a single deal's valuation and AAD risk.",
+      "oneOf": [
+        {
+          "description": "Standard calibrated routing from the active `Market` recipe.",
+          "type": "string",
+          "const": "default"
+        },
+        {
+          "description": "Textbook single-curve valuation: forecast and discount curves share one single curve.",
+          "type": "string",
+          "const": "mono_curve"
+        },
+        {
+          "description": "Bi-curve valuation: distinct tenor projection curve and OIS/collateral discount curve.",
+          "type": "string",
+          "const": "bi_curve"
+        },
+        {
+          "description": "Multi-curve cross-currency CSA valuation: discounts cashflows under `collateral_currency`.",
+          "type": "string",
+          "const": "multi_curve_csa"
+        },
+        {
+          "description": "Custom named curves for discount and primary/secondary forecast indices.",
+          "type": "string",
+          "const": "custom_curves"
+        }
+      ]
+    },
+    "FundingPolicyMode": {
+      "description": "Own treasury / uncollateralized funding policy applied to a deal's discounting.",
+      "oneOf": [
+        {
+          "description": "Clean OIS / CSA collateralized discounting.",
+          "type": "string",
+          "const": "collateralized"
+        },
+        {
+          "description": "Discounts deal cashflows on OIS + `funding_spread` (or named `funding_curve_id`).",
+          "type": "string",
+          "const": "discount_on_funding"
+        },
+        {
+          "description": "Prices clean on OIS/CSA and reports explicit FVA (`pv_clean - pv_funded`) alongside clean PV.",
+          "type": "string",
+          "const": "explicit_fva"
+        }
+      ]
+    },
+    "ConventionOverridesSpec": {
+      "description": "Deal-level overrides unmasking all underlying schedule, leg, RFR, FX, bond/credit, and equity conventions.",
+      "type": "object",
+      "properties": {
+        "spot_lag": {
+          "description": "Business-day spot / settlement lag override (`T+0`, `T+1`, `T+2`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "effective_date": {
+          "description": "Explicit effective / start date override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maturity_date": {
+          "description": "Explicit maturity / termination date override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "payment_lag": {
+          "description": "Business-day payment lag override (`0`, `1`, `2`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "fixing_lag": {
+          "description": "Business-day fixing lag/offset override (e.g. `-2` for T-2 in-advance fixing).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "fixed_frequency": {
+          "description": "Fixed (or first) leg coupon frequency override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Frequency"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "floating_frequency": {
+          "description": "Floating (or second) leg coupon frequency override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Frequency"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fixed_day_count": {
+          "description": "Fixed (or first) leg accrual day-count override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DayCount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "floating_day_count": {
+          "description": "Floating (or second) leg accrual day-count override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DayCount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "business_day_convention": {
+          "description": "Business-day adjustment convention override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BusinessDayConvention"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accrual_calendar": {
+          "description": "Accrual holiday calendar ID override.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payment_calendar": {
+          "description": "Payment holiday calendar ID override.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roll": {
+          "description": "Regular schedule roll rule override (`effective_day`, `end_of_month`, `imm`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RollConvention"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stub": {
+          "description": "Stub period rule override (`short`, `long`, `none`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StubConvention"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schedule_direction": {
+          "description": "Schedule generation direction (`backward` = front stub, `forward` = back stub).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GenerationDirection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notional_profile": {
+          "description": "Notional amortization or custom rollercoaster profile.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NotionalProfileSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rfr_method": {
+          "description": "RFR accumulation method (`compounding` vs `averaging`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CompoundingMethod"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lookback_days": {
+          "description": "RFR lookback business days (`0`, `2`, `5`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "lockout_days": {
+          "description": "RFR lockout / rate-cutoff business days (`0`, `2`, `5`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "observation_shift": {
+          "description": "Whether lookback shifts the observation period weights (`true` = Observation Shift).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "spread_handling": {
+          "description": "Floating spread compounding rule (`none`, `flat_compounding`, `isda_compounding`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpreadHandling"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rate_rounding": {
+          "description": "Optional decimal rounding places on the compounded/averaged coupon rate.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "current_period_fixing": {
+          "description": "Current in-flight coupon known fixing override (decimal) for seasoned deals.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "seasoned_fixings": {
+          "description": "Explicit dated index fixings attached to this deal.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DealFixingOverrideSpec"
+          }
+        },
+        "volatility_day_count": {
+          "description": "FX option/forward volatility day-count override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DayCount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fx_delta_convention": {
+          "description": "FX delta quotation convention metadata (`\"spot_pa\"`, `\"spot_unadj\"`, `\"fwd_pa\"`, `\"fwd_unadj\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fx_expiry_cutoff": {
+          "description": "FX option expiry cut-off metadata (`\"NY 10:00\"`, `\"ECB 14:15\"`, `\"TOK 15:00\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "delivery_date": {
+          "description": "Explicit FX delivery / settlement date override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cash_settlement_days": {
+          "description": "Bond / CDS cash settlement days override.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "doc_clause": {
+          "description": "Credit documentation clause override (`\"XR14\"`, `\"MM14\"`, `\"CR14\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "equity_repo_spread": {
+          "description": "Equity repo / stock-borrow spread in decimal (`0.0040` = `+40 bps`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "equity_flat_dividend_yield": {
+          "description": "Equity flat continuous dividend yield override in decimal (`0.015` = `1.50%`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "discrete_dividends": {
+          "description": "Equity explicit discrete cash dividend schedule `[(ex_date, cash_amount), ...]`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DiscreteDividendOverrideSpec"
+          }
+        }
+      }
+    },
+    "Date": {
+      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
+      "type": "string",
+      "format": "date"
+    },
+    "Frequency": {
+      "description": "The interval between regular schedule dates.",
+      "oneOf": [
+        {
+          "description": "One calendar day.",
+          "type": "string",
+          "const": "daily"
+        },
+        {
+          "description": "One week.",
+          "type": "string",
+          "const": "weekly"
+        },
+        {
+          "description": "One calendar month.",
+          "type": "string",
+          "const": "monthly"
+        },
+        {
+          "description": "Three calendar months.",
+          "type": "string",
+          "const": "quarterly"
+        },
+        {
+          "description": "Six calendar months.",
+          "type": "string",
+          "const": "semi_annual"
+        },
+        {
+          "description": "Twelve calendar months.",
+          "type": "string",
+          "const": "annual"
+        }
+      ]
+    },
+    "DayCount": {
+      "description": "A supported accrual day-count convention.",
+      "oneOf": [
+        {
+          "description": "Actual days divided by 360.",
+          "type": "string",
+          "const": "act_360"
+        },
+        {
+          "description": "Actual days divided by 365, fixed.",
+          "type": "string",
+          "const": "act_365_f"
+        },
+        {
+          "description": "Actual days divided by 366 when the period contains 29 February, otherwise 365.",
+          "type": "string",
+          "const": "act_365_l"
+        },
+        {
+          "description": "Actual/actual, split at calendar-year boundaries.",
+          "type": "string",
+          "const": "act_act_isda"
+        },
+        {
+          "description": "Actual/actual using the notional regular ICMA reference periods.",
+          "type": "string",
+          "const": "act_act_icma"
+        },
+        {
+          "description": "US 30/360 bond basis.",
+          "type": "string",
+          "const": "thirty360_bond_basis"
+        },
+        {
+          "description": "30E/360 with both day-of-month values capped at 30.",
+          "type": "string",
+          "const": "thirty_e360"
+        },
+        {
+          "description": "Eurobond 30E/360 with both day-of-month values capped at 30, including February month end.",
+          "type": "string",
+          "const": "thirty360_eurobond"
+        },
+        {
+          "description": "30E/360 ISDA, including February month-end treatment.",
+          "type": "string",
+          "const": "thirty_e360_isda"
+        },
+        {
+          "description": "One whole year per accrual period.",
+          "type": "string",
+          "const": "one_one"
+        },
+        {
+          "description": "Business days divided by 252.",
+          "type": "string",
+          "const": "bus252"
+        }
+      ]
+    },
+    "BusinessDayConvention": {
+      "description": "How a date is moved when it is not a business day.",
+      "oneOf": [
+        {
+          "description": "Leave the date unchanged.",
+          "type": "string",
+          "const": "unadjusted"
+        },
+        {
+          "description": "Move to the next business day.",
+          "type": "string",
+          "const": "following"
+        },
+        {
+          "description": "Move forward unless that crosses a month boundary; otherwise move backward.",
+          "type": "string",
+          "const": "modified_following"
+        },
+        {
+          "description": "Move to the previous business day.",
+          "type": "string",
+          "const": "preceding"
+        },
+        {
+          "description": "Move backward unless that crosses a month boundary; otherwise move forward.",
+          "type": "string",
+          "const": "modified_preceding"
+        }
+      ]
+    },
+    "RollConvention": {
+      "description": "The day on which regular schedule dates roll.",
+      "oneOf": [
+        {
+          "description": "No special roll, for daily and weekly schedules.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "A day of month from 1 to 31, clamped when necessary.",
+          "type": "object",
+          "properties": {
+            "day": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "day"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The day of month of the effective date for forward generation or termination date for\nbackward generation.",
+          "type": "string",
+          "const": "effective_day"
+        },
+        {
+          "description": "The last day of each month.",
+          "type": "string",
+          "const": "end_of_month"
+        },
+        {
+          "description": "Quarterly third-Wednesday IMM dates.",
+          "type": "string",
+          "const": "imm"
+        }
+      ]
+    },
+    "StubConvention": {
+      "description": "How an irregular first or last period is handled.",
+      "oneOf": [
+        {
+          "description": "Require regular periods throughout.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Merge the irregular part into a short front or back stub.",
+          "type": "string",
+          "const": "short"
+        },
+        {
+          "description": "Merge two regular intervals into a long front or back stub.",
+          "type": "string",
+          "const": "long"
+        }
+      ]
+    },
+    "GenerationDirection": {
+      "description": "Whether generation starts from termination or effective date.",
+      "oneOf": [
+        {
+          "description": "Backward from termination, placing any stub at the front.",
+          "type": "string",
+          "const": "backward"
+        },
+        {
+          "description": "Forward from effective date, placing any stub at the back.",
+          "type": "string",
+          "const": "forward"
+        }
+      ]
+    },
+    "NotionalProfileSpec": {
+      "description": "Notional amortization or custom dated schedule profile for swap and bond legs.",
+      "oneOf": [
+        {
+          "description": "Constant bullet notional across all coupon periods.",
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "bullet"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        },
+        {
+          "description": "Linearly amortizing notional from initial notional down to `final_notional` across periods.",
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "linear_amortizing"
+            },
+            "final_notional": {
+              "description": "Positive final-period notional in currency units.",
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "required": [
+            "mode",
+            "final_notional"
+          ]
+        },
+        {
+          "description": "Explicit dated notional step schedule `[(effective_from_date, notional), ...]`.",
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "custom_schedule"
+            },
+            "steps": {
+              "description": "Strictly increasing `(date, positive_notional)` pairs.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/Date"
+                  },
+                  {
+                    "type": "number",
+                    "format": "double"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "required": [
+            "mode",
+            "steps"
+          ]
+        }
+      ]
+    },
+    "CompoundingMethod": {
+      "description": "How an RFR is accumulated over an accrual period.",
+      "oneOf": [
+        {
+          "description": "Compound daily rates.",
+          "type": "string",
+          "const": "compounding"
+        },
+        {
+          "description": "Average daily rates arithmetically.",
+          "type": "string",
+          "const": "averaging"
+        }
+      ]
+    },
+    "SpreadHandling": {
+      "description": "How a spread is applied to an RFR coupon.",
+      "oneOf": [
+        {
+          "description": "No spread.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "ISDA compounding spread treatment.",
+          "type": "string",
+          "const": "isda_compounding"
+        },
+        {
+          "description": "Flat compounding spread treatment.",
+          "type": "string",
+          "const": "flat_compounding"
+        }
+      ]
+    },
+    "DealFixingOverrideSpec": {
+      "description": "Dated index fixing supplied directly on a deal ticket for seasoned trades.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "description": "Optional index identifier; defaults to the deal's primary floating index when omitted.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "description": "Fixing observation date.",
+          "$ref": "#/$defs/Date"
+        },
+        "value": {
+          "description": "Fixing value in decimal (`0.045` = `4.50%`).",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "date",
+        "value"
+      ]
+    },
+    "DiscreteDividendOverrideSpec": {
+      "description": "Discrete ex-dividend entry supplied directly on an equity deal ticket.",
+      "type": "object",
+      "properties": {
+        "ex_date": {
+          "description": "Ex-dividend date.",
+          "$ref": "#/$defs/Date"
+        },
+        "amount": {
+          "description": "Cash dividend amount in underlying currency/index units (`>= 0`).",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "ex_date",
+        "amount"
+      ]
     },
     "TradePayloadSpec": {
       "description": "Versioned economic payload inside a [`TradeEnvelope`] (`AN02` / `ADR-0021`).",
@@ -4823,106 +5614,6 @@
             "recovery_rate",
             "maturity_years"
           ]
-        }
-      ]
-    },
-    "Date": {
-      "description": "A proleptic Gregorian date in ISO 8601 YYYY-MM-DD form.",
-      "type": "string",
-      "format": "date"
-    },
-    "Frequency": {
-      "description": "The interval between regular schedule dates.",
-      "oneOf": [
-        {
-          "description": "One calendar day.",
-          "type": "string",
-          "const": "daily"
-        },
-        {
-          "description": "One week.",
-          "type": "string",
-          "const": "weekly"
-        },
-        {
-          "description": "One calendar month.",
-          "type": "string",
-          "const": "monthly"
-        },
-        {
-          "description": "Three calendar months.",
-          "type": "string",
-          "const": "quarterly"
-        },
-        {
-          "description": "Six calendar months.",
-          "type": "string",
-          "const": "semi_annual"
-        },
-        {
-          "description": "Twelve calendar months.",
-          "type": "string",
-          "const": "annual"
-        }
-      ]
-    },
-    "DayCount": {
-      "description": "A supported accrual day-count convention.",
-      "oneOf": [
-        {
-          "description": "Actual days divided by 360.",
-          "type": "string",
-          "const": "act_360"
-        },
-        {
-          "description": "Actual days divided by 365, fixed.",
-          "type": "string",
-          "const": "act_365_f"
-        },
-        {
-          "description": "Actual days divided by 366 when the period contains 29 February, otherwise 365.",
-          "type": "string",
-          "const": "act_365_l"
-        },
-        {
-          "description": "Actual/actual, split at calendar-year boundaries.",
-          "type": "string",
-          "const": "act_act_isda"
-        },
-        {
-          "description": "Actual/actual using the notional regular ICMA reference periods.",
-          "type": "string",
-          "const": "act_act_icma"
-        },
-        {
-          "description": "US 30/360 bond basis.",
-          "type": "string",
-          "const": "thirty360_bond_basis"
-        },
-        {
-          "description": "30E/360 with both day-of-month values capped at 30.",
-          "type": "string",
-          "const": "thirty_e360"
-        },
-        {
-          "description": "Eurobond 30E/360 with both day-of-month values capped at 30, including February month end.",
-          "type": "string",
-          "const": "thirty360_eurobond"
-        },
-        {
-          "description": "30E/360 ISDA, including February month-end treatment.",
-          "type": "string",
-          "const": "thirty_e360_isda"
-        },
-        {
-          "description": "One whole year per accrual period.",
-          "type": "string",
-          "const": "one_one"
-        },
-        {
-          "description": "Business days divided by 252.",
-          "type": "string",
-          "const": "bus252"
         }
       ]
     },

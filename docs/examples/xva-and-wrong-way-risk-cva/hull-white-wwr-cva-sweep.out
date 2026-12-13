@@ -1,0 +1,4 @@
+Right-Way Risk (b = -0.30) -> CVA 0.0355M USD | 3Y Surv 94.00%
+Independent CVA (b = +0.00) -> CVA 0.0556M USD | 3Y Surv 94.00%
+Moderate WWR    (b = +0.35) -> CVA 0.0809M USD | 3Y Surv 94.00%
+Severe WWR      (b = +0.70) -> CVA 0.0990M USD | 3Y Surv 94.00%

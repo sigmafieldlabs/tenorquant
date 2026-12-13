@@ -1,0 +1,33 @@
+================================================================================
+Market Calibration Report
+As-of 2026-11-20 | Quotes 55 | Hash db655d0b5c74
+================================================================================
+USD 5Y zero rate                                                           3.85%
+SPX ATM implied vol                                                       17.90%
+EUR/USD ATM vol                                                            8.48%
+ACME 5Y survival                                                          91.01%
+Max solver residual                                                    < 0.01 bp
+--------------------------------------------------------------------------------
+[Calibrated Curves & Volatility Surfaces]
+Market Object     Methodology     Pillars         Terminal Ra...  Terminal DF...
+USD.SOFR          OIS Discoun...  6               3.96%           0.6721
+EUR.ESTR          OIS Discoun...  6               2.37%           0.7885
+GBP.SONIA         OIS Discoun...  4               3.96%           0.6725
+JPY.TONA          OIS Discoun...  4               1.18%           0.8884
+GBP/USD XCS       RFR Cross-C...  3               USD collat.     0.8283
+ACME.USD          ISDA XR14 S...  3               91.01%          91.01%
+EUROTECH.EUR      ISDA MM14 S...  2               90.79%          90.79%
+EUR/USD Vol       FX SABR Smi...  9               8.48%           8.48%
+CBOE.SPX.OPT      Equity SSVI...  9               18.60%          18.60%
+--------------------------------------------------------------------------------
+[Calibration Stages]
+Stage             Variables       Iterations      Max Residual    Condition No.
+rates             20              4               < 0.01 bp       34.3
+fx                3               1               < 0.01 bp       1.0
+credit_xcs        8               4               < 0.01 bp       9.0
+rates_vol         2               1               < 0.01 bp       1.0
+fx_vol            9               7               < 0.01 bp       18.6
+equity_spot       1               1               < 0.01 bp       1.0
+equity_dividends  3               4               < 0.01 bp       1.0
+equity_vol        9               8               < 0.01 bp       11.0
+--------------------------------------------------------------------------------

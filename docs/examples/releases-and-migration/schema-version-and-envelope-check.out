@@ -1,0 +1,5 @@
+Engine release version       : 0.2.0
+Envelope schema versions     : snap=1 trade=1 book=1
+Snapshot SHA-256 preserved   : true
+Book round-trip PV diff      : 0.00000000 USD
+Unknown schema_version=99    : rejected=true

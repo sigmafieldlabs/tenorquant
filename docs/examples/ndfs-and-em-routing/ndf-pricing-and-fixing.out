@@ -1,0 +1,18 @@
+6M USDBRL NDF (K=5.9500) : PV +602,799.82 BRL | Par NDF 6.0139
+================================================================================
+Trade Risk — USDBRL-NDF-6M
+Currency BRL | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (BRL)                                                  602,800 BRL
+Active quote buckets                                                           5
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (BRL)
+FX.SPOT:USDBRL                           +978 BRL
+USD.SOFR.OIS:3M                          −62.35 BRL
+USD.SOFR.OIS:6M                          −2,793 BRL
+USD.SOFR.OIS:1Y                          —
+ZERO:BRL.NDF.IMPL:3M                     —
+ZERO:BRL.NDF.IMPL:6M                     +2,724 BRL
+ZERO:BRL.NDF.IMPL:1Y                     +121 BRL
+--------------------------------------------------------------------------------

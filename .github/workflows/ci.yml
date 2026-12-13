@@ -180,4 +180,36 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: python3 scripts/check_docs.py --public-only
+      - run: python3 scripts/reference_docs.py --check
       - run: cargo doc --workspace --exclude tenorquant-py --no-deps --all-features
+
+  guides:
+    name: Library guides (Python, JavaScript and Rust)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Read the wasm-bindgen version from Cargo.lock
+        id: wasm-bindgen
+        run: |
+          version=$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/version = |"/, ""); print }' Cargo.lock)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+      - run: bash bindings/wasm/build.sh
+      - run: pip install maturin
+      - run: maturin build --release --out dist
+        working-directory: bindings/python
+      - run: pip install --ignore-installed dist/*.whl
+        working-directory: bindings/python
+      - run: python scripts/guides.py --python "$(which python)"

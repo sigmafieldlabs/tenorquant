@@ -4,6 +4,10 @@ This folder contains TenorQuant's public project, mathematical, data, and API do
 
 ## Reading paths
 
+### Learn by doing
+
+Start with the [Library guides and Derivatives Workbook](guides/README.md) — a 12-module, 56-chapter progressive workbook covering derivatives theory, market conventions, calibration, pricing, AAD risk, P&L explain, XVA, regulatory capital, and QIS strategies with verified runnable code in Python, JavaScript, and Rust.
+
 ### Understand the project
 
 1. [Vision and scope](00-vision-scope.md): intended users, coverage, and acceptance criteria.
@@ -35,11 +39,10 @@ Start with [Methods and numerical contracts](methods/README.md). Method pages de
 
 | Concern | Source of truth |
 |---|---|
-| Exact item signatures and errors | Rustdoc and generated binding declarations |
+| Task-by-task workbook & verified examples | `guides/` and `examples/` |
+| Exact item signatures and errors | Rustdoc and generated binding declarations (`reference/python.md`, `reference/javascript.md`) |
 | Mathematical and market meaning | `methods/` |
 | Machine-readable input contracts | `schema/` |
 | Reference-data provenance | Versioned reference JSON |
 | Numerical validation | Tests and `scripts/reference/` |
 | Measured performance | `performance.md` |
-
-Task-oriented guides are intentionally deferred until the API and workflows are more mature.

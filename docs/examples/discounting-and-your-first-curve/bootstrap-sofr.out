@@ -1,0 +1,16 @@
+Repriced 5Y OIS par : 3.8800% | 2Y->5Y fwd : 4.0027%
+================================================================================
+Market Calibration Report
+As-of 2026-11-20 | Quotes 6 | Hash 72cd47dd3561
+================================================================================
+USD 5Y zero rate                                                           3.86%
+Max solver residual                                                    < 0.01 bp
+--------------------------------------------------------------------------------
+[Calibrated Curves & Volatility Surfaces]
+Market Object     Methodology     Pillars         Terminal Ra...  Terminal DF...
+USD.SOFR          OIS Discoun...  6               4.01%           0.6690
+--------------------------------------------------------------------------------
+[Calibration Stages]
+Stage             Variables       Iterations      Max Residual    Condition No.
+rates             6               4               < 0.01 bp       27.5
+--------------------------------------------------------------------------------

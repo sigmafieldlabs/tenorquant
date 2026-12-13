@@ -1,0 +1,16 @@
+Custom Power Forward PV : 888219.60 USD
+================================================================================
+Trade Risk — CUSTOM-POWER-FWD-2Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                     $888,220
+Active quote buckets                                                           4
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EQ.SPOT:SPX                              +$0.27
+USD.SOFR.OIS:6M                          +$16.18
+USD.SOFR.OIS:1Y                          −$42.58
+USD.SOFR.OIS:2Y                          +$2,972
+--------------------------------------------------------------------------------
+Dual2 2Y Rate Diagonal Gamma : -0.2578 USD/bp^2

@@ -61,8 +61,8 @@ fn apac_indices_and_swap_conventions_are_registered() -> tenorquant_rates::Resul
     let data = ReferenceData::from_json(include_str!("../../../data/reference/initial.json"))?;
     let mut builder = data.overlay();
     let document = document()?;
-    assert_eq!(document.indices.len(), 26);
-    assert_eq!(document.instruments.len(), 25);
+    assert_eq!(document.indices.len(), 27);
+    assert_eq!(document.instruments.len(), 27);
     assert_eq!(document.futures.len(), 1);
     assert_eq!(document.clearing_profiles.len(), 11);
     document.register(&mut builder);
@@ -138,6 +138,9 @@ fn clearing_status_boundary_and_validation_reject_invalid_profiles() -> tenorqua
         "HKD.HONIA.OIS",
         "CNY.FR007.OIS",
         "KRW.KOFR.OIS",
+        "USD.SOFR.TERM.3M.IRS",
+        "EUR.EURIBOR.3M.IRS",
+        "EUR.EURIBOR.6M.IRS",
     ]);
     let document = document()?;
     for entry in &document.instruments {

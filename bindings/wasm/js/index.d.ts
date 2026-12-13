@@ -72,6 +72,8 @@ export interface CommonTradeOptions {
   counterparty?: string;
   csa?: string;
   tradeDate?: string;
+  valuationPolicy?: Record<string, unknown>;
+  conventionOverrides?: Record<string, unknown>;
 }
 
 export declare class Report {
@@ -115,6 +117,27 @@ export declare class Market {
   discountFactor(currency: string, date: string): number;
   discountFactorsBatch(currency: string, datesCsv: string): Float64Array;
   zeroRate(currency: string, date: string): number;
+  forwardRate(index: string, start: string, end: string): number;
+  fxSpot(pair: string): number;
+  fxForward(pair: string, settlement: string): number;
+  survivalProbability(creditId: string, date: string): number;
+  swaptionVol(
+    convention: string,
+    expiryYears: number,
+    swapTenorYears: number,
+    forward: number,
+    strike: number,
+  ): number;
+  capletVol(index: string, expiryYears: number, strike: number): number;
+  fxVol(pair: string, expiry: string, strike: number): number;
+  equitySpot(index: string): number;
+  equityForward(index: string, delivery: string): number;
+  equityVol(contractId: string, expiry: string, strike: number): number;
+  commodityForward(index: string, contractMonth: string): number;
+  cpiValue(cpiCurveId: string, date: string): number;
+  curveDiscountFactor(curveId: string, date: string): number;
+  curveZeroRate(curveId: string, date: string): number;
+  curveIds(): string[];
   report(): Report;
   free(): void;
   [Symbol.dispose](): void;
@@ -193,8 +216,30 @@ export declare class Trade {
       volatility?: number;
     },
   ): Trade;
+  static indexOption(
+    tradeId: string,
+    contractId: string,
+    expiryOrMonth: string,
+    options: CommonTradeOptions & {
+      strike: number;
+      call?: boolean;
+      contracts?: number;
+      long?: boolean;
+      volatility?: number;
+    },
+  ): Trade;
+  static fromPayload(
+    tradeId: string,
+    payload: Record<string, unknown>,
+    options?: CommonTradeOptions,
+  ): Trade;
+  withPolicy(
+    valuationPolicy: Record<string, unknown>,
+    conventionOverrides?: Record<string, unknown> | null,
+  ): Trade;
   toJson(): string;
   id(): string;
+  summary(): string;
   valuation(market: Market): TradeValuationOutcome;
   risk(market: Market, optionsOrGamma?: boolean | { gamma?: boolean }): RiskOutcome;
   free(): void;
@@ -219,6 +264,17 @@ export declare class Book {
     gamma?: boolean,
   ): RiskOutcome;
   historicalVar(pnl: Float64Array | number[], confidence?: number): VarOutcome;
+  parametricVar(meanPnl: number, variancePnl: number, confidence?: number): VarOutcome;
+  theta(
+    market: Market,
+    targetDate: string,
+    reportingCurrency?: string | { reportingCurrency?: string },
+  ): number;
+  scenarios(
+    market: Market,
+    scenarios: Array<Record<string, unknown>> | string,
+    reportingCurrency?: string | { reportingCurrency?: string },
+  ): Report;
   explain(
     previousMarket: Market,
     currentMarket: Market,
@@ -270,6 +326,36 @@ export declare function priceStructuredTemplate(
   models: Array<ModelTemplate | Record<string, unknown>> | string,
   market: Market,
 ): number;
+export declare function inspectScheduleReport(spec: Record<string, unknown> | string): Report;
+export declare function analyzeSabrSmileReport(spec: Record<string, unknown> | string): Report;
+export declare function runBookScenariosReport(
+  book: Book,
+  market: Market,
+  scenarios: Array<Record<string, unknown>> | string,
+  reportingCurrency?: string | { reportingCurrency?: string },
+): Report;
+export declare function analyzeBookVarReport(
+  book: Book,
+  market: Market,
+  spec?: Record<string, unknown> | string,
+  reportingCurrency?: string | { reportingCurrency?: string },
+): Report;
+export declare function analyzeCreditEventReport(spec: Record<string, unknown> | string): Report;
+export declare function analyzeBaseCorrelationReport(spec: Record<string, unknown> | string): Report;
+export declare function comparePricingEnginesReport(spec?: Record<string, unknown> | string): Report;
+export declare function analyzeXvaReport(
+  book: Book,
+  market: Market,
+  spec?: Record<string, unknown> | string,
+  reportingCurrency?: string | { reportingCurrency?: string },
+): Report;
+export declare function analyzeRegulatoryCapitalReport(
+  book: Book,
+  market: Market,
+  spec?: Record<string, unknown> | string,
+  reportingCurrency?: string | { reportingCurrency?: string },
+): Report;
+export declare function analyzeQisAndHedgingReport(spec?: Record<string, unknown> | string): Report;
 
 export {
   compute_hull_white_wwr_cva_json,

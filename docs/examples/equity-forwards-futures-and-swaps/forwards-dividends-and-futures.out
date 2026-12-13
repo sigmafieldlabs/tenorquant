@@ -1,0 +1,21 @@
+OTC 1Y SPX Fwd (continuous)  : Fair 6,065.00 | PV +6,238.91 USD
+OTC 1Y SPX Fwd (divs + repo) : Fair 5,984.42 | PV -1,495.62 USD
+CME E-mini ES Z27 (2x $50)   : Fair 6,075.47 | VM +7,547.39 USD
+================================================================================
+Trade Risk — SPX-FWD-1Y-CLEAN
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                       $6,239
+Active quote buckets                                                           4
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+EQ.FWD:SPX:3M                            —
+EQ.FWD:SPX:6M                            —
+EQ.FWD:SPX:1Y                            +$0.01
+EQ.SPOT:SPX                              —
+USD.SOFR.OIS:3M                          −$0.01
+USD.SOFR.OIS:6M                          —
+USD.SOFR.OIS:1Y                          −$0.60
+USD.SOFR.OIS:2Y                          —
+--------------------------------------------------------------------------------

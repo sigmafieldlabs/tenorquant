@@ -31,10 +31,20 @@ configureDefaultShow((html) => {
 export default init;
 export * from './tenorquant.js';
 export {
+  analyzeBaseCorrelationReport,
+  analyzeBookVarReport,
+  analyzeCreditEventReport,
+  analyzeQisAndHedgingReport,
+  analyzeRegulatoryCapitalReport,
+  analyzeSabrSmileReport,
+  analyzeXvaReport,
+  comparePricingEnginesReport,
   computeSimm,
   computeWwrCva,
   datasets,
+  inspectScheduleReport,
   priceStructuredTemplate,
+  runBookScenariosReport,
   setShowHandler,
   validatePayoffDsl,
   validateTradeImport,

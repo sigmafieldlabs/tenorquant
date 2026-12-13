@@ -1,0 +1,16 @@
+3x6 FRA (3.90% K) : PV +8511.21 USD | Par fwd 4.0407%
+6x12 FRA (at par) : PV +0.00 USD | Par fwd 3.8021%
+================================================================================
+Trade Risk — FRA-3X6
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                       $8,511
+Active quote buckets                                                           2
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+USD.SOFR.OIS:3M                          −$625
+USD.SOFR.OIS:6M                          +$1,216
+USD.SOFR.OIS:1Y                          —
+USD.SOFR.OIS:2Y                          —
+--------------------------------------------------------------------------------

@@ -357,8 +357,10 @@ impl<T: Real> Curve<T> for ImpliedCollateralCurve<T> {
     }
 
     fn value(&self, date: Date) -> Result<T> {
-        Ok(self.cashflow_domestic.value(date)? * self.collateral_domestic.value(date)?
-            / self.collateral_in_cashflow.value(date)?)
+        Ok(
+            self.cashflow_domestic.value(date)? * self.collateral_domestic.value(date)?
+                / self.collateral_in_cashflow.value(date)?,
+        )
     }
 }
 

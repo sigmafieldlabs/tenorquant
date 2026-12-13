@@ -1,0 +1,111 @@
+import tenorquant as tq
+
+quotes = tq.Quotes.from_pairs(
+    "2026-11-20",
+    {
+        "USD.SOFR.OIS:6M": 0.0425,
+        "USD.SOFR.OIS:1Y": 0.0410,
+        "USD.SOFR.OIS:2Y": 0.0395,
+        "CM.FWD:WTI:H27": 74.20,
+        "CM.FWD:WTI:M27": 72.60,
+        "CM.FWD:WTI:Z27": 70.20,
+    },
+)
+market = tq.Market.calibrate(
+    quotes,
+    stages=[
+        {
+            "type": "rate_curve",
+            "convention": "USD.SOFR.OIS",
+            "tenors": ["6M", "1Y", "2Y"],
+        },
+        {
+            "type": "commodity_forward_curve",
+            "index": "WTI",
+            "contract_months": ["H27", "M27", "Z27"],
+        },
+    ],
+)
+
+zcc = tq.Trade.from_payload(
+    "WTI-ZCC-Z27",
+    {
+        "type": "commodity_collar",
+        "index": "WTI",
+        "contract_month": "Z27",
+        "quantity": 100_000.0,
+        "put_strike": 64.00,
+        "vol_put": 0.34,
+        "vol_call": 0.28,
+        "producer_hedge": True,
+    },
+)
+seagull = tq.Trade.from_payload(
+    "WTI-3WAY-Z27",
+    {
+        "type": "commodity_collar",
+        "index": "WTI",
+        "contract_month": "Z27",
+        "quantity": 100_000.0,
+        "put_strike": 64.00,
+        "call_strike": 80.00,
+        "sub_put_strike": 52.00,
+        "vol_put": 0.34,
+        "vol_call": 0.28,
+        "vol_sub_put": 0.38,
+        "producer_hedge": True,
+    },
+)
+cln = tq.Trade.structured(
+    {
+        "schema_version": 1,
+        "trade_id": "WTI-CLN-Z27",
+        "product_category": "commodity_cln",
+        "setup": {
+            "schema_version": 1,
+            "name": "cln_analytic",
+            "category_assignments": {
+                "commodity_cln": {
+                    "model_id": "BLACK76",
+                    "engine": {"engine": "closed_form"},
+                }
+            },
+        },
+        "spec": {
+            "type": "commodity_linked_note",
+            "index": "WTI",
+            "currency": "USD",
+            "contract_month": {"year": 2027, "month": 12},
+            "maturity_date": "2027-11-22",
+            "notional": 10_000_000.0,
+            "redemption_floor_pct": 1.00,
+            "participation": 1.10,
+            "reference_price": 70.20,
+            "call_strike_pct": 1.00,
+            "cap_strike_pct": 1.25,
+            "volatility": 0.29,
+        },
+    }
+)
+
+zcc_val = zcc.valuation(market)
+zcc_cap = zcc_val.par_rate_or_spread or 0.0
+zcc_pv = 0.0 if abs(zcc_val.pv) < 1e-9 else zcc_val.pv
+sg_pv = seagull.valuation(market).pv
+cln_pv = cln.valuation(market).pv
+
+print(
+    f"2-Way Zero-Cost Collar (64P)   : Solved cap {zcc_cap:.2f} | "
+    f"PV {zcc_pv:+,.2f} USD"
+)
+print(
+    f"3-Way Seagull (52P/64P/80C)    : Ceiling 80.00 | "
+    f"PV {sg_pv:+,.2f} USD"
+)
+print(
+    f"100%-Protected WTI Bull CLN    : PV {cln_pv:,.2f} USD "
+    f"({cln_pv / 100_000.0:.2f}% of par)"
+)
+risk = cln.risk(market)
+print(risk)
+risk.show()

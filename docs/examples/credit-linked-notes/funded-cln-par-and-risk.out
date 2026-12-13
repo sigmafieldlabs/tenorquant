@@ -1,0 +1,17 @@
+3Y Floating CLN (SOFR + 135bp) PV : 9,996,520.41 USD
+3Y Fixed-Coupon CLN (5.35%)    PV : 9,990,081.26 USD
+================================================================================
+Trade Risk — CLN-FIXED-3Y
+Currency USD | Analytical quote sensitivities (+1 bp)
+================================================================================
+Present value (USD)                                                   $9,990,081
+Active quote buckets                                                           5
+--------------------------------------------------------------------------------
+[Quote Delta (PV / +1 bp)]
+Quote                                    Delta (USD)
+CDS.ACME.SNRFOR.USD.XR14:1Y              −$36.16
+CDS.ACME.SNRFOR.USD.XR14:3Y              −$2,730
+USD.SOFR.OIS:1Y                          −$30.78
+USD.SOFR.OIS:2Y                          −$77.51
+USD.SOFR.OIS:3Y                          −$2,630
+--------------------------------------------------------------------------------

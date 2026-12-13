@@ -1,0 +1,46 @@
+================================================================================
+Shared Numerical Engines Convergence Report
+Model black_scholes | Spot 5900.0 | Strike 5300.0 | Maturity 1.00Y
+================================================================================
+Reference benchmark                                                     164.0081
+Active model                                                       black_scholes
+Engines evaluated                                                              6
+--------------------------------------------------------------------------------
+[Engine Convergence & Pricing Error]
+Engine                      Option Price               Diff vs Benchmark
+COS Fourier (N=128)         164.0081                   —
+Carr-Madan FFT (N=512)      164.0081                   —
+Trinomial Tree (200 steps)  164.1818                   +0.1736
+1D Rannacher PDE (200x100)  164.1155                   +0.1073
+MC Pcg64 (8,192 paths)      158.0195                   −5.9887
+MC Sobol + Bridge (4,096)   163.9885                   −0.0196
+--------------------------------------------------------------------------------
+================================================================================
+Shared Numerical Engines Convergence Report
+Model heston | Spot 5900.0 | Strike 5300.0 | Maturity 1.00Y
+================================================================================
+Reference benchmark                                                     184.7476
+Active model                                                              heston
+Engines evaluated                                                              4
+--------------------------------------------------------------------------------
+[Engine Convergence & Pricing Error]
+Engine                      Option Price               Diff vs Benchmark
+COS Fourier (N=128)         184.7476                   —
+Carr-Madan FFT (N=512)      184.7477                   +0.0001
+MC Pcg64 (8,192 paths)      160.2826                   −24.4650
+MC Sobol + Bridge (4,096)   163.9885                   −20.7591
+--------------------------------------------------------------------------------
+================================================================================
+Shared Numerical Engines Convergence Report
+Model merton_jump | Spot 5900.0 | Strike 5300.0 | Maturity 0.25Y
+================================================================================
+Reference benchmark                                                      46.2957
+Active model                                                         merton_jump
+Engines evaluated                                                              3
+--------------------------------------------------------------------------------
+[Engine Convergence & Pricing Error]
+Engine                      Option Price               Diff vs Benchmark
+COS Fourier (N=128)         46.2957                    —
+Carr-Madan FFT (N=512)      46.2958                    +0.0001
+MC Pcg64 (8,192 paths)      41.4621                    −4.8336
+--------------------------------------------------------------------------------

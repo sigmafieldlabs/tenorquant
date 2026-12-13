@@ -1,0 +1,3449 @@
+{
+  "generatedBy": "scripts/reference_docs.py",
+  "documents": [
+    {
+      "id": "python-api",
+      "title": "Python API reference",
+      "description": "Classes, functions, methods, options and generated schema models from the typed Python package.",
+      "file": "python.md",
+      "source": "docs/reference/python.md",
+      "modules": [
+        {
+          "module": "tenorquant",
+          "source": "bindings/python/tenorquant/__init__.py",
+          "symbols": [
+            {
+              "name": "ValidationError",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-validationerror"
+            },
+            {
+              "name": "ValidationError.__init__",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-validationerror-init"
+            },
+            {
+              "name": "version",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-version"
+            },
+            {
+              "name": "set_show_handler",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-set-show-handler"
+            },
+            {
+              "name": "Report",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-report"
+            },
+            {
+              "name": "Report.__init__",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-report-init"
+            },
+            {
+              "name": "Report.title",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-report-title"
+            },
+            {
+              "name": "Report.subtitle",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-report-subtitle"
+            },
+            {
+              "name": "Report.to_text",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-report-to-text"
+            },
+            {
+              "name": "Report.to_html",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-report-to-html"
+            },
+            {
+              "name": "Report.show",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-report-show"
+            },
+            {
+              "name": "Quotes",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-quotes"
+            },
+            {
+              "name": "Quotes.__init__",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-quotes-init"
+            },
+            {
+              "name": "Quotes.from_pairs",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-quotes-from-pairs"
+            },
+            {
+              "name": "Quotes.from_csv",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-quotes-from-csv"
+            },
+            {
+              "name": "Quotes.from_snapshot_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-quotes-from-snapshot-json"
+            },
+            {
+              "name": "Quotes.to_snapshot_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-quotes-to-snapshot-json"
+            },
+            {
+              "name": "Quotes.as_of_date",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-quotes-as-of-date"
+            },
+            {
+              "name": "Quotes.hash",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-quotes-hash"
+            },
+            {
+              "name": "Market",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market"
+            },
+            {
+              "name": "Market.__init__",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-init"
+            },
+            {
+              "name": "Market.calibrate",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-calibrate"
+            },
+            {
+              "name": "Market.as_of_date",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-as-of-date"
+            },
+            {
+              "name": "Market.discount_factor",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-discount-factor"
+            },
+            {
+              "name": "Market.discount_factors",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-discount-factors"
+            },
+            {
+              "name": "Market.zero_rate",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-zero-rate"
+            },
+            {
+              "name": "Market.forward_rate",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-forward-rate"
+            },
+            {
+              "name": "Market.fx_spot",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-fx-spot"
+            },
+            {
+              "name": "Market.fx_forward",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-fx-forward"
+            },
+            {
+              "name": "Market.survival_probability",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-survival-probability"
+            },
+            {
+              "name": "Market.swaption_vol",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-swaption-vol"
+            },
+            {
+              "name": "Market.caplet_vol",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-caplet-vol"
+            },
+            {
+              "name": "Market.fx_vol",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-fx-vol"
+            },
+            {
+              "name": "Market.equity_spot",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-equity-spot"
+            },
+            {
+              "name": "Market.equity_forward",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-equity-forward"
+            },
+            {
+              "name": "Market.equity_vol",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-equity-vol"
+            },
+            {
+              "name": "Market.commodity_forward",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-commodity-forward"
+            },
+            {
+              "name": "Market.cpi_value",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-cpi-value"
+            },
+            {
+              "name": "Market.curve_discount_factor",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-curve-discount-factor"
+            },
+            {
+              "name": "Market.curve_zero_rate",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-curve-zero-rate"
+            },
+            {
+              "name": "Market.curve_ids",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-curve-ids"
+            },
+            {
+              "name": "Market.report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market-report"
+            },
+            {
+              "name": "ValuationOutcome",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-valuationoutcome"
+            },
+            {
+              "name": "RiskOutcome",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-riskoutcome"
+            },
+            {
+              "name": "BookValuationOutcome",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-bookvaluationoutcome"
+            },
+            {
+              "name": "ExplainOutcome",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-explainoutcome"
+            },
+            {
+              "name": "Trade",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade"
+            },
+            {
+              "name": "Trade.__init__",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-init"
+            },
+            {
+              "name": "Trade.from_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-from-json"
+            },
+            {
+              "name": "Trade.ois",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-ois"
+            },
+            {
+              "name": "Trade.fx_forward",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-fx-forward"
+            },
+            {
+              "name": "Trade.rfr_xcs",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-rfr-xcs"
+            },
+            {
+              "name": "Trade.cds",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-cds"
+            },
+            {
+              "name": "Trade.swaption",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-swaption"
+            },
+            {
+              "name": "Trade.fx_option",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-fx-option"
+            },
+            {
+              "name": "Trade.index_option",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-index-option"
+            },
+            {
+              "name": "Trade.from_payload",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-from-payload"
+            },
+            {
+              "name": "Trade.structured",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-structured"
+            },
+            {
+              "name": "Trade.with_policy",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-with-policy"
+            },
+            {
+              "name": "Trade.to_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-to-json"
+            },
+            {
+              "name": "Trade.id",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-id"
+            },
+            {
+              "name": "Trade.summary",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-summary"
+            },
+            {
+              "name": "Trade.valuation",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-valuation"
+            },
+            {
+              "name": "Trade.risk",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade-risk"
+            },
+            {
+              "name": "Book",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book"
+            },
+            {
+              "name": "Book.__init__",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-init"
+            },
+            {
+              "name": "Book.from_trades",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-from-trades"
+            },
+            {
+              "name": "Book.from_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-from-json"
+            },
+            {
+              "name": "Book.from_csv",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-from-csv"
+            },
+            {
+              "name": "Book.to_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-to-json"
+            },
+            {
+              "name": "Book.valuation",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-valuation"
+            },
+            {
+              "name": "Book.risk",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-risk"
+            },
+            {
+              "name": "Book.historical_var",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-historical-var"
+            },
+            {
+              "name": "Book.parametric_var",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-parametric-var"
+            },
+            {
+              "name": "Book.theta",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-theta"
+            },
+            {
+              "name": "Book.scenarios",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-scenarios"
+            },
+            {
+              "name": "Book.explain",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-explain"
+            },
+            {
+              "name": "Book.report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book-report"
+            },
+            {
+              "name": "validate_payoff_dsl",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-validate-payoff-dsl"
+            },
+            {
+              "name": "expand_structured_payoff_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-expand-structured-payoff-json"
+            },
+            {
+              "name": "price_structured_template_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-price-structured-template-json"
+            },
+            {
+              "name": "compute_simm_public_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-compute-simm-public-json"
+            },
+            {
+              "name": "compute_simm",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-compute-simm"
+            },
+            {
+              "name": "validate_trade_import_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-validate-trade-import-json"
+            },
+            {
+              "name": "validate_trade_import",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-validate-trade-import"
+            },
+            {
+              "name": "compute_hull_white_wwr_cva_json",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-compute-hull-white-wwr-cva-json"
+            },
+            {
+              "name": "compute_wwr_cva",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-compute-wwr-cva"
+            },
+            {
+              "name": "price_structured_template",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-price-structured-template"
+            },
+            {
+              "name": "inspect_schedule_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-inspect-schedule-report"
+            },
+            {
+              "name": "analyze_sabr_smile_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyze-sabr-smile-report"
+            },
+            {
+              "name": "run_book_scenarios_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-run-book-scenarios-report"
+            },
+            {
+              "name": "analyze_book_var_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyze-book-var-report"
+            },
+            {
+              "name": "analyze_credit_event_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyze-credit-event-report"
+            },
+            {
+              "name": "analyze_base_correlation_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyze-base-correlation-report"
+            },
+            {
+              "name": "compare_pricing_engines_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-compare-pricing-engines-report"
+            },
+            {
+              "name": "analyze_xva_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyze-xva-report"
+            },
+            {
+              "name": "analyze_regulatory_capital_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyze-regulatory-capital-report"
+            },
+            {
+              "name": "analyze_qis_and_hedging_report",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyze-qis-and-hedging-report"
+            }
+          ]
+        },
+        {
+          "module": "tenorquant.bridge",
+          "source": "bindings/python/tenorquant/bridge.py",
+          "symbols": [
+            {
+              "name": "BridgeProvider",
+              "kind": "class",
+              "module": "tenorquant.bridge",
+              "anchor": "tenorquant-bridge-bridgeprovider"
+            },
+            {
+              "name": "BridgeProvider.__init__",
+              "kind": "function",
+              "module": "tenorquant.bridge",
+              "anchor": "tenorquant-bridge-bridgeprovider-init"
+            },
+            {
+              "name": "BridgeProvider.capabilities",
+              "kind": "function",
+              "module": "tenorquant.bridge",
+              "anchor": "tenorquant-bridge-bridgeprovider-capabilities"
+            },
+            {
+              "name": "BridgeProvider.load_quotes_and_fixings",
+              "kind": "function",
+              "module": "tenorquant.bridge",
+              "anchor": "tenorquant-bridge-bridgeprovider-load-quotes-and-fixings"
+            },
+            {
+              "name": "BridgeProvider.load_books",
+              "kind": "function",
+              "module": "tenorquant.bridge",
+              "anchor": "tenorquant-bridge-bridgeprovider-load-books"
+            },
+            {
+              "name": "create_server",
+              "kind": "function",
+              "module": "tenorquant.bridge",
+              "anchor": "tenorquant-bridge-create-server"
+            },
+            {
+              "name": "main",
+              "kind": "function",
+              "module": "tenorquant.bridge",
+              "anchor": "tenorquant-bridge-main"
+            }
+          ]
+        },
+        {
+          "module": "tenorquant.types",
+          "source": "bindings/python/tenorquant/_types.py",
+          "symbols": [
+            {
+              "name": "BarrierMonitoringContinuous",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-barriermonitoringcontinuous"
+            },
+            {
+              "name": "BarrierMonitoringDiscrete",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-barriermonitoringdiscrete"
+            },
+            {
+              "name": "BarrierSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-barrierspec"
+            },
+            {
+              "name": "BookEnvelope",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-bookenvelope"
+            },
+            {
+              "name": "CmsReplicationConfig",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-cmsreplicationconfig"
+            },
+            {
+              "name": "CondCompare",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-condcompare"
+            },
+            {
+              "name": "CondBetween",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-condbetween"
+            },
+            {
+              "name": "CondAnd",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-condand"
+            },
+            {
+              "name": "CondOr",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-condor"
+            },
+            {
+              "name": "CondNot",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-condnot"
+            },
+            {
+              "name": "ContractMonth",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-contractmonth"
+            },
+            {
+              "name": "ConventionOverridesSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-conventionoverridesspec"
+            },
+            {
+              "name": "ConvertibleCallPutEvent",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-convertiblecallputevent"
+            },
+            {
+              "name": "CopulaConstituentSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-copulaconstituentspec"
+            },
+            {
+              "name": "CreditKeyTemplateSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-creditkeytemplatespec"
+            },
+            {
+              "name": "CrifDocument",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-crifdocument"
+            },
+            {
+              "name": "CrifRecord",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-crifrecord"
+            },
+            {
+              "name": "CsaSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-csaspec"
+            },
+            {
+              "name": "DealFixingOverrideSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-dealfixingoverridespec"
+            },
+            {
+              "name": "DiscreteDividendOverrideSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-discretedividendoverridespec"
+            },
+            {
+              "name": "EngineSpecClosedForm",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-enginespecclosedform"
+            },
+            {
+              "name": "EngineSpecCos",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-enginespeccos"
+            },
+            {
+              "name": "EngineSpecCarrMadan",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-enginespeccarrmadan"
+            },
+            {
+              "name": "EngineSpecTrinomialTree",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-enginespectrinomialtree"
+            },
+            {
+              "name": "EngineSpecPde1D",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-enginespecpde1d"
+            },
+            {
+              "name": "EngineSpecPde2D",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-enginespecpde2d"
+            },
+            {
+              "name": "EngineSpecMonteCarlo",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-enginespecmontecarlo"
+            },
+            {
+              "name": "ExprConst",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-exprconst"
+            },
+            {
+              "name": "ExprVar",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-exprvar"
+            },
+            {
+              "name": "ExprObserve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-exprobserve"
+            },
+            {
+              "name": "ExprUnary",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-exprunary"
+            },
+            {
+              "name": "ExprBinary",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-exprbinary"
+            },
+            {
+              "name": "ExprSelect",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-exprselect"
+            },
+            {
+              "name": "FxTouchKindOneTouch",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-fxtouchkindonetouch"
+            },
+            {
+              "name": "FxTouchKindNoTouch",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-fxtouchkindnotouch"
+            },
+            {
+              "name": "FxTouchKindDoubleNoTouch",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-fxtouchkinddoublenotouch"
+            },
+            {
+              "name": "FxTouchKindDoubleOneTouch",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-fxtouchkinddoubleonetouch"
+            },
+            {
+              "name": "HullWhiteWwrSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-hullwhitewwrspec"
+            },
+            {
+              "name": "InterpolationMethodLinear",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-interpolationmethodlinear"
+            },
+            {
+              "name": "InterpolationMethodLogLinear",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-interpolationmethodloglinear"
+            },
+            {
+              "name": "InterpolationMethodLinearZeroRate",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-interpolationmethodlinearzerorate"
+            },
+            {
+              "name": "InterpolationMethodFlatForward",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-interpolationmethodflatforward"
+            },
+            {
+              "name": "InterpolationMethodMonotoneConvex",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-interpolationmethodmonotoneconvex"
+            },
+            {
+              "name": "InterpolationMethodNaturalCubic",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-interpolationmethodnaturalcubic"
+            },
+            {
+              "name": "InterpolationMethodClampedCubic",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-interpolationmethodclampedcubic"
+            },
+            {
+              "name": "InterpolationMethodBSpline",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-interpolationmethodbspline"
+            },
+            {
+              "name": "LsmcBasisSpecMonomial",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-lsmcbasisspecmonomial"
+            },
+            {
+              "name": "LsmcBasisSpecLaguerre",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-lsmcbasisspeclaguerre"
+            },
+            {
+              "name": "LsmcBasisSpecWeightedLaguerre",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-lsmcbasisspecweightedlaguerre"
+            },
+            {
+              "name": "MarketSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketspec"
+            },
+            {
+              "name": "MarketStageSpecRateCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecratecurve"
+            },
+            {
+              "name": "MarketStageSpecIborCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespeciborcurve"
+            },
+            {
+              "name": "MarketStageSpecDirectRateCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecdirectratecurve"
+            },
+            {
+              "name": "MarketStageSpecFxSpot",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecfxspot"
+            },
+            {
+              "name": "MarketStageSpecXcsCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecxcscurve"
+            },
+            {
+              "name": "MarketStageSpecCdsCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespeccdscurve"
+            },
+            {
+              "name": "MarketStageSpecDirectCreditCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecdirectcreditcurve"
+            },
+            {
+              "name": "MarketStageSpecSwaptionAtmCube",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecswaptionatmcube"
+            },
+            {
+              "name": "MarketStageSpecCapletSurface",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespeccapletsurface"
+            },
+            {
+              "name": "MarketStageSpecFxVolSurface",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecfxvolsurface"
+            },
+            {
+              "name": "MarketStageSpecFxStrikeVolSurface",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecfxstrikevolsurface"
+            },
+            {
+              "name": "MarketStageSpecEquitySpot",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecequityspot"
+            },
+            {
+              "name": "MarketStageSpecEquityDividendCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecequitydividendcurve"
+            },
+            {
+              "name": "MarketStageSpecEquitySsviSurface",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespecequityssvisurface"
+            },
+            {
+              "name": "MarketStageSpecCommodityForwardCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespeccommodityforwardcurve"
+            },
+            {
+              "name": "MarketStageSpecCpiCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-marketstagespeccpicurve"
+            },
+            {
+              "name": "ModelTemplate",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplate"
+            },
+            {
+              "name": "ModelTemplateSpecHullWhite1F",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespechullwhite1f"
+            },
+            {
+              "name": "ModelTemplateSpecG2PlusPlus",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespecg2plusplus"
+            },
+            {
+              "name": "ModelTemplateSpecCheyette",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespeccheyette"
+            },
+            {
+              "name": "ModelTemplateSpecJarrowYildirim",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespecjarrowyildirim"
+            },
+            {
+              "name": "ModelTemplateSpecGarmanKohlhagen",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespecgarmankohlhagen"
+            },
+            {
+              "name": "ModelTemplateSpecHeston",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespecheston"
+            },
+            {
+              "name": "ModelTemplateSpecDupireLocalVol",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespecdupirelocalvol"
+            },
+            {
+              "name": "ModelTemplateSpecLocalStochasticVol",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespeclocalstochasticvol"
+            },
+            {
+              "name": "ModelTemplateSpecEquityBlackScholes",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespecequityblackscholes"
+            },
+            {
+              "name": "ModelTemplateSpecEquityHeston",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespecequityheston"
+            },
+            {
+              "name": "ModelTemplateSpecTwoCurrencyRatesFx",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespectwocurrencyratesfx"
+            },
+            {
+              "name": "ModelTemplateSpecAssetStochasticRates",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-modeltemplatespecassetstochasticrates"
+            },
+            {
+              "name": "NotionalProfileSpecBullet",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-notionalprofilespecbullet"
+            },
+            {
+              "name": "NotionalProfileSpecLinearAmortizing",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-notionalprofilespeclinearamortizing"
+            },
+            {
+              "name": "NotionalProfileSpecCustomSchedule",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-notionalprofilespeccustomschedule"
+            },
+            {
+              "name": "Payoff",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-payoff"
+            },
+            {
+              "name": "PayoffEvent",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-payoffevent"
+            },
+            {
+              "name": "PricingSetup",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-pricingsetup"
+            },
+            {
+              "name": "ProductModelAssignment",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-productmodelassignment"
+            },
+            {
+              "name": "ProductState",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-productstate"
+            },
+            {
+              "name": "RangeAccrualPeriod",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-rangeaccrualperiod"
+            },
+            {
+              "name": "RollConventionVariant1",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-rollconventionvariant1"
+            },
+            {
+              "name": "StmtLet",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-stmtlet"
+            },
+            {
+              "name": "StmtSetState",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-stmtsetstate"
+            },
+            {
+              "name": "StmtPay",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-stmtpay"
+            },
+            {
+              "name": "StmtIf",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-stmtif"
+            },
+            {
+              "name": "StmtTerminate",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-stmtterminate"
+            },
+            {
+              "name": "StrategyIndexSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-strategyindexspec"
+            },
+            {
+              "name": "StructuredTemplate",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplate"
+            },
+            {
+              "name": "StructuredTemplateSpecBermudanSwaption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecbermudanswaption"
+            },
+            {
+              "name": "StructuredTemplateSpecCallableBond",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespeccallablebond"
+            },
+            {
+              "name": "StructuredTemplateSpecRangeAccrual",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecrangeaccrual"
+            },
+            {
+              "name": "StructuredTemplateSpecSnowball",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecsnowball"
+            },
+            {
+              "name": "StructuredTemplateSpecTargetRedemptionNote",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespectargetredemptionnote"
+            },
+            {
+              "name": "StructuredTemplateSpecFxBarrierOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxbarrieroption"
+            },
+            {
+              "name": "StructuredTemplateSpecFxTouchOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxtouchoption"
+            },
+            {
+              "name": "StructuredTemplateSpecDualCurrencyInvestment",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecdualcurrencyinvestment"
+            },
+            {
+              "name": "StructuredTemplateSpecFxAccumulator",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxaccumulator"
+            },
+            {
+              "name": "StructuredTemplateSpecFxTarf",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxtarf"
+            },
+            {
+              "name": "StructuredTemplateSpecFxPivot",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxpivot"
+            },
+            {
+              "name": "StructuredTemplateSpecFxKiko",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxkiko"
+            },
+            {
+              "name": "StructuredTemplateSpecCreditLinkedNote",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespeccreditlinkednote"
+            },
+            {
+              "name": "StructuredTemplateSpecNthToDefaultBasket",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecnthtodefaultbasket"
+            },
+            {
+              "name": "StructuredTemplateSpecCdsIndexTranche",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespeccdsindextranche"
+            },
+            {
+              "name": "StructuredTemplateSpecPayoffDsl",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecpayoffdsl"
+            },
+            {
+              "name": "StructuredTemplateSpecPayoffAst",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecpayoffast"
+            },
+            {
+              "name": "StructuredTemplateSpecEquityAutocallable",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecequityautocallable"
+            },
+            {
+              "name": "StructuredTemplateSpecCommodityLinkedNote",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespeccommoditylinkednote"
+            },
+            {
+              "name": "StructuredTemplateSpecStrategyLinkedNote",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecstrategylinkednote"
+            },
+            {
+              "name": "StructuredTemplateSpecQuantoOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecquantooption"
+            },
+            {
+              "name": "StructuredTemplateSpecCompositeOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespeccompositeoption"
+            },
+            {
+              "name": "StructuredTemplateSpecCallablePrdc",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespeccallableprdc"
+            },
+            {
+              "name": "StructuredTemplateSpecConvertibleBond",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-structuredtemplatespecconvertiblebond"
+            },
+            {
+              "name": "SwaptionSettlementPhysical",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-swaptionsettlementphysical"
+            },
+            {
+              "name": "SwaptionSettlementCollateralizedCashPrice",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-swaptionsettlementcollateralizedcashprice"
+            },
+            {
+              "name": "SwaptionSettlementParYieldCurve",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-swaptionsettlementparyieldcurve"
+            },
+            {
+              "name": "TradeEnvelope",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradeenvelope"
+            },
+            {
+              "name": "TradeMetadataSpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-trademetadataspec"
+            },
+            {
+              "name": "TradePayloadSpecOis",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecois"
+            },
+            {
+              "name": "TradePayloadSpecFra",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecfra"
+            },
+            {
+              "name": "TradePayloadSpecFixedBond",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecfixedbond"
+            },
+            {
+              "name": "TradePayloadSpecFxForward",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecfxforward"
+            },
+            {
+              "name": "TradePayloadSpecFxSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecfxswap"
+            },
+            {
+              "name": "TradePayloadSpecCrossCurrencySwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccrosscurrencyswap"
+            },
+            {
+              "name": "TradePayloadSpecStandardCds",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecstandardcds"
+            },
+            {
+              "name": "TradePayloadSpecSwaption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecswaption"
+            },
+            {
+              "name": "TradePayloadSpecFxOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecfxoption"
+            },
+            {
+              "name": "TradePayloadSpecIndexForward",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecindexforward"
+            },
+            {
+              "name": "TradePayloadSpecIndexFuture",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecindexfuture"
+            },
+            {
+              "name": "TradePayloadSpecIndexOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecindexoption"
+            },
+            {
+              "name": "TradePayloadSpecStructured",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecstructured"
+            },
+            {
+              "name": "TradePayloadSpecDeposit",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecdeposit"
+            },
+            {
+              "name": "TradePayloadSpecBill",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecbill"
+            },
+            {
+              "name": "TradePayloadSpecFrn",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecfrn"
+            },
+            {
+              "name": "TradePayloadSpecRiskyBond",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecriskybond"
+            },
+            {
+              "name": "TradePayloadSpecCapFloor",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccapfloor"
+            },
+            {
+              "name": "TradePayloadSpecCmsSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccmsswap"
+            },
+            {
+              "name": "TradePayloadSpecFxDigital",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecfxdigital"
+            },
+            {
+              "name": "TradePayloadSpecIborSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeciborswap"
+            },
+            {
+              "name": "TradePayloadSpecStirFuture",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecstirfuture"
+            },
+            {
+              "name": "TradePayloadSpecBondFuture",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecbondfuture"
+            },
+            {
+              "name": "TradePayloadSpecBondAssetSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecbondassetswap"
+            },
+            {
+              "name": "TradePayloadSpecZcInflationSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeczcinflationswap"
+            },
+            {
+              "name": "TradePayloadSpecYoyInflationSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecyoyinflationswap"
+            },
+            {
+              "name": "TradePayloadSpecInflationLinkedBond",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecinflationlinkedbond"
+            },
+            {
+              "name": "TradePayloadSpecInflationCapFloor",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecinflationcapfloor"
+            },
+            {
+              "name": "TradePayloadSpecFxNdf",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecfxndf"
+            },
+            {
+              "name": "TradePayloadSpecMtmCrossCurrencySwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecmtmcrosscurrencyswap"
+            },
+            {
+              "name": "TradePayloadSpecCdsOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccdsoption"
+            },
+            {
+              "name": "TradePayloadSpecEquityTrs",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecequitytrs"
+            },
+            {
+              "name": "TradePayloadSpecDividendSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecdividendswap"
+            },
+            {
+              "name": "TradePayloadSpecAmericanStockOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecamericanstockoption"
+            },
+            {
+              "name": "TradePayloadSpecVarianceSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecvarianceswap"
+            },
+            {
+              "name": "TradePayloadSpecDispersionSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecdispersionswap"
+            },
+            {
+              "name": "TradePayloadSpecCommodityForward",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityforward"
+            },
+            {
+              "name": "TradePayloadSpecAveragePriceSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecaveragepriceswap"
+            },
+            {
+              "name": "TradePayloadSpecAveragePriceOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecaveragepriceoption"
+            },
+            {
+              "name": "TradePayloadSpecCommoditySpreadOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityspreadoption"
+            },
+            {
+              "name": "TradePayloadSpecCommoditySwing",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityswing"
+            },
+            {
+              "name": "TradePayloadSpecQuantoCds",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecquantocds"
+            },
+            {
+              "name": "TradePayloadSpecCrossAssetWorstOf",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccrossassetworstof"
+            },
+            {
+              "name": "TradePayloadSpecCreditIndex",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccreditindex"
+            },
+            {
+              "name": "TradePayloadSpecCreditAssetSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccreditassetswap"
+            },
+            {
+              "name": "TradePayloadSpecZeroCouponSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeczerocouponswap"
+            },
+            {
+              "name": "TradePayloadSpecBondRepo",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecbondrepo"
+            },
+            {
+              "name": "TradePayloadSpecCmsCapFloor",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccmscapfloor"
+            },
+            {
+              "name": "TradePayloadSpecCmsSpreadOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccmsspreadoption"
+            },
+            {
+              "name": "TradePayloadSpecStirFutureOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecstirfutureoption"
+            },
+            {
+              "name": "TradePayloadSpecBondFutureOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecbondfutureoption"
+            },
+            {
+              "name": "TradePayloadSpecFxDeposit",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecfxdeposit"
+            },
+            {
+              "name": "TradePayloadSpecNonDeliverableSwap",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecnondeliverableswap"
+            },
+            {
+              "name": "TradePayloadSpecEquityLinkedNote",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecequitylinkednote"
+            },
+            {
+              "name": "TradePayloadSpecEquityAccumulator",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecequityaccumulator"
+            },
+            {
+              "name": "TradePayloadSpecEquityBarrierOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecequitybarrieroption"
+            },
+            {
+              "name": "TradePayloadSpecEquityCliquet",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecequitycliquet"
+            },
+            {
+              "name": "TradePayloadSpecCommodityFutureOption",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityfutureoption"
+            },
+            {
+              "name": "TradePayloadSpecCommodityCollar",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccommoditycollar"
+            },
+            {
+              "name": "TradePayloadSpecCommodityAccumulator",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityaccumulator"
+            },
+            {
+              "name": "TradePayloadSpecQuantoForward",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspecquantoforward"
+            },
+            {
+              "name": "TradePayloadSpecContingentCds",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-tradepayloadspeccontingentcds"
+            },
+            {
+              "name": "ValuationPolicySpec",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-valuationpolicyspec"
+            },
+            {
+              "name": "VolatilityModelNormal",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-volatilitymodelnormal"
+            },
+            {
+              "name": "VolatilityModelBlack76",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-volatilitymodelblack76"
+            },
+            {
+              "name": "VolatilityModelShiftedBlack76",
+              "kind": "class",
+              "module": "tenorquant.types",
+              "anchor": "tenorquant-types-volatilitymodelshiftedblack76"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "javascript-api",
+      "title": "JavaScript and TypeScript API reference",
+      "description": "Functions, classes, worker client, and generated schema types from the npm package declarations.",
+      "file": "javascript.md",
+      "source": "docs/reference/javascript.md",
+      "modules": [
+        {
+          "module": "tenorquant",
+          "source": "bindings/wasm/pkg/index.d.ts",
+          "symbols": [
+            {
+              "name": "OutcomeDisplay",
+              "kind": "interface",
+              "module": "tenorquant",
+              "anchor": "tenorquant-outcomedisplay"
+            },
+            {
+              "name": "TradeValuationOutcome",
+              "kind": "interface",
+              "module": "tenorquant",
+              "anchor": "tenorquant-tradevaluationoutcome"
+            },
+            {
+              "name": "RiskOutcome",
+              "kind": "interface",
+              "module": "tenorquant",
+              "anchor": "tenorquant-riskoutcome"
+            },
+            {
+              "name": "BookPositionPv",
+              "kind": "interface",
+              "module": "tenorquant",
+              "anchor": "tenorquant-bookpositionpv"
+            },
+            {
+              "name": "BookValuationOutcome",
+              "kind": "interface",
+              "module": "tenorquant",
+              "anchor": "tenorquant-bookvaluationoutcome"
+            },
+            {
+              "name": "ExplainOutcome",
+              "kind": "interface",
+              "module": "tenorquant",
+              "anchor": "tenorquant-explainoutcome"
+            },
+            {
+              "name": "VarOutcome",
+              "kind": "interface",
+              "module": "tenorquant",
+              "anchor": "tenorquant-varoutcome"
+            },
+            {
+              "name": "CommonTradeOptions",
+              "kind": "interface",
+              "module": "tenorquant",
+              "anchor": "tenorquant-commontradeoptions"
+            },
+            {
+              "name": "Report",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-report"
+            },
+            {
+              "name": "Quotes",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-quotes"
+            },
+            {
+              "name": "Market",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-market"
+            },
+            {
+              "name": "Trade",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-trade"
+            },
+            {
+              "name": "Book",
+              "kind": "class",
+              "module": "tenorquant",
+              "anchor": "tenorquant-book"
+            },
+            {
+              "name": "datasets",
+              "kind": "const",
+              "module": "tenorquant",
+              "anchor": "tenorquant-datasets"
+            },
+            {
+              "name": "setShowHandler",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-setshowhandler"
+            },
+            {
+              "name": "validatePayoffDsl",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-validatepayoffdsl"
+            },
+            {
+              "name": "computeSimm",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-computesimm"
+            },
+            {
+              "name": "computeWwrCva",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-computewwrcva"
+            },
+            {
+              "name": "validateTradeImport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-validatetradeimport"
+            },
+            {
+              "name": "priceStructuredTemplate",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-pricestructuredtemplate"
+            },
+            {
+              "name": "inspectScheduleReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-inspectschedulereport"
+            },
+            {
+              "name": "analyzeSabrSmileReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyzesabrsmilereport"
+            },
+            {
+              "name": "runBookScenariosReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-runbookscenariosreport"
+            },
+            {
+              "name": "analyzeBookVarReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyzebookvarreport"
+            },
+            {
+              "name": "analyzeCreditEventReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyzecrediteventreport"
+            },
+            {
+              "name": "analyzeBaseCorrelationReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyzebasecorrelationreport"
+            },
+            {
+              "name": "comparePricingEnginesReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-comparepricingenginesreport"
+            },
+            {
+              "name": "analyzeXvaReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyzexvareport"
+            },
+            {
+              "name": "analyzeRegulatoryCapitalReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyzeregulatorycapitalreport"
+            },
+            {
+              "name": "analyzeQisAndHedgingReport",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-analyzeqisandhedgingreport"
+            },
+            {
+              "name": "init",
+              "kind": "function",
+              "module": "tenorquant",
+              "anchor": "tenorquant-init"
+            }
+          ]
+        },
+        {
+          "module": "tenorquant/client.js",
+          "source": "bindings/wasm/pkg/client.d.ts",
+          "symbols": [
+            {
+              "name": "HullWhiteWwrResponse",
+              "kind": "interface",
+              "module": "tenorquant/client.js",
+              "anchor": "tenorquant-client-js-hullwhitewwrresponse"
+            },
+            {
+              "name": "ValidationError",
+              "kind": "class",
+              "module": "tenorquant/client.js",
+              "anchor": "tenorquant-client-js-validationerror"
+            },
+            {
+              "name": "FixingWorkerEntry",
+              "kind": "interface",
+              "module": "tenorquant/client.js",
+              "anchor": "tenorquant-client-js-fixingworkerentry"
+            },
+            {
+              "name": "QuotesWorkerInput",
+              "kind": "interface",
+              "module": "tenorquant/client.js",
+              "anchor": "tenorquant-client-js-quotesworkerinput"
+            },
+            {
+              "name": "BookValuationResponse",
+              "kind": "interface",
+              "module": "tenorquant/client.js",
+              "anchor": "tenorquant-client-js-bookvaluationresponse"
+            },
+            {
+              "name": "BookExplainResponse",
+              "kind": "interface",
+              "module": "tenorquant/client.js",
+              "anchor": "tenorquant-client-js-bookexplainresponse"
+            },
+            {
+              "name": "TenorQuantWorkerClient",
+              "kind": "class",
+              "module": "tenorquant/client.js",
+              "anchor": "tenorquant-client-js-tenorquantworkerclient"
+            }
+          ]
+        },
+        {
+          "module": "tenorquant/types",
+          "source": "bindings/wasm/pkg/types.d.ts",
+          "symbols": [
+            {
+              "name": "BarrierDirection",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-barrierdirection"
+            },
+            {
+              "name": "BarrierKnock",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-barrierknock"
+            },
+            {
+              "name": "BarrierMonitoringContinuous",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-barriermonitoringcontinuous"
+            },
+            {
+              "name": "BarrierMonitoringDiscrete",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-barriermonitoringdiscrete"
+            },
+            {
+              "name": "BarrierMonitoring",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-barriermonitoring"
+            },
+            {
+              "name": "BarrierSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-barrierspec"
+            },
+            {
+              "name": "BinaryOp",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-binaryop"
+            },
+            {
+              "name": "BookEnvelope",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-bookenvelope"
+            },
+            {
+              "name": "BusinessDayConvention",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-businessdayconvention"
+            },
+            {
+              "name": "CmsReplicationConfig",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-cmsreplicationconfig"
+            },
+            {
+              "name": "CompareOp",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-compareop"
+            },
+            {
+              "name": "CompoundingMethod",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-compoundingmethod"
+            },
+            {
+              "name": "CondCompare",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-condcompare"
+            },
+            {
+              "name": "CondBetween",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-condbetween"
+            },
+            {
+              "name": "CondAnd",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-condand"
+            },
+            {
+              "name": "CondOr",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-condor"
+            },
+            {
+              "name": "CondNot",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-condnot"
+            },
+            {
+              "name": "Cond",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-cond"
+            },
+            {
+              "name": "ContractMonth",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-contractmonth"
+            },
+            {
+              "name": "ConventionOverridesSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-conventionoverridesspec"
+            },
+            {
+              "name": "ConvertibleCallPutEvent",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-convertiblecallputevent"
+            },
+            {
+              "name": "CopulaConstituentSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-copulaconstituentspec"
+            },
+            {
+              "name": "CreditKeyTemplateSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-creditkeytemplatespec"
+            },
+            {
+              "name": "CrifDocument",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-crifdocument"
+            },
+            {
+              "name": "CrifRecord",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-crifrecord"
+            },
+            {
+              "name": "CrifRiskType",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-crifrisktype"
+            },
+            {
+              "name": "CsaSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-csaspec"
+            },
+            {
+              "name": "Currency",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-currency"
+            },
+            {
+              "name": "CurveFrameworkMode",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-curveframeworkmode"
+            },
+            {
+              "name": "Date",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-date"
+            },
+            {
+              "name": "DayCount",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-daycount"
+            },
+            {
+              "name": "DealFixingOverrideSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-dealfixingoverridespec"
+            },
+            {
+              "name": "DirectCreditInputKind",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-directcreditinputkind"
+            },
+            {
+              "name": "DirectRateInputKind",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-directrateinputkind"
+            },
+            {
+              "name": "DiscreteDividendOverrideSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-discretedividendoverridespec"
+            },
+            {
+              "name": "EngineSpecClosedForm",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-enginespecclosedform"
+            },
+            {
+              "name": "EngineSpecCos",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-enginespeccos"
+            },
+            {
+              "name": "EngineSpecCarrMadan",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-enginespeccarrmadan"
+            },
+            {
+              "name": "EngineSpecTrinomialTree",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-enginespectrinomialtree"
+            },
+            {
+              "name": "EngineSpecPde1D",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-enginespecpde1d"
+            },
+            {
+              "name": "EngineSpecPde2D",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-enginespecpde2d"
+            },
+            {
+              "name": "EngineSpecMonteCarlo",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-enginespecmontecarlo"
+            },
+            {
+              "name": "EngineSpec",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-enginespec"
+            },
+            {
+              "name": "ExprConst",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-exprconst"
+            },
+            {
+              "name": "ExprVar",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-exprvar"
+            },
+            {
+              "name": "ExprObserve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-exprobserve"
+            },
+            {
+              "name": "ExprUnary",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-exprunary"
+            },
+            {
+              "name": "ExprBinary",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-exprbinary"
+            },
+            {
+              "name": "ExprSelect",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-exprselect"
+            },
+            {
+              "name": "Expr",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-expr"
+            },
+            {
+              "name": "Frequency",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-frequency"
+            },
+            {
+              "name": "FundingPolicyMode",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-fundingpolicymode"
+            },
+            {
+              "name": "FxTouchKindOneTouch",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-fxtouchkindonetouch"
+            },
+            {
+              "name": "FxTouchKindNoTouch",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-fxtouchkindnotouch"
+            },
+            {
+              "name": "FxTouchKindDoubleNoTouch",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-fxtouchkinddoublenotouch"
+            },
+            {
+              "name": "FxTouchKindDoubleOneTouch",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-fxtouchkinddoubleonetouch"
+            },
+            {
+              "name": "FxTouchKind",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-fxtouchkind"
+            },
+            {
+              "name": "GenerationDirection",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-generationdirection"
+            },
+            {
+              "name": "HullWhiteWwrSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-hullwhitewwrspec"
+            },
+            {
+              "name": "InterpolationMethodLinear",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-interpolationmethodlinear"
+            },
+            {
+              "name": "InterpolationMethodLogLinear",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-interpolationmethodloglinear"
+            },
+            {
+              "name": "InterpolationMethodLinearZeroRate",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-interpolationmethodlinearzerorate"
+            },
+            {
+              "name": "InterpolationMethodFlatForward",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-interpolationmethodflatforward"
+            },
+            {
+              "name": "InterpolationMethodMonotoneConvex",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-interpolationmethodmonotoneconvex"
+            },
+            {
+              "name": "InterpolationMethodNaturalCubic",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-interpolationmethodnaturalcubic"
+            },
+            {
+              "name": "InterpolationMethodClampedCubic",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-interpolationmethodclampedcubic"
+            },
+            {
+              "name": "InterpolationMethodBSpline",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-interpolationmethodbspline"
+            },
+            {
+              "name": "InterpolationMethod",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-interpolationmethod"
+            },
+            {
+              "name": "LsmcBasisSpecMonomial",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-lsmcbasisspecmonomial"
+            },
+            {
+              "name": "LsmcBasisSpecLaguerre",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-lsmcbasisspeclaguerre"
+            },
+            {
+              "name": "LsmcBasisSpecWeightedLaguerre",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-lsmcbasisspecweightedlaguerre"
+            },
+            {
+              "name": "LsmcBasisSpec",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-lsmcbasisspec"
+            },
+            {
+              "name": "MarketSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketspec"
+            },
+            {
+              "name": "MarketStageSpecRateCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecratecurve"
+            },
+            {
+              "name": "MarketStageSpecIborCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespeciborcurve"
+            },
+            {
+              "name": "MarketStageSpecDirectRateCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecdirectratecurve"
+            },
+            {
+              "name": "MarketStageSpecFxSpot",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecfxspot"
+            },
+            {
+              "name": "MarketStageSpecXcsCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecxcscurve"
+            },
+            {
+              "name": "MarketStageSpecCdsCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespeccdscurve"
+            },
+            {
+              "name": "MarketStageSpecDirectCreditCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecdirectcreditcurve"
+            },
+            {
+              "name": "MarketStageSpecSwaptionAtmCube",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecswaptionatmcube"
+            },
+            {
+              "name": "MarketStageSpecCapletSurface",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespeccapletsurface"
+            },
+            {
+              "name": "MarketStageSpecFxVolSurface",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecfxvolsurface"
+            },
+            {
+              "name": "MarketStageSpecFxStrikeVolSurface",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecfxstrikevolsurface"
+            },
+            {
+              "name": "MarketStageSpecEquitySpot",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecequityspot"
+            },
+            {
+              "name": "MarketStageSpecEquityDividendCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecequitydividendcurve"
+            },
+            {
+              "name": "MarketStageSpecEquitySsviSurface",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespecequityssvisurface"
+            },
+            {
+              "name": "MarketStageSpecCommodityForwardCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespeccommodityforwardcurve"
+            },
+            {
+              "name": "MarketStageSpecCpiCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespeccpicurve"
+            },
+            {
+              "name": "MarketStageSpec",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-marketstagespec"
+            },
+            {
+              "name": "ModelTemplate",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplate"
+            },
+            {
+              "name": "ModelTemplateSpecHullWhite1F",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespechullwhite1f"
+            },
+            {
+              "name": "ModelTemplateSpecG2PlusPlus",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespecg2plusplus"
+            },
+            {
+              "name": "ModelTemplateSpecCheyette",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespeccheyette"
+            },
+            {
+              "name": "ModelTemplateSpecJarrowYildirim",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespecjarrowyildirim"
+            },
+            {
+              "name": "ModelTemplateSpecGarmanKohlhagen",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespecgarmankohlhagen"
+            },
+            {
+              "name": "ModelTemplateSpecHeston",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespecheston"
+            },
+            {
+              "name": "ModelTemplateSpecDupireLocalVol",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespecdupirelocalvol"
+            },
+            {
+              "name": "ModelTemplateSpecLocalStochasticVol",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespeclocalstochasticvol"
+            },
+            {
+              "name": "ModelTemplateSpecEquityBlackScholes",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespecequityblackscholes"
+            },
+            {
+              "name": "ModelTemplateSpecEquityHeston",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespecequityheston"
+            },
+            {
+              "name": "ModelTemplateSpecTwoCurrencyRatesFx",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespectwocurrencyratesfx"
+            },
+            {
+              "name": "ModelTemplateSpecAssetStochasticRates",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespecassetstochasticrates"
+            },
+            {
+              "name": "ModelTemplateSpec",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-modeltemplatespec"
+            },
+            {
+              "name": "NotionalProfileSpecBullet",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-notionalprofilespecbullet"
+            },
+            {
+              "name": "NotionalProfileSpecLinearAmortizing",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-notionalprofilespeclinearamortizing"
+            },
+            {
+              "name": "NotionalProfileSpecCustomSchedule",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-notionalprofilespeccustomschedule"
+            },
+            {
+              "name": "NotionalProfileSpec",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-notionalprofilespec"
+            },
+            {
+              "name": "OptionType",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-optiontype"
+            },
+            {
+              "name": "Payoff",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-payoff"
+            },
+            {
+              "name": "PayoffEvent",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-payoffevent"
+            },
+            {
+              "name": "PricingSetup",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-pricingsetup"
+            },
+            {
+              "name": "ProductModelAssignment",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-productmodelassignment"
+            },
+            {
+              "name": "ProductState",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-productstate"
+            },
+            {
+              "name": "RangeAccrualPeriod",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-rangeaccrualperiod"
+            },
+            {
+              "name": "RollConventionVariant1",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-rollconventionvariant1"
+            },
+            {
+              "name": "RollConvention",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-rollconvention"
+            },
+            {
+              "name": "SpreadHandling",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-spreadhandling"
+            },
+            {
+              "name": "StmtLet",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-stmtlet"
+            },
+            {
+              "name": "StmtSetState",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-stmtsetstate"
+            },
+            {
+              "name": "StmtPay",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-stmtpay"
+            },
+            {
+              "name": "StmtIf",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-stmtif"
+            },
+            {
+              "name": "StmtTerminate",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-stmtterminate"
+            },
+            {
+              "name": "Stmt",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-stmt"
+            },
+            {
+              "name": "StrategyIndexSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-strategyindexspec"
+            },
+            {
+              "name": "StrongId",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-strongid"
+            },
+            {
+              "name": "StructuredTemplate",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplate"
+            },
+            {
+              "name": "StructuredTemplateSpecBermudanSwaption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecbermudanswaption"
+            },
+            {
+              "name": "StructuredTemplateSpecCallableBond",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespeccallablebond"
+            },
+            {
+              "name": "StructuredTemplateSpecRangeAccrual",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecrangeaccrual"
+            },
+            {
+              "name": "StructuredTemplateSpecSnowball",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecsnowball"
+            },
+            {
+              "name": "StructuredTemplateSpecTargetRedemptionNote",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespectargetredemptionnote"
+            },
+            {
+              "name": "StructuredTemplateSpecFxBarrierOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxbarrieroption"
+            },
+            {
+              "name": "StructuredTemplateSpecFxTouchOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxtouchoption"
+            },
+            {
+              "name": "StructuredTemplateSpecDualCurrencyInvestment",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecdualcurrencyinvestment"
+            },
+            {
+              "name": "StructuredTemplateSpecFxAccumulator",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxaccumulator"
+            },
+            {
+              "name": "StructuredTemplateSpecFxTarf",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxtarf"
+            },
+            {
+              "name": "StructuredTemplateSpecFxPivot",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxpivot"
+            },
+            {
+              "name": "StructuredTemplateSpecFxKiko",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecfxkiko"
+            },
+            {
+              "name": "StructuredTemplateSpecCreditLinkedNote",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespeccreditlinkednote"
+            },
+            {
+              "name": "StructuredTemplateSpecNthToDefaultBasket",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecnthtodefaultbasket"
+            },
+            {
+              "name": "StructuredTemplateSpecCdsIndexTranche",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespeccdsindextranche"
+            },
+            {
+              "name": "StructuredTemplateSpecPayoffDsl",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecpayoffdsl"
+            },
+            {
+              "name": "StructuredTemplateSpecPayoffAst",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecpayoffast"
+            },
+            {
+              "name": "StructuredTemplateSpecEquityAutocallable",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecequityautocallable"
+            },
+            {
+              "name": "StructuredTemplateSpecCommodityLinkedNote",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespeccommoditylinkednote"
+            },
+            {
+              "name": "StructuredTemplateSpecStrategyLinkedNote",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecstrategylinkednote"
+            },
+            {
+              "name": "StructuredTemplateSpecQuantoOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecquantooption"
+            },
+            {
+              "name": "StructuredTemplateSpecCompositeOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespeccompositeoption"
+            },
+            {
+              "name": "StructuredTemplateSpecCallablePrdc",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespeccallableprdc"
+            },
+            {
+              "name": "StructuredTemplateSpecConvertibleBond",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespecconvertiblebond"
+            },
+            {
+              "name": "StructuredTemplateSpec",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-structuredtemplatespec"
+            },
+            {
+              "name": "StubConvention",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-stubconvention"
+            },
+            {
+              "name": "SwaptionSettlementPhysical",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-swaptionsettlementphysical"
+            },
+            {
+              "name": "SwaptionSettlementCollateralizedCashPrice",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-swaptionsettlementcollateralizedcashprice"
+            },
+            {
+              "name": "SwaptionSettlementParYieldCurve",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-swaptionsettlementparyieldcurve"
+            },
+            {
+              "name": "SwaptionSettlement",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-swaptionsettlement"
+            },
+            {
+              "name": "TradeEnvelope",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradeenvelope"
+            },
+            {
+              "name": "TradeMetadataSpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-trademetadataspec"
+            },
+            {
+              "name": "TradePayloadSpecOis",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecois"
+            },
+            {
+              "name": "TradePayloadSpecFra",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecfra"
+            },
+            {
+              "name": "TradePayloadSpecFixedBond",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecfixedbond"
+            },
+            {
+              "name": "TradePayloadSpecFxForward",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecfxforward"
+            },
+            {
+              "name": "TradePayloadSpecFxSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecfxswap"
+            },
+            {
+              "name": "TradePayloadSpecCrossCurrencySwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccrosscurrencyswap"
+            },
+            {
+              "name": "TradePayloadSpecStandardCds",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecstandardcds"
+            },
+            {
+              "name": "TradePayloadSpecSwaption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecswaption"
+            },
+            {
+              "name": "TradePayloadSpecFxOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecfxoption"
+            },
+            {
+              "name": "TradePayloadSpecIndexForward",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecindexforward"
+            },
+            {
+              "name": "TradePayloadSpecIndexFuture",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecindexfuture"
+            },
+            {
+              "name": "TradePayloadSpecIndexOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecindexoption"
+            },
+            {
+              "name": "TradePayloadSpecStructured",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecstructured"
+            },
+            {
+              "name": "TradePayloadSpecDeposit",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecdeposit"
+            },
+            {
+              "name": "TradePayloadSpecBill",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecbill"
+            },
+            {
+              "name": "TradePayloadSpecFrn",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecfrn"
+            },
+            {
+              "name": "TradePayloadSpecRiskyBond",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecriskybond"
+            },
+            {
+              "name": "TradePayloadSpecCapFloor",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccapfloor"
+            },
+            {
+              "name": "TradePayloadSpecCmsSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccmsswap"
+            },
+            {
+              "name": "TradePayloadSpecFxDigital",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecfxdigital"
+            },
+            {
+              "name": "TradePayloadSpecIborSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeciborswap"
+            },
+            {
+              "name": "TradePayloadSpecStirFuture",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecstirfuture"
+            },
+            {
+              "name": "TradePayloadSpecBondFuture",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecbondfuture"
+            },
+            {
+              "name": "TradePayloadSpecBondAssetSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecbondassetswap"
+            },
+            {
+              "name": "TradePayloadSpecZcInflationSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeczcinflationswap"
+            },
+            {
+              "name": "TradePayloadSpecYoyInflationSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecyoyinflationswap"
+            },
+            {
+              "name": "TradePayloadSpecInflationLinkedBond",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecinflationlinkedbond"
+            },
+            {
+              "name": "TradePayloadSpecInflationCapFloor",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecinflationcapfloor"
+            },
+            {
+              "name": "TradePayloadSpecFxNdf",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecfxndf"
+            },
+            {
+              "name": "TradePayloadSpecMtmCrossCurrencySwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecmtmcrosscurrencyswap"
+            },
+            {
+              "name": "TradePayloadSpecCdsOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccdsoption"
+            },
+            {
+              "name": "TradePayloadSpecEquityTrs",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecequitytrs"
+            },
+            {
+              "name": "TradePayloadSpecDividendSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecdividendswap"
+            },
+            {
+              "name": "TradePayloadSpecAmericanStockOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecamericanstockoption"
+            },
+            {
+              "name": "TradePayloadSpecVarianceSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecvarianceswap"
+            },
+            {
+              "name": "TradePayloadSpecDispersionSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecdispersionswap"
+            },
+            {
+              "name": "TradePayloadSpecCommodityForward",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityforward"
+            },
+            {
+              "name": "TradePayloadSpecAveragePriceSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecaveragepriceswap"
+            },
+            {
+              "name": "TradePayloadSpecAveragePriceOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecaveragepriceoption"
+            },
+            {
+              "name": "TradePayloadSpecCommoditySpreadOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityspreadoption"
+            },
+            {
+              "name": "TradePayloadSpecCommoditySwing",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityswing"
+            },
+            {
+              "name": "TradePayloadSpecQuantoCds",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecquantocds"
+            },
+            {
+              "name": "TradePayloadSpecCrossAssetWorstOf",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccrossassetworstof"
+            },
+            {
+              "name": "TradePayloadSpecCreditIndex",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccreditindex"
+            },
+            {
+              "name": "TradePayloadSpecCreditAssetSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccreditassetswap"
+            },
+            {
+              "name": "TradePayloadSpecZeroCouponSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeczerocouponswap"
+            },
+            {
+              "name": "TradePayloadSpecBondRepo",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecbondrepo"
+            },
+            {
+              "name": "TradePayloadSpecCmsCapFloor",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccmscapfloor"
+            },
+            {
+              "name": "TradePayloadSpecCmsSpreadOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccmsspreadoption"
+            },
+            {
+              "name": "TradePayloadSpecStirFutureOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecstirfutureoption"
+            },
+            {
+              "name": "TradePayloadSpecBondFutureOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecbondfutureoption"
+            },
+            {
+              "name": "TradePayloadSpecFxDeposit",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecfxdeposit"
+            },
+            {
+              "name": "TradePayloadSpecNonDeliverableSwap",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecnondeliverableswap"
+            },
+            {
+              "name": "TradePayloadSpecEquityLinkedNote",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecequitylinkednote"
+            },
+            {
+              "name": "TradePayloadSpecEquityAccumulator",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecequityaccumulator"
+            },
+            {
+              "name": "TradePayloadSpecEquityBarrierOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecequitybarrieroption"
+            },
+            {
+              "name": "TradePayloadSpecEquityCliquet",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecequitycliquet"
+            },
+            {
+              "name": "TradePayloadSpecCommodityFutureOption",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityfutureoption"
+            },
+            {
+              "name": "TradePayloadSpecCommodityCollar",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccommoditycollar"
+            },
+            {
+              "name": "TradePayloadSpecCommodityAccumulator",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccommodityaccumulator"
+            },
+            {
+              "name": "TradePayloadSpecQuantoForward",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspecquantoforward"
+            },
+            {
+              "name": "TradePayloadSpecContingentCds",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspeccontingentcds"
+            },
+            {
+              "name": "TradePayloadSpec",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-tradepayloadspec"
+            },
+            {
+              "name": "UnaryOp",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-unaryop"
+            },
+            {
+              "name": "ValuationPolicySpec",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-valuationpolicyspec"
+            },
+            {
+              "name": "VolatilityModelNormal",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-volatilitymodelnormal"
+            },
+            {
+              "name": "VolatilityModelBlack76",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-volatilitymodelblack76"
+            },
+            {
+              "name": "VolatilityModelShiftedBlack76",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-volatilitymodelshiftedblack76"
+            },
+            {
+              "name": "VolatilityModel",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-volatilitymodel"
+            },
+            {
+              "name": "ZeroCompoundingKind",
+              "kind": "type",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-zerocompoundingkind"
+            },
+            {
+              "name": "ValidationIssue",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-validationissue"
+            },
+            {
+              "name": "WorkerRiskResponse",
+              "kind": "interface",
+              "module": "tenorquant/types",
+              "anchor": "tenorquant-types-workerriskresponse"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
