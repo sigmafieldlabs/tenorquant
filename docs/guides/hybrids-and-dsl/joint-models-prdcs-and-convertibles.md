@@ -40,11 +40,13 @@ the investor grants the issuing bank either a **Bermudan call right (`callable_f
 Why *must* `TwoCurrencyRatesFx` simulate stochastic domestic (`JPY`) and foreign (`USD`) Hull–White
 short rates alongside `USD/JPY` spot FX?
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 \text{d}r_{d,t} &= \bigl(\theta_d(t) - a_d r_{d,t}\bigr)\,\text{d}t + \sigma_d\,\text{d}W_t^d \\
 \text{d}r_{f,t} &= \bigl(\theta_f(t) - a_f r_{f,t}\bigr)\,\text{d}t + \sigma_f\,\text{d}W_t^f - \rho_{fx}\sigma_f\sigma_X\,\text{d}t \\
 \frac{\text{d}X_t}{X_t} &= (r_{d,t} - r_{f,t})\,\text{d}t + \sigma_X\,\text{d}W_t^X
-\end{aligned}$$
+\end{aligned}
+$$
 
 Because **FX-rate correlation ($\rho_{dX} = -0.30, \rho_{fX} = -0.20$)** controls when the Bermudan
 call is exercised! When the yen strengthens sharply ($X_t \downarrow$, `JPY` coupons collapse toward

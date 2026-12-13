@@ -62,7 +62,7 @@ Every valuation, risk, scenario, and P&L-explain call returns **both** typed num
 downstream code (`pv`, `par_rate_or_spread`, `quote_keys`, `delta`, `gamma`) **and** a
 presentation-ready `Report`.
 
-- Printing the outcome (`print(result)` in Python, `console.log(`${result}`)` in JavaScript,
+- Printing the outcome (`print(result)` in Python, `` console.log(`${result}`) `` in JavaScript,
   `println!("{result}")` in Rust) formats a deterministic 80-column plain-text desk blotter.
 - Calling `.show()` dispatches a self-contained HTML5 + inline SVG tearsheet with automatic light
   and dark theme support — rendered directly beneath the code runner on this page.

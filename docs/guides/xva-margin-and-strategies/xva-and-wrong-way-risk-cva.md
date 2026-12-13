@@ -23,11 +23,13 @@ Under a simulated risk-neutral numeraire $N(t)$ (`HullWhite1F` Sobol + Brownian-
 **Discounted Expected Negative Exposure** $\text{DiscENE}(t) = \mathbb{E}[E^-(t)/N(t)]$ feed the
 three core `XVA` valuation integrals:
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 \text{BCVA} &= (1 - R_C)\int_0^T \text{DiscEPE}(t)\,Q_B(0, t)\,\bigl(-\text{d}Q_C(0, t)\bigr) \\
 \text{BDVA} &= (1 - R_B)\int_0^T \text{DiscENE}(t)\,Q_C(0, t)\,\bigl(-\text{d}Q_B(0, t)\bigr) \\
 \text{FVA} &= \underbrace{\int_0^T s_{\text{borrow}}\,\text{DiscEPE}(t)\,Q_C(0, t)Q_B(0, t)\,\text{d}t}_{\text{FCA (Funding Cost)}} - \underbrace{\int_0^T s_{\text{lend}}\,\text{DiscENE}(t)\,Q_C(0, t)Q_B(0, t)\,\text{d}t}_{\text{FBA (Funding Benefit)}}
-\end{aligned}$$
+\end{aligned}
+$$
 
 Look at what happens on a classic **maturity-mismatched corporate netting set** holding a `\$10M`
 long `5Y` fixed cashflow leg offset by a `\$10M` short `2Y` fixed leg (`cpty_hazard_rate = 180 bp`,

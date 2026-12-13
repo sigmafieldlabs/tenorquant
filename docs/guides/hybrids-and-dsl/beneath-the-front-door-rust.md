@@ -1,5 +1,5 @@
 ---
-description: Extend TenorQuant in Rust by implementing the scalar-generic Priceable trait over T: Real, unlocking f64 valuation, Dual chained AAD delta, and Dual2 Hessian gamma with zero derivative boilerplate.
+description: "Extend TenorQuant in Rust by implementing the scalar-generic Priceable trait over T: Real, unlocking f64 valuation, Dual chained AAD delta, and Dual2 Hessian gamma with zero derivative boilerplate."
 numbers: [1, 2, 18, 0.5]
 ---
 
