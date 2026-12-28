@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "Derivatives pricing, calibration, risk, and analytics compiled to WebAssembly.",
   "license": "MIT OR Apache-2.0",
-  "author": "Nnamdi Olisaeloka <nnamdi@sigmafieldlabs.com>",
+  "author": "SigmaField Labs <dev@sigmafieldlabs.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sigmafieldlabs/tenorquant.git",

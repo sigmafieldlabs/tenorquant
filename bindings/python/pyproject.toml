@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-authors = [{name = "Nnamdi Olisaeloka", email = "nnamdi@sigmafieldlabs.com"}]
+authors = [{name = "SigmaField Labs", email = "dev@sigmafieldlabs.com"}]
 keywords = ["finance", "derivatives", "pricing", "risk", "xva", "quant"]
 classifiers = [
   "Development Status :: 4 - Beta",

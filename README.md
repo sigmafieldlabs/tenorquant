@@ -32,6 +32,12 @@ day-over-day P&L, and computes XVA and regulatory initial margin.
 [explain](https://sigmafieldlabs.github.io/tenorquant/reports/explain.html) ·
 [hybrids](https://sigmafieldlabs.github.io/tenorquant/reports/hybrids.html)
 
+**Interactive courses and practitioner essays**, with runnable browser code
+backed by TenorQuant:
+[SigmaField Learn — Derivatives, Curves & Volatility](https://sigmafield.app/learn?utm_source=github&utm_medium=oss_readme&utm_campaign=tenorquant_readme) ·
+[Library guides](https://sigmafield.app/libraries/tenorquant?utm_source=github&utm_medium=oss_readme&utm_campaign=tenorquant_readme) ·
+[Engineering & Quant Blog](https://sigmafield.app/blog?utm_source=github&utm_medium=oss_readme&utm_campaign=tenorquant_readme)
+
 ## Curves, option chains and volatility surfaces
 
 Calibrate a multi-stage market from shorthand quotes, option chains, and
@@ -279,7 +285,9 @@ performs no network I/O, trade booking, or order management.
 [Roadmap](docs/04-roadmap.md) ·
 [References](docs/05-references.md) ·
 [Schema migration](docs/reference/migration.md) ·
-[Changelog](CHANGELOG.md)
+[Changelog](CHANGELOG.md) ·
+[Interactive courses](https://sigmafield.app/learn?utm_source=github&utm_medium=oss_readme&utm_campaign=tenorquant_readme) ·
+[Quantitative blog](https://sigmafield.app/blog?utm_source=github&utm_medium=oss_readme&utm_campaign=tenorquant_readme)
 
 The programs in this README live in
 [crates/tenorquant/examples](crates/tenorquant/examples) and are verified by the

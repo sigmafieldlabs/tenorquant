@@ -31,6 +31,12 @@ the engine, or run everything off the main thread with `tenorquant/client.js`.
 [explain](https://sigmafieldlabs.github.io/tenorquant/reports/explain.html) ·
 [hybrids](https://sigmafieldlabs.github.io/tenorquant/reports/hybrids.html)
 
+**Interactive courses and practitioner essays**, with runnable browser code
+backed by TenorQuant:
+[SigmaField Learn — Derivatives, Curves & Volatility](https://sigmafield.app/learn?utm_source=npm&utm_medium=oss_readme&utm_campaign=tenorquant_readme) ·
+[Library guides](https://sigmafield.app/libraries/tenorquant?utm_source=npm&utm_medium=oss_readme&utm_campaign=tenorquant_readme) ·
+[Engineering & Quant Blog](https://sigmafield.app/blog?utm_source=npm&utm_medium=oss_readme&utm_campaign=tenorquant_readme)
+
 ## Curves, option chains and volatility surfaces
 
 Calibrate a multi-stage market from shorthand quotes, option chains, and
